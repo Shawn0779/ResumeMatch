@@ -110,7 +110,6 @@ Then visit `http://127.0.0.1:4173/`.
 ## 🔐 Privacy & Security
 
 - **No tracking, analytics, or ads.**
-- **No API keys in this repository:** `firebase.web.json` and all Google/Firebase configuration keys are intentionally omitted from GitHub.
 - **Original files stay on your device:** raw PDF and DOCX files are never uploaded or synced.
 - **Security headers:** `_headers` configures `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cache-Control: no-cache`, and a restrictive `Content-Security-Policy` for hosts that support it (such as Cloudflare Pages).
 - **Local storage caveat:** guest saves are unencrypted and browser-specific; device profiles encrypt records locally but cannot recover a forgotten device password. Export backups from **Security & data** before clearing browser data.
