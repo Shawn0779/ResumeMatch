@@ -13,7 +13,8 @@ A free, browser-based resume scanner and application workspace that compares you
 
 ## 🆕 Highlights
 
-### 🎉 Local-First Analysis & AI Studio
+### 🎉 Match Studio
+- **One workspace** — scan a resume, check a job match and edit application documents in the same tab. Return from Job tracker or Versions to the tool you left open.
 - **Free forever** — guests get full access to resume scanning, recommendations, rewriting, letters, interview practice, job tracking, saved versions, and exports with no sign-up required.
 - **On-device parsing** — reads text-based PDF, DOCX, and TXT resumes up to 50 MB directly in your browser (processes up to 25 PDF pages and 40,000 resume characters locally).
 - **Try a sample scan** — preview a complete report right away using fictional application materials.
@@ -36,10 +37,10 @@ A free, browser-based resume scanner and application workspace that compares you
   - *With a job posting:* **70%** job match + **30%** resume checks.
   - Treat the score as a text-based guide, never an employer's ranking or interview prediction.
 
-### AI Studio & Writing Tools
+### Resume review and writing tools
 - Review optional suggestions grouped under **Add**, **Remove**, and **Improve**.
 - Jump directly to suggested edits with **Show in draft** and re-evaluate automatically or with **Rescan draft**.
-- **Compare with original** to highlight revised lines and review any new numbers before keeping edits; use **Undo change** to revert.
+- **Compare** to highlight revised lines and review any new numbers before keeping edits; use **Undo change** to revert.
 - **Polish draft** applies local wording and spacing edits; optional **AI polish** uses a compatible on-device language model when available.
 - Draft cover letters and practice answers using evidence ranked by the local matcher, with editable templates.
 
@@ -99,9 +100,9 @@ Then visit `http://127.0.0.1:4173/`.
 ## 🎯 Usage Guide
 
 1. **Upload or paste your resume** (PDF, DOCX, TXT, or plain text) and verify the extracted text.
-2. **Optional — Target a job:** expand **Target a job** and paste a job description to compare requirements, skills, and wording.
-3. **Review the report:** inspect evidence lines, readability, estimated ATS score, and **Add / Remove / Improve** suggestions.
-4. **Edit in AI Studio:** apply optional phrasing changes, compare against the original, polish wording, draft a cover letter, and practice interview answers.
+2. **Scan in Match Studio.** Choose **Scan resume** for a review, or paste a job description and choose **Analyze match** for a targeted report. You can add a posting later.
+3. **Review the report.** Check the evidence for each job requirement. Use **Edit inputs** to change the posting or **Back to Match Studio** to cancel your changes.
+4. **Edit and write.** Choose **Resume review** to improve the draft. The **Match report** reflects your edits. **Cover letter**, **Interview prep** and **Action plan** use your updated resume for new documents. Use **Refresh draft** to update an existing document.
 5. **Track & save:** drop or paste job links in **Job tracker**, save version snapshots, export to **DOCX**, or print to **PDF**.
 6. **Optional — Sign in:** choose **Sign in** to create an encrypted device profile on GitHub Pages/local origins, or sign in with Google/verified email on [Cloudflare Pages](https://resumematch-app.pages.dev/) for cross-device sync.
 
