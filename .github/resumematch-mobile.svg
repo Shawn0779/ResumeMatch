@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="390" viewBox="0 0 600 390" role="img" aria-labelledby="title description" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+  <title id="title">ResumeMatch</title>
+  <desc id="description">Sample match report for a Product Designer role. The resume scores 73 out of 100 and matches 8 of 12 skills.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2=".4">
+      <stop stop-color="#0b1939"/>
+      <stop offset=".54" stop-color="#142d69"/>
+      <stop offset="1" stop-color="#2f348c"/>
+    </linearGradient>
+    <linearGradient id="lines">
+      <stop stop-color="#7dc1ff" stop-opacity=".4"/>
+      <stop offset=".34" stop-color="#5f95fe" stop-opacity=".1"/>
+      <stop offset=".55" stop-color="#7dacf8" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#c5afff" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="score" x2=".76" y2="1">
+      <stop stop-color="#265bfa"/>
+      <stop offset="1" stop-color="#744deb"/>
+    </linearGradient>
+    <clipPath id="border"><rect width="600" height="390" rx="26"/></clipPath>
+  </defs>
+  <rect width="600" height="390" rx="26" fill="url(#background)"/>
+  <g clip-path="url(#border)" stroke="url(#lines)" fill="none" stroke-width="1.15">
+    <path d="M-5 154 C127 226 333 289 618 34"/>
+    <path d="M-5 158 C127 232 333 284 618 43"/>
+    <path d="M-5 162 C127 238 333 279 618 52"/>
+    <path d="M-5 166 C127 244 333 274 618 61"/>
+    <path d="M-5 170 C127 250 333 269 618 70"/>
+    <path d="M-5 174 C127 256 333 264 618 79"/>
+    <path d="M-5 178 C127 262 333 259 618 88"/>
+    <path d="M-5 182 C127 268 333 254 618 97"/>
+    <path d="M-5 186 C127 274 333 249 618 106"/>
+    <path d="M-5 190 C127 280 333 244 618 115"/>
+    <path d="M-5 194 C127 286 333 239 618 124"/>
+    <path d="M-5 198 C127 292 333 234 618 133"/>
+    <path d="M-5 202 C127 298 333 229 618 142"/>
+    <path d="M-5 206 C127 304 333 224 618 151"/>
+    <path d="M-5 210 C127 310 333 219 618 160"/>
+    <path d="M-5 214 C127 316 333 214 618 169"/>
+    <path d="M-5 218 C127 322 333 209 618 178"/>
+    <path d="M-5 222 C127 328 333 204 618 187"/>
+    <path d="M-5 226 C127 334 333 199 618 196"/>
+    <path d="M-5 230 C127 340 333 194 618 205"/>
+    <path d="M-5 234 C127 346 333 189 618 214"/>
+  </g>
+  <g transform="translate(53 34) scale(.97)">
+    <g fill="none" transform="translate(0 -1) scale(1.95)">
+      <defs><linearGradient id="logo" x1="14" x2="32" y1="8" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#5384ff"/><stop offset=".6" stop-color="#2656ff"/><stop offset="1" stop-color="#1734d9"/></linearGradient></defs>
+<rect x="1.5" y="6" width="24" height="31" rx="5" transform="rotate(-9 1.5 6)" fill="#94b6ff"/><path d="M15 3h11l10 10v18a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z" fill="url(#logo)" stroke="white" stroke-width="1.6"/><path d="M25 4v6a4 4 0 0 0 4 4h6Z" fill="#a9caff"/><path d="m16.4 22.4 4.1 4.1 8.4-9" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="92" y="61" fill="#ffffff" font-size="66" font-weight="700" letter-spacing="-3.5">ResumeMatch</text>
+    <text x="4" y="118" fill="#d5e4ff" font-size="29" font-weight="450" letter-spacing="-.45">Resume analysis and job tracking</text>
+  </g>
+  <g transform="translate(61 176) scale(1.1)">
+    <rect y="6" width="434" height="172" rx="25" fill="#051439" opacity=".18"/>
+    <rect width="434" height="172" rx="25" fill="#fcfdff"/>
+    <g transform="translate(84 86)" text-anchor="middle">
+      <circle r="56" fill="none" stroke="#e3eafb" stroke-width="11"/>
+      <circle r="56" fill="none" stroke="url(#score)" stroke-width="11" stroke-dasharray="256.857 95.002" transform="rotate(-90)"/>
+      <text y="8" font-size="46" font-weight="700" letter-spacing="-2.5" fill="#102040">73</text>
+      <text y="31" font-size="17" font-weight="500" fill="#506282">/ 100</text>
+    </g>
+    <text x="170" y="54" font-size="17" letter-spacing="1.8" fill="#3151ca" font-weight="700">SAMPLE MATCH</text>
+    <text x="169" y="94" font-size="28" letter-spacing="-.9" fill="#101c38" font-weight="700">Product Designer</text>
+    <text x="170" y="128" font-size="22" letter-spacing="-.4" fill="#425471">8 of 12 skills found</text>
+  </g>
+</svg>

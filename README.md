@@ -1,155 +1,91 @@
-# ResumeMatch — Privacy-First Resume Matcher & Job Tracker
+<h1 align="center">
+  <a href="https://resumematch-app.pages.dev/">
+    <picture>
+      <source media="(max-width: 680px)" srcset="./.github/resumematch-mobile.svg">
+      <img src="./.github/resumematch.svg" width="100%" alt="ResumeMatch — Resume analysis and job tracking">
+    </picture>
+  </a>
+</h1>
 
-A free, browser-based resume scanner and application workspace that compares your resume against job descriptions locally on your device, helps you rewrite drafts and practice interviews, and tracks your job search — with optional cloud sync on the primary hosted deployment.
+<p align="center">
+  <strong><a href="https://resumematch-app.pages.dev/">Live demo</a></strong>
+  · <a href="https://shawn0779.github.io/ResumeMatch/">GitHub Pages</a>
+  · <a href="#run-locally">Run locally</a>
+</p>
 
-## Live Demo
+**ResumeMatch** compares a job description with your resume and shows which lines support each requirement. Use the report to revise your draft, practice interview answers, and save a version for each application. Scans are free and run in your browser without an account.
 
-- **Primary (Cloudflare Pages):** [https://resumematch-app.pages.dev/](https://resumematch-app.pages.dev/) (Google or email sign-in with synced jobs, versions, and drafts)
-- **Mirror (GitHub Pages):** [https://shawn0779.github.io/ResumeMatch/](https://shawn0779.github.io/ResumeMatch/) (guest mode & encrypted device profiles — no Firebase/Google API keys are published in this repository)
+## Explore a sample report
 
-> This repository publishes **only** the static website files (`index.html`, `_headers`, and `README.md`). No Google/Firebase API keys (`firebase.web.json`), developer source code, or private Worker builds are included here.
+Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **73/100** and covers **8 of 12 skills**.
 
----
+Open **Skills & keywords** to see why. The report finds **Figma** in a bullet about building a design system with 68 reusable components. It flags **A/B testing** as missing. If the candidate ran a test, they could describe the two variants and the outcome.
 
-## 🆕 Highlights
+<details>
+<summary><strong>How the score is calculated</strong></summary>
 
-### 🎉 Match Studio
-- **One workspace** — scan a resume, check a job match and edit application documents in the same tab. Return from Job tracker or Versions to the tool you left open.
-- **Free forever** — guests get full access to resume scanning, recommendations, rewriting, letters, interview practice, job tracking, saved versions, and exports with no sign-up required.
-- **On-device parsing** — reads text-based PDF, DOCX, and TXT resumes up to 50 MB directly in your browser (processes up to 25 PDF pages and 40,000 resume characters locally).
-- **Try a sample scan** — preview a complete report right away using fictional application materials.
-- **Optional account sync** — use encrypted device profiles offline on GitHub Pages, or sign in with Google/verified email on [Cloudflare Pages](https://resumematch-app.pages.dev/) to sync saved jobs, versions, and drafts across devices.
+| Match factor | Weight | Sample score |
+| --- | ---: | ---: |
+| Skills | 45% | 67% |
+| Relevant experience | 30% | 72% |
+| Keywords | 15% | 78% |
+| Formatting | 10% | 100% |
 
-### Enhanced Job Tracking & Appearance
-- **Drag-and-drop job links** — drop a job URL onto the Job tracker tab or paste it inside the tracker to save immediately without fetching the external posting page.
-- **Adaptive appearance** — switch between Light (sun), Dark (moon), or System default; your choice is remembered locally and print output stays black on white.
+If the posting provides no skills or keywords to compare, the remaining factors share the weight proportionally.
 
----
+The separate **ATS estimate** weighs structure (35%), work examples (40%), and clarity (25%). With a job description, it combines 70% of the match score with 30% of those resume checks. Both scores are editing guides. Employers may evaluate the same resume differently.
 
-## 🚀 Features
+</details>
 
-### Resume Scanner & Matching
-- Upload text-based **PDF, DOCX, or TXT** files (up to 50 MB) or paste plain text.
-- Inspect extracted text before running a comparison (image-only PDFs require external OCR; legacy binary `.doc` files are unsupported).
-- Transparent **local English matching engine** using inverse-frequency word vectors, class centroids, related phrases, literal skill names, and experience lines — no paid API or external call for standard scans.
-- **Estimated ATS Score rubric:**
-  - *Resume-only scan:* up to **35 pts** structure, **40 pts** distinct work examples/action verbs/results, and **25 pts** clarity.
-  - *With a job posting:* **70%** job match + **30%** resume checks.
-  - Treat the score as a text-based guide, never an employer's ranking or interview prediction.
+## Work on your application
 
-### Resume review and writing tools
-- Review optional suggestions grouped under **Add**, **Remove**, and **Improve**.
-- Jump directly to suggested edits with **Show in draft** and re-evaluate automatically or with **Rescan draft**.
-- **Compare** to highlight revised lines and review any new numbers before keeping edits; use **Undo change** to revert.
-- **Polish draft** applies local wording and spacing edits; optional **AI polish** uses a compatible on-device language model when available.
-- Draft cover letters and practice answers using evidence ranked by the local matcher, with editable templates.
+1. **Add your resume.** Paste text or upload a text-based PDF, DOCX, or TXT file up to 50 MB. Check the extracted text before scanning.
+2. **Compare it with a role.** Paste the job description and select **Analyze match**. Leave the posting blank for a resume-only review.
+3. **Refine your draft.** Review suggested edits, compare changes with the original, and rescan. Compatible browsers also offer on-device AI polishing. Export an editable DOCX or print to PDF.
+4. **Prepare and track.** Draft a cover letter, practice answers using examples from your resume, and link a saved version to the role in **Job tracker**.
 
-### Interview Prep
-- **Interview prep → Practice** pairs your answer with a job requirement and, when available, a related resume line.
-- Local similarity cues suggest ways to clarify your contribution and measurable results.
-- Save strong answers into your draft when you want them kept inside a version snapshot.
+<details>
+<summary><strong>Document limits and language support</strong></summary>
 
-### Job Tracker, Versions & Export
-- Save job links with automatic stage (`Saved`) and date defaults; repeated links preserve your notes and stage.
-- Role and employer suggestions come locally from the URL or dropped title — posting pages are never fetched.
-- Save version snapshots capturing resume text, job description, role details, and drafts separately.
-- Filter tracked jobs by stage, attach saved versions, add interview/follow-up notes, and export editable **DOCX** files or print to **PDF**.
-- Export saved workspace records as JSON or clear the workspace anytime under **Security & data**.
+Matching is designed for English. ResumeMatch reads up to 25 PDF pages and accepts 40,000 resume characters and 22,000 job description characters. For scanned images, use OCR first or paste the text. Convert older `.doc` files to `.docx` before uploading.
 
----
+</details>
 
-## 🛠️ Technology Stack
+## Privacy and storage
 
-### Frontend & Local Engine
-- **HTML, CSS & Vanilla JavaScript** bundled into a single self-contained `index.html`
-- **Mozilla PDF.js 5.6.205** (embedded) for client-side PDF text extraction
-- **Lucide 1.8.0** (embedded) for icons — no third-party font loader or tracking
-- **Web Workers** (with synchronous fallback) so scans stay responsive and cancel cleanly when inputs change
-- **Web Crypto API & IndexedDB** for encrypted device profiles (`PBKDF2-HMAC-SHA256`, 600,000 iterations, random 16-byte salt, `AES-GCM` with fresh 12-byte IV per write)
+Original files stay on your device. Where saved text goes depends on how you use the app.
 
-### Hosting & Optional Sync
-- **GitHub Pages** (this repository — runs in local guest & encrypted device-profile mode with zero API keys)
-- **Cloudflare Pages** (primary deployment at [resumematch-app.pages.dev](https://resumematch-app.pages.dev/) with response headers from `_headers` and optional Firebase Authentication & Cloud Firestore sync configured separately outside this repo)
+| Mode | Where your work is saved |
+| --- | --- |
+| Guest | Unencrypted in the current browser on this site. |
+| Device profile | Encrypted in the current browser. A forgotten device password cannot be recovered. |
+| Online account | Sign in with Google or verified email on the [hosted app](https://resumematch-app.pages.dev/) to sync jobs, drafts, and saved versions, including resume text. |
 
----
+Before clearing browser data, use **Security & data → Export saved data**. Keep the exported JSON private because it contains readable text.
 
-## 🔧 Running Locally
+## Run locally
 
-### Option 1: Open directly in your browser
-1. Download or clone this repository.
-2. Open `index.html` in a modern desktop browser.
-3. Click **Try a sample scan** or upload a resume to start immediately.
+Open `index.html` in your browser after downloading the repository, or start a local server with Python 3.
 
-> **Note:** Opening `index.html` via `file://` uses offline local/device-profile mode. Guest and device saves are scoped to the exact file path or origin.
-
-### Option 2: Serve over a local HTTP server
-```bash
+```sh
 git clone https://github.com/Shawn0779/ResumeMatch.git
 cd ResumeMatch
-
-# Using Python 3
-python3 -m http.server 4173
-
-# Or using Node.js
-npx serve -l 4173 .
-```
-Then visit `http://127.0.0.1:4173/`.
-
----
-
-## 🎯 Usage Guide
-
-1. **Upload or paste your resume** (PDF, DOCX, TXT, or plain text) and verify the extracted text.
-2. **Scan in Match Studio.** Choose **Scan resume** for a review, or paste a job description and choose **Analyze match** for a targeted report. You can add a posting later.
-3. **Review the report.** Check the evidence for each job requirement. Use **Edit inputs** to change the posting or **Back to Match Studio** to cancel your changes.
-4. **Edit and write.** Choose **Resume review** to improve the draft. The **Match report** reflects your edits. **Cover letter**, **Interview prep** and **Action plan** use your updated resume for new documents. Use **Refresh draft** to update an existing document.
-5. **Track & save:** drop or paste job links in **Job tracker**, save version snapshots, export to **DOCX**, or print to **PDF**.
-6. **Optional — Sign in:** choose **Sign in** to create an encrypted device profile on GitHub Pages/local origins, or sign in with Google/verified email on [Cloudflare Pages](https://resumematch-app.pages.dev/) for cross-device sync.
-
----
-
-## 🔐 Privacy & Security
-
-- **No tracking, analytics, or ads.**
-- **Original files stay on your device:** raw PDF and DOCX files are never uploaded or synced.
-- **Security headers:** `_headers` configures `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cache-Control: no-cache`, and a restrictive `Content-Security-Policy` for hosts that support it (such as Cloudflare Pages).
-- **Local storage caveat:** guest saves are unencrypted and browser-specific; device profiles encrypt records locally but cannot recover a forgotten device password. Export backups from **Security & data** before clearing browser data.
-
----
-
-## 🚢 Deployment
-
-### GitHub Pages (Static Mirror — No API Keys)
-- In repository **Settings → Pages**, deploy from branch `main`, folder `/ (root)`.
-- Runs completely locally in guest and encrypted device-profile mode without needing any Firebase/Google API keys.
-- Note that `_headers` is ignored by GitHub Pages.
-
-### Cloudflare Pages (Primary — Optional Online Sync)
-- Deploy `index.html` and `_headers` alongside your own separately configured `firebase.web.json` (kept out of this public repo) via Cloudflare Pages direct upload.
-
----
-
-## 📄 File Structure
-
-```text
-ResumeMatch/
-├── index.html   # Self-contained ResumeMatch web app (HTML, CSS, JS, PDF.js, Lucide)
-├── _headers     # Security and cache headers for Cloudflare Pages
-└── README.md    # Project overview and usage guide
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
+Visit [127.0.0.1:8000](http://127.0.0.1:8000/). No build step or account is required.
+
+<details>
+<summary><strong>Implementation and hosting</strong></summary>
+
+The static app bundles HTML, CSS, vanilla JavaScript, PDF.js, and Lucide in `index.html`. A Web Worker runs the English matching engine locally. Library notices are available under **Help → Credits**.
+
+GitHub Pages serves `main` from the repository root. Both GitHub Pages and local copies support guest access and device profiles. The hosted app adds optional Firebase sync through separate configuration. Cloudflare Pages applies the response headers in [`_headers`](./_headers).
+
+</details>
+
 ---
 
-## 🤝 Contributing
+Built by [Shawn Takhirov](https://github.com/Shawn0779) · [LinkedIn](https://www.linkedin.com/in/shawntakhirov/)
 
-Found a bug or have an idea to improve ResumeMatch? Feel free to open an issue in this repository with steps to reproduce or details about the suggested improvement.
-
----
-
-## 📞 Support & Credits
-
-- **Issues & feedback:** Open a GitHub issue in [Shawn0779/ResumeMatch](https://github.com/Shawn0779/ResumeMatch/issues).
-- **Embedded libraries:** Mozilla **PDF.js 5.6.205** and **Lucide 1.8.0** (full notices available inside the app under **Help → Credits**).
-- **Author:** Shawn Takhirov — [GitHub](https://github.com/Shawn0779) · [LinkedIn](https://www.linkedin.com/in/shawntakhirov/) · [Instagram](https://www.instagram.com/shawnsh00ter/)
-
-Built to stay free, fast, and private in the browser.
+[Report an issue](https://github.com/Shawn0779/ResumeMatch/issues) using fictional resume data to keep personal details private.
