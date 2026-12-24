@@ -8,9 +8,9 @@
 </h1>
 
 <p align="center">
-  <strong><a href="https://resumematch-app.pages.dev/">Open ResumeMatch</a></strong>
-  &nbsp; · &nbsp; <a href="https://shawn0779.github.io/ResumeMatch/">GitHub Pages</a>
-  &nbsp; · &nbsp; <a href="#run-locally">Run locally</a>
+  <strong><a href="https://resumematch-app.pages.dev/">Live demo</a></strong>
+  · <a href="https://shawn0779.github.io/ResumeMatch/">GitHub Pages</a>
+  · <a href="#run-locally">Run locally</a>
 </p>
 
 **ResumeMatch** compares a job description with your resume and shows which lines support each requirement. Use the report to revise your draft, practice interview answers, and save a version for each application. Scans are free and run in your browser without an account.
@@ -19,7 +19,7 @@
 
 Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **73/100** and covers **8 of 12 skills**.
 
-Open **Skills & keywords** to see why. The report finds **Figma** in a bullet about building a design system with 68 reusable components. It flags **A/B testing** as missing. If the candidate ran an experiment, that’s a good place to add what they tested and what changed.
+Open **Skills & keywords** to see why. The report finds **Figma** in a bullet about building a design system with 68 reusable components. It flags **A/B testing** as missing. If the candidate ran a test, they could describe the two variants and the outcome.
 
 <details>
 <summary><strong>How the score is calculated</strong></summary>
