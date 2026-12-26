@@ -10,6 +10,7 @@
 <script id="theme-init">/* THEME */</script>
 <style>/* STYLE */</style></head>
 <body><div id="shell">
+<a class="skipLink" href="#root">Skip to main content</a>
 <header class="site"><div class="bar">
 <button data-act="home" class="brand" aria-label="ResumeMatch home"><svg width="39" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
 <defs><linearGradient id="logo" x1="14" x2="32" y1="8" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#5384ff"/><stop offset=".6" stop-color="#2656ff"/><stop offset="1" stop-color="#1734d9"/></linearGradient></defs>
@@ -17,7 +18,7 @@
 </svg>ResumeMatch</button>
 <nav id="nav" aria-label="Workspace"></nav><div class="actions"><div id="appearance"></div><button type="button" class="primary" id="signIn" data-act="signIn">Sign in</button><button class="profile" aria-label="Privacy and settings" title="Privacy and settings" data-act="profile"></button></div>
 </div></header>
-<main id="root"></main>
+<main id="root" tabindex="-1"></main>
 <footer><div>
   <div class="creator">
     <span>Made by <strong>Shawn Takhirov</strong></span>
@@ -35,6 +36,8 @@
   </div>
   <span class="flinks"><button data-act="learn">How scoring works</button><button data-act="privacy">Privacy</button><button data-act="help">Help</button></span></div></footer>
 </div>
-<dialog id="dialog" aria-labelledby="dlgTitle"></dialog><button id="saveState" type="button" data-act="profile" role="status" hidden></button><div id="toast" role="status"></div><article id="print"></article>
+<dialog id="dialog" aria-labelledby="dlgTitle"></dialog><button id="saveState" type="button" data-act="profile" aria-live="polite" hidden></button><div id="toast" role="status"></div><article id="print"></article>
 <noscript>Enable JavaScript to analyze resumes on this device.</noscript>
-<script>/* SCRIPT */</script></body></html>
+<script>/* SCRIPT */</script>
+<script type="application/json" id="pdfModules">/* PDF */</script>
+</body></html>

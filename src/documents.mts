@@ -20,13 +20,26 @@ async function plainText(file: File) {
   return text + utf8.decode()
 }
 
-export async function parseFile(file: File, modules: PdfModules): Promise<string> {
+// PDF.js follows the boot script as inert JSON. Wait for the remaining HTML
+// only when someone chooses a PDF while the page is still streaming.
+export async function embeddedPdf(doc: Document): Promise<PdfModules> {
+  if (doc.readyState === 'loading') {
+    await new Promise<void>(resolve => doc.addEventListener('DOMContentLoaded', () => resolve(), {once: true}))
+  }
+  const modules: unknown = JSON.parse(doc.getElementById('pdfModules')?.textContent || 'null')
+  if (!Array.isArray(modules) || modules.length !== 2 || !modules.every(part => typeof part === 'string' && part)) {
+    throw Error('PDF reader unavailable. Reload the page or paste text instead.')
+  }
+  return [modules[0], modules[1]]
+}
+
+export async function parseFile(file: File, modules?: PdfModules): Promise<string> {
   if (file.size > resumeLimitMB * 1024 * 1024) throw Error(`Choose a file up to ${resumeLimitMB} MB.`)
   const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
   if (extension === 'txt') return plainText(file)
   if (extension !== 'pdf' && extension !== 'docx') throw Error('Choose a PDF, DOCX or TXT file.')
   const bytes = new Uint8Array(await file.arrayBuffer())
-  if (extension === 'pdf') return pdfText(bytes, modules)
+  if (extension === 'pdf') return pdfText(bytes, modules ?? await embeddedPdf(document))
   try {
     return wordText(await unzipWord(bytes))
   } catch {

@@ -8,3 +8,4 @@ export {blankWorkspace, checkWorkspace, existingName, normalizeEmail, profileNam
 export {deviceAccounts} from './device-accounts.mts'
 export {firebaseAccounts, validFirebaseConfig} from './firebase-accounts.mts'
 export {directions, excerptDirection, instruction} from './prompts.mts'
+export * as Backups from './backup.mts'

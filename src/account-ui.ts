@@ -390,9 +390,19 @@ function securityPanel(): void {
   const title = device ? 'Device profile' : cloud ? 'Online account' : platform ? 'ChatGPT account' : 'Guest access'
   modal('Security &amp; data', '<div class="securityBlock">' + row('shield-check', title, session) + access + '<p role="status" id="securityStatus"></p></div>' +
     '<div class="securityBlock">' + row('hard-drive', 'Saved data', storage) + row('scan-line', 'Resume privacy', 'Matching and practice feedback run on your device. Original files are never synced.') + btn('privacy', 'Read privacy details', null, 'link') + '</div>' +
-    '<div class="securityBlock">' + row('download', 'Export a copy', 'The exported file contains readable text, including any saved resumes. Keep it private.') +
-    '<div class="tools">' + btn('backup', 'Export saved data', 'download') + btn('wipe', 'Clear workspace', 'trash-2', 'link red') + '</div></div>' +
-    '<div class="tools">' + btn('profile', 'Back to workspace', 'chevron-left', 'link') + '</div>')
+    '<div class="securityBlock">' + row('download', 'Back up and restore', 'Export your versions, drafts and jobs as readable JSON. Keep the file private. Review new records before restoring them.') +
+    '<input type="file" id="backupFile" accept=".json,application/json" hidden>' +
+    '<div class="tools backupActions">' + btn('backup', 'Export saved data', 'download') + btn('restoreBackup', 'Restore backup', 'upload') + '</div></div>' +
+    '<div class="tools">' + btn('profile', 'Back to workspace', 'chevron-left', 'link') + btn('wipe', 'Clear workspace', 'trash-2', 'link red') + '</div>')
+  const picker = $<HTMLInputElement>('#backupFile')!
+  picker.onchange = async () => {
+    const file = picker.files?.[0]
+    picker.value = ''
+    if (file && !picker.disabled) {
+      picker.disabled = true
+      try { await previewBackup(file, picker) } finally { picker.disabled = false }
+    }
+  }
 }
 async function forgetDevice(b: HTMLButtonElement): Promise<void> {
   const user = accountState.user

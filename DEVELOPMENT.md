@@ -105,6 +105,15 @@ After installing the Node packages and activating the Python environment, run `n
 - `npm run test:browser` is a separate end-to-end test with Playwright and a local Chrome installation. Install Playwright as a development dependency first. Optional QA_DIR points to an existing screenshot directory and TESTPDF points to a text-based PDF fixture. Use fictitious documents.
 - The motion and material decisions, measured constants and manual acceptance checks are in **ResumeMatch-Interaction-Spec.md**.
 
+## Release checks
+
+Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main and Phase 1 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if the committed `index.html` is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
+
+- `npm run audit` runs axe-core in a simulated DOM across the scanner, report, resume editor, job tracker, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the full gzipped page at 750 KiB. Keyboard, screen reader and physical device tests still matter.
+- The offline page keeps the PDF reader in an inert JSON block after the startup script. The browser reads this block only on a PDF import. All document readers still work without a separate download.
+- `npm run pages` rebuilds the Cloudflare ZIP. Use the intended public Firebase configuration for the account edition. A checkout without those settings creates a device-only package.
+- After publishing, run `npm run check:live`. It compares the HTML on both public sites with the local build and checks that Firebase authorizes the account hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.
+
 ## Separate private Worker edition
 
 The deployable entry is **worker/index.js**. Source files under **src** and **scripts/assemble.mjs** generate it. The build copies an optional local `.openai/hosting.json` into the output if present. The private deployment requires a D1 binding named `DB`. The SQL schema is under **drizzle**. Only the private Worker’s daily request counters use D1. Resume text and drafts are not written to the hosted database.

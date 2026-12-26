@@ -9,7 +9,9 @@
     "test": "node scripts/assemble.mjs && node --experimental-strip-types --test test.mjs *.test.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
     "benchmark": "python3 scripts/benchmark.py",
-    "verify": "npm run typecheck && npm test && npm run test:python && npm run benchmark && npm run build && npm run validate",
+    "verify": "npm run typecheck && npm test && npm run test:python && npm run benchmark && npm run build && npm run validate && npm run audit",
+    "audit": "node scripts/audit.mjs",
+    "check:live": "node --experimental-strip-types scripts/check-live.mjs",
     "validate": "node scripts/validate-artifact.mjs",
     "test:browser": "node qa.cjs",
     "test:sync": "node --experimental-strip-types --test scripts/check-sync.mjs",
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "esbuild": "0.27.7",
     "jsdom": "26.1.0",
     "typescript": "5.9.3"

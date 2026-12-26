@@ -45,8 +45,8 @@ function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  },querySelectorAll(){return []},addEventListener(name,handler){events[name]=handler}
  }
  const window={document,location,scrollTo(){},addEventListener(){}}
- const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)}
- const inject=';globalThis.__rmtest={s,main,dialog,go,sample,accountState,startWorkspace,showAccount,profilePanel,leaveWorkspace,refreshWorkspace,logoutAccount,queueWorkspace,validFirebaseConfig,appearanceDialog,savePosting,chooseTab,action,draft,entry,readData,storeData,restore,sheet,closeSheet,settle,parseFile:file=>Documents.parseFile(file,V.pdf),about,polishText,draftSections,prepared};'
+ const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)}
+ const inject=';globalThis.__rmtest={s,main,dialog,go,sample,accountState,startWorkspace,showAccount,profilePanel,leaveWorkspace,refreshWorkspace,logoutAccount,queueWorkspace,previewBackup,saveRestoredRecords,validFirebaseConfig,appearanceDialog,savePosting,chooseTab,action,draft,entry,readData,storeData,restore,sheet,closeSheet,settle,parseFile:file=>Documents.parseFile(file),about,polishText,draftSections,prepared};'
  const code=src.replace(/\}\)\(\);\s*$/,()=>inject+'})();')
  Function('DOMParser','navigator','document','window','location','matchMedia','innerWidth','localStorage','setTimeout','clearTimeout','requestAnimationFrame','performance',code)(dom.window.DOMParser,{clipboard},document,window,location,()=>({matches:reduce,addEventListener(){}}),1100,storage,()=>{},()=>{},f=>{callback=f;return 1},{now:()=>time})
  const result=globalThis.__rmtest;result.downloads=downloads;result.storage=data;result.nodes=nodes;result.events=events;result.frame=next;delete globalThis.__rmtest
@@ -58,7 +58,7 @@ function submitVersion(ui,name){
  form.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}))
 }
 test('standalone bundle boots, loads the sample and renders each report panel',()=>{
- assert.equal(html.split('</script>').length,3)
+ assert.equal(dom.window.document.querySelectorAll('script:not([type="application/json"])').length,2)
  const ui=runInFixture();assert.match(ui.main.innerHTML,/Browse files/)
  ui.sample();assert.match(ui.main.innerHTML,/Match Studio<small>Sample/);assert.equal(ui.s.tool,'match');assert.match(ui.main.innerHTML,/Northstar/)
  for (let tab=0;tab<4;tab++){ui.chooseTab(tab);assert.ok(ui.main.querySelector('#tabContent').innerHTML.length>100)}
@@ -187,7 +187,10 @@ test('DOCX export is readable and escaped, TXT and compressed DOCX import work',
  await assert.rejects(ui.parseFile({name:'bad.exe',arrayBuffer:async()=>b.buffer}))
 })
 test('both embedded PDF.js modules decompress and contain the expected APIs',()=>{
- const data=JSON.parse(read('src/vendor.json')).pdf.map(b=>gunzipSync(Buffer.from(b,'base64')).toString())
+ const modules=JSON.parse(dom.window.document.getElementById('pdfModules').textContent)
+ assert.deepEqual(modules,JSON.parse(read('src/vendor.json')).pdf)
+ assert.ok(!src.includes(modules[0]))
+ const data=modules.map(b=>gunzipSync(Buffer.from(b,'base64')).toString())
  assert.ok(data[0].includes('getDocument'));assert.ok(data[1].includes('WorkerMessageHandler'))
 })
 test('drag stays 1:1, a captured sheet can reverse in flight and pointer cancellation restores it',()=>{
@@ -261,7 +264,7 @@ test('a dark viewer behind the file cannot show through the workspace in Light m
  assert.match(css,/--rm-scheme:only light;/)
  assert.match(css,/--rm-scheme:only dark;/)
  assert.match(css,/\.home\{background-image:linear-gradient/)
- assert.match(html,/<div id="shell">[\s\S]*?<main id="root"><\/main>\s*<footer>/)
+ assert.match(html,/<div id="shell">[\s\S]*?<main id="root" tabindex="-1"><\/main>\s*<footer>/)
  const ui=runInFixture()
  for(const page of ['history','jobs']){
   ui.go(page)
@@ -1599,4 +1602,72 @@ test('JSON download includes saved versions and jobs without unsaved text or acc
  assert.equal(data.jobs.length,1)
  assert.equal(data.versions[0].r,r)
  assert.deepEqual(data,JSON.parse(JSON.stringify({versions:ui.s.ver,jobs:ui.s.jobs})))
+})
+
+test('the actual JSON export restores after review, keeping the current scan and newer edits',async()=>{
+ const old=runInFixture()
+ old.sample()
+ await old.action('save');submitVersion(old,'Archived version')
+ await old.action('trackNoLink');await old.action('backup')
+ const ui=runInFixture()
+ await new Promise(setImmediate)
+ ui.sample()
+ ui.s.r='Work in progress'
+ await ui.action('security')
+ const picker=ui.nodes.get('#backupFile')
+ picker.files=old.downloads
+ await picker.onchange()
+ assert.match(ui.dialog.innerHTML,/Restore 2 records/,ui.nodes.get('#securityStatus').textContent)
+ assert.equal(ui.s.jobs.length+ui.s.ver.length,0)
+ await ui.nodes.get('#applyRestore').onclick()
+ assert.equal(ui.s.r,'Work in progress')
+ assert.equal(ui.s.ver[0].name,'Archived version')
+ assert.equal(ui.s.jobs.length,1)
+ ui.readData()
+ assert.deepEqual(ui.s.ver,old.s.ver)
+ assert.deepEqual(ui.s.jobs,old.s.jobs)
+ await ui.action('security')
+ await picker.onchange()
+ assert.match(ui.dialog.innerHTML,/no new records/)
+})
+
+test('restoring stays bound to its preview and a rejected account write leaves the workspace unchanged',async()=>{
+ const ui=runInFixture()
+ await new Promise(setImmediate)
+ ui.sample();await ui.action('save');submitVersion(ui,'Imported')
+ await ui.action('backup')
+ const owner={kind:'cloud',id:'owner',initial:{ver:[],jobs:[]},save:async()=>{throw Error('conflict')}}
+ ui.startWorkspace(owner)
+ await ui.action('security')
+ const picker=ui.nodes.get('#backupFile')
+ await ui.previewBackup(ui.downloads[0],picker)
+ assert.match(ui.dialog.innerHTML,/Review backup[\s\S]*Firebase/,ui.nodes.get('#securityStatus').textContent)
+ const apply=ui.nodes.get('#applyRestore')
+ await apply.onclick()
+ assert.equal(ui.s.ver.length,0)
+ assert.match(ui.nodes.get('#restoreStatus').textContent,/Restore failed/)
+ assert.equal(owner.dirty,false)
+ const next={kind:'cloud',id:'other',initial:{ver:[],jobs:[]},save:async()=>assert.fail('wrong account')}
+ ui.startWorkspace(next)
+ await apply.onclick()
+ assert.equal(ui.s.ver.length,0)
+})
+
+test('restoring to a device preserves its name and queues overlapping edits', async()=>{
+ const ui=runInFixture()
+ const snapshots=[]
+ let finish
+ const first = new Promise(resolve=>{finish=resolve})
+ const owner={kind:'device',id:'dev',initial:{ver:[],jobs:[],displayName:'Casey'},
+   save:async data=>{snapshots.push(data);if(snapshots.length===1)await first}}
+ ui.startWorkspace(owner)
+ const imported={id:'import',company:'Sample',title:'Analyst',stage:'Applied',date:'2026-01-01'}
+ const saving=ui.saveRestoredRecords(owner,{jobs:[imported],ver:[]})
+ assert.equal(ui.s.jobs.length,0)
+ ui.storeData('jobs',[{...imported,id:'edit'}])
+ finish()
+ await saving; await owner.writing
+ assert.equal(snapshots.length,2)
+ assert.deepEqual(snapshots.at(-1).jobs.map(x=>x.id),['edit','import'])
+ assert.equal(snapshots[0].displayName,'Casey')
 })

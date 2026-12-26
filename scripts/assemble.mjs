@@ -20,7 +20,7 @@ const theme=buildSync({
  platform:'browser', target:'es2022', minify:true
 }).outputFiles[0].text
 const app=['main.ts','appearance-ui.ts','motion.ts','report.ts',
- 'records.ts','account-ui.ts','actions.ts']
+ 'records.ts','account-ui.ts','backup-ui.ts','actions.ts']
  .map(stripTs).join('\n')
 const source=`function buildEngine(){
 ${engine}
@@ -32,13 +32,14 @@ const {directions,excerptDirection,instruction}=BrowserApp
 ${app}`
 new Function(source)
 
-const vendor=JSON.parse(read('vendor.json'))
+const {pdf,...vendor}=JSON.parse(read('vendor.json'))
 const license=readFileSync('node_modules/react/LICENSE','utf8')
 vendor.license+='\n\nReact, React DOM and Scheduler\n'+license
 const style=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css'].map(read).join('\n')
 const compiled=hosted=>read('markup.html')
  .replace('/* THEME */',()=>theme)
  .replace('/* STYLE */',()=>style)
+ .replace('/* PDF */',()=>JSON.stringify(pdf).replace(/</g,'\\u003c'))
  .replace('/* SCRIPT */',()=>('(()=>{"use strict";const HOSTED='+hosted+',V='+JSON.stringify(vendor)+';\n'+source+'\n})();').replace(/<\/script/gi,'<\\/script'))
 
 mkdirSync('worker',{recursive:true})

@@ -1,0 +1,95 @@
+// Audit the generated application in a local DOM. No resume or user data is sent.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
+import {JSDOM, VirtualConsole} from 'jsdom'
+import axe from 'axe-core'
+
+const html = readFileSync('index.html', 'utf8')
+const bootEnd = html.indexOf('<script type="application/json" id="pdfModules">')
+assert.ok(bootEnd > 0 && html.indexOf('const HOSTED=false,V=') < bootEnd)
+const bootBytes = Buffer.byteLength(html.slice(0, bootEnd))
+const compressed = gzipSync(html).length
+console.log('Bytes through startup script', bootBytes, '· Full page gzip bytes', compressed)
+assert.ok(bootBytes <= 560 * 1024, 'Startup HTML and code exceed 560 KiB')
+assert.ok(compressed <= 750 * 1024, 'Compressed standalone page exceeds 750 KiB')
+
+// jsdom has no layout engine. Check contrast directly on the solid palette pairs.
+const pairs = [
+  ['ink','rm-canvas'],['secondary','rm-canvas'],['muted','rm-canvas'],
+  ['ink','surface'],['secondary','surface'],['muted','surface'],['blue','surface'],
+  ['placeholder','field'],['blue','inset'],['btnText','primaryFrom'],['btnText','primaryTo'],
+  ...['good','bad','warn','info'].map(tone => [tone,tone+'BG'])
+]
+function luminance(hex) {
+  assert.match(hex, /^#[\da-f]{6}$/i)
+  const linear = [1,3,5].map(start => parseInt(hex.slice(start,start+2),16)/255)
+    .map(v => v <= 0.04045 ? v/12.92 : ((v + 0.055)/1.055)**2.4)
+  return linear[0]*0.2126 + linear[1]*0.7152 + linear[2]*0.0722
+}
+const themes = readFileSync('src/palette.css','utf8').split(':root[data-theme="dark"]')
+assert.equal(themes.length, 2)
+for (const [index, theme] of themes.entries()) {
+  const tokens = Object.fromEntries([...theme.matchAll(/--([\w-]+):(#[\da-f]{6});/gi)].map(m => [m[1],m[2]]))
+  const ratios = pairs.map(([fg,bg]) => {
+    const values = [luminance(tokens[fg]),luminance(tokens[bg])]
+    const ratio = (Math.max(...values)+0.05)/(Math.min(...values)+0.05)
+    assert.ok(ratio >= 4.5, 'Low contrast for ' + fg + ' on ' + bg)
+    return ratio
+  })
+  console.log(index ? 'Dark' : 'Light', 'minimum sampled text contrast', Math.min(...ratios).toFixed(2))
+}
+
+const issues = []
+const consoleSink = new VirtualConsole()
+consoleSink.on('jsdomError', e => {if (e.type !== 'not implemented') issues.push(e.message)})
+const dom = new JSDOM(html, {
+  url:'https://resume.example/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole:consoleSink
+})
+const {window:w} = dom
+const doc = w.document
+Object.assign(w, {
+  structuredClone, TextEncoder, TextDecoder, Response, AbortSignal,
+  matchMedia: q => ({matches:q.includes('reduced-motion'), addEventListener(){}}),
+  scrollTo(){},
+  fetch: async url => {
+    assert.equal(url, './firebase.web.json')
+    return Response.json({})
+  }
+})
+w.HTMLDialogElement.prototype.showModal = function(){this.open = true}
+w.HTMLDialogElement.prototype.close = function(){this.open = false}
+const click = async selector => {
+  const el = doc.querySelector(selector)
+  assert.ok(el, 'Missing control ' + selector)
+  el.click()
+  await new Promise(setImmediate)
+}
+async function check(label, selector) {
+  assert.ok(doc.querySelector(selector), 'Missing view ' + label)
+  const results = await w.axe.run(doc, {
+    runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},
+    rules:{'color-contrast':{enabled:false}}
+  })
+  console.log(label, results.passes.length, 'automated checks passed,', results.violations.length, 'violations')
+  for(const row of results.violations) issues.push(label+' '+row.id+' '+row.nodes.map(n=>n.target.join(' ')).join(', '))
+}
+try {
+  for (const script of doc.querySelectorAll('script:not([type])')) w.eval(script.textContent)
+  await new Promise(setImmediate)
+  w.eval(axe.source)
+  assert.equal(doc.querySelector('.skipLink').hash, '#root')
+  await check('Scanner','#job')
+  await click('[data-act="demo"]')
+  await check('Match report','.report')
+  await click('[data-act="tool"][data-value="rewrite"]')
+  await check('Resume review','#draft')
+  await click('nav [data-value="jobs"]')
+  await check('Job tracker','nav [data-value="jobs"][aria-current]')
+  await click('nav [data-value="history"]')
+  await check('Versions','nav [data-value="history"][aria-current]')
+  await click('header [data-act="profile"]')
+  await click('[data-act="security"]')
+  await check('Security and data','dialog[open] #backupFile')
+  assert.deepEqual(issues, [])
+} finally { w.close() }

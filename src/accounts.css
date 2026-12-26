@@ -91,3 +91,7 @@ dialog .authForm>*{margin-top:0}
 #nameForm input{font-size:1rem}
 #nameForm button:disabled{background:var(--inset);color:var(--secondary);box-shadow:none}
 @media(max-width:440px){.identityLine{gap:9px}.identityLine .editName svg{display:none}.identityLine .iconbox{width:36px;height:36px}.identityLine .monogram{font-size:.9rem}}
+
+.backupActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.backupActions .btn{min-height:44px}
+#restoreStatus:not(:empty){margin-top:12px}

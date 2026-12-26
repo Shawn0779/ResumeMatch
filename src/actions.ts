@@ -111,6 +111,7 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
     case 'forgetDevice': if (b) await forgetDevice(b); return
     case 'resetSigned': resetSigned(); return
     case 'profile': case 'help': case 'privacy': case 'learn': case 'licenses': about(a); return
+    case 'restoreBackup': $('#backupFile')?.click(); return
     case 'backup': Documents.downloadBackup(s, today()); return
     case 'wipe': confirmBox('Clear this workspace?', 'Remove all saved versions, drafts and jobs ' + accountLocation() + ' and clear the current scan? ' + (!accountState.user && currentName() ? 'Your local display name will also be removed. ' : '') + (accountState.user?.kind === 'cloud' ? 'This affects all synced devices. ' : '') + 'This cannot be undone.', () => {
       clearScan()

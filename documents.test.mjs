@@ -119,3 +119,19 @@ test('PDF initialization errors release previously created module URLs', async t
   await assert.rejects(pdfText(new Uint8Array(), [module, 'bad gzip']), /text-based PDF/)
   assert.equal(revoke.mock.callCount(), 1)
 })
+
+test('PDF modules load from the deferred payload even when input arrives before the page finishes', async()=>{
+  const {embeddedPdf}=await import('./src/documents.mts')
+  let resolveDom, reads=0
+  const doc={
+    readyState:'loading',
+    addEventListener(name,fn){assert.equal(name,'DOMContentLoaded');resolveDom=fn},
+    getElementById(id){assert.equal(id,'pdfModules');reads++;return {textContent:'["library","worker"]'}}
+  }
+  const pending=embeddedPdf(doc)
+  assert.equal(reads,0)
+  resolveDom()
+  assert.deepEqual(await pending,['library','worker'])
+  assert.equal(reads,1)
+  await assert.rejects(embeddedPdf({readyState:'complete',getElementById:()=>null}),/PDF reader unavailable/)
+})

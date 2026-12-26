@@ -12,6 +12,14 @@ Open the workspace menu and choose **Add name** or **Edit**. Save a display name
 
 The profile menu includes **Copy guest saves**, **Refresh saved data**, **Security & data** and **Sign out**. Open **Security & data** to review how saves are stored, export a copy, or clear the workspace. Accounts with a linked email password can request a reset there after confirming the address. Copying requires confirmation. It leaves the unencrypted guest originals in this browser. Account exports are plain JSON and should be kept private. Clearing saved work keeps the account active.
 
+## Restore a backup
+
+In **Security & data**, choose **Restore backup**. Open a ResumeMatch JSON export up to 50 MB. Review the destination and counts, then confirm the restore. Cancel to leave the workspace unchanged. Guest records stay in the current browser. Device profiles encrypt imported records. Online accounts sync the additions to Firebase.
+
+The importer reads the original `versions` and `jobs` arrays. It keeps existing records when IDs or normalized job links match. A missing version link leaves the job unlinked. Automatic reopening, profile names, login details, original document files and unsaved edits are excluded. Check **Versions** and **Job tracker** before clearing data on the original device.
+
+If the browser is full, the account has unsaved edits, or a record has changed elsewhere, keep the original backup. Export any local changes before refreshing or switching workspaces. You can retry the same file without creating duplicates.
+
 ## Where accounts live
 
 | Build | Identity | Storage and recovery |

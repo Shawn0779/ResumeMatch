@@ -172,7 +172,7 @@ async function loadFile(f: File): Promise<void> {
   if (!button || button.disabled) return
   progress(button, 'Reading resume…')
   try {
-    const text = await Documents.parseFile(f, V.pdf)
+    const text = await Documents.parseFile(f)
     if (!button.isConnected) return
     if (input.r !== priorText) { notify('Your typing was kept. Choose the file again to replace it.'); return }
     input.r = Documents.importedResume(text)

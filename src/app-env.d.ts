@@ -12,7 +12,7 @@ type Session = DeviceSession | CloudSession
 
 declare global {
   const HOSTED: boolean
-  const V: {icons: Record<string, string>; license: string; pdf: Parameters<typeof BrowserModule.Documents.parseFile>[1]}
+  const V: {icons: Record<string, string>; license: string}
   const BrowserApp: typeof BrowserModule
   function buildEngine(): typeof EngineModule
 

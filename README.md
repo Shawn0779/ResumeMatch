@@ -70,7 +70,13 @@ Original files stay on your device. Where saved text goes depends on how you use
 | Device profile | Encrypted in the current browser. A forgotten device password cannot be recovered. |
 | Online account | Sign in with Google or verified email on the [hosted app](https://resumematch-app.pages.dev/) to sync jobs, drafts, and saved versions, including resume text. |
 
-Before clearing browser data, use **Security & data → Export saved data**. Keep the exported JSON private because it contains readable text.
+### Move your work to another browser
+
+1. Open **Workspace settings → Security & data → Export saved data**. Keep the JSON file private. It contains readable resume text, drafts and job notes.
+2. In the destination browser, open the workspace you want to use. Choose **Security & data → Restore backup** and select your file.
+3. Review the destination, additions and skipped records. Confirm to add new jobs and versions. The current scan and existing records stay in place.
+
+Use this process to move guest work between the GitHub Pages and account editions. An online restore syncs the added records to Firebase. [Read how recovery works](./ACCOUNTS.md#restore-a-backup).
 
 ## Run locally
 
@@ -101,7 +107,7 @@ npm run start:python
 
 Open [127.0.0.1:4174](http://127.0.0.1:4174/). On a Mac, you can also use `Open-ResumeMatch.command` after installing the Python dependencies.
 
-Run `npm run verify` with the environment active to check both TypeScript projects, run the JavaScript and Python tests, evaluate matching on fictional examples, and validate the builds.
+Run `npm run verify` with the environment active to check both TypeScript projects, run the JavaScript and Python tests, evaluate matching on fictional examples, audit accessibility and page size, and validate the builds.
 
 </details>
 
