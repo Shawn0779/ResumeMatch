@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all other paths. The record path always starts with the signed-in UID.
+    match /resumeMatchUsers/{uid}/records/{record} {
+      function verifiedOwner() {
+        return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.email_verified == true;
+      }
+      function validRecord() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['kind','rank','payload'])
+          && d.keys().hasOnly(['kind','rank','payload'])
+          && d.kind in ['jobs', 'ver']
+          && record.matches('^' + d.kind + '-[A-Za-z0-9_-]{1,128}$')
+          && d.payload is string && d.payload.size() <= 900000
+          && d.rank is int && d.rank >= 0;
+      }
+      allow get, list, delete: if verifiedOwner();
+      allow create, update: if verifiedOwner() && validRecord();
+    }
+  }
+}

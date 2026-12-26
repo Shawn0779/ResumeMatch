@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "legacy",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "types": ["react", "react-dom"]
+  },
+  "files": [
+    "src/app-env.d.ts",
+    "src/main.ts",
+    "src/appearance-ui.ts",
+    "src/motion.ts",
+    "src/report.ts",
+    "src/records.ts",
+    "src/account-ui.ts",
+    "src/actions.ts"
+  ]
+}

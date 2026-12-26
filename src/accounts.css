@@ -1,0 +1,93 @@
+/* Account entry and sign-in sheets share the app palette and spring behavior. */
+#signIn{border-radius:100px;min-height:40px;min-width:80px;padding:9px 16px;white-space:nowrap;font-size:.92rem}
+.monogram{font-weight:680;font-size:1.05rem;color:var(--blue)}
+#saveState{position:fixed;right:18px;bottom:18px;z-index:5;border-radius:24px;padding:10px 16px;color:var(--secondary);background:var(--raised);border:1px solid var(--border);box-shadow:var(--shadow)}
+#saveState.issue,.saveProblem{color:var(--bad);background:var(--badBG);border:1px solid var(--badLine)}
+.saveProblem{border-radius:12px;padding:13px;margin-top:14px}
+.identityLine{display:flex;gap:13px;align-items:center;overflow-wrap:anywhere}
+.identityLine strong,.identityLine small{display:block}
+.identityLine .iconbox{height:45px;width:45px;border-radius:50%}
+dialog form.authForm{display:flex;flex-direction:column;gap:0}
+dialog .authForm>*{margin-top:0}
+.authForm .authCaption{margin:0 0 20px;color:var(--secondary);line-height:1.48}
+.authForm label{font-size:.94rem;font-weight:600}
+.authForm input.input{height:48px;margin:7px 0 0;padding:12px 14px;background:var(--field);border-radius:12px;color:var(--ink)}
+.authForm .secretField{position:relative}
+.secretField input.input{padding-right:48px}
+#showSecret{position:absolute;right:2px;bottom:2px;width:44px;height:44px;border-radius:10px;color:var(--secondary)}
+#showSecret:hover{color:var(--blue)}
+.googleBtn{font-family:Arial,sans-serif;font-size:1rem;font-weight:500;gap:12px;min-height:48px;border:1px solid var(--control);border-radius:12px;background:var(--surface);color:var(--ink)}
+.googleBtn:enabled:hover{background:var(--inset);color:var(--ink)}
+.googleBtn:disabled{background:var(--inset);color:var(--secondary);border-color:var(--border)}
+#googleHint{margin:7px 0 0;text-align:center;color:var(--muted);line-height:1.45}
+.authForm .authDivider{display:flex;align-items:center;gap:14px;margin:17px 0;font-size:.88rem;color:var(--muted)}
+.authDivider::before,.authDivider::after{content:"";flex:1;height:1px;background:var(--border)}
+.authForm .authLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.authForm .stayIn{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:460;color:var(--secondary);font-size:.91rem;min-height:44px;margin-top:6px}
+.stayIn input{margin:0;height:18px;width:18px;flex-shrink:0}
+.authMessage:empty{display:none}
+.authForm .authMessage:not(:empty){color:var(--info);background:var(--infoBG);font-size:.93rem;line-height:1.48;border-radius:10px;padding:11px 14px;margin-top:8px}
+.authForm .authMessage.bad{color:var(--bad);background:var(--badBG)}
+.authForm .authSubmit{margin-top:12px;min-height:48px;font-size:1rem;border-radius:12px}
+.authSubmit:disabled{background:var(--primaryHover)}
+.authForm .authSwitch{text-align:center;margin-top:18px;color:var(--secondary);font-size:.94rem}
+.authForm .authSwitch .link{font-size:inherit;font-weight:610}
+.authForm .authNote{display:flex;align-items:flex-start;gap:9px;padding:13px 14px;background:var(--inset);border-radius:12px;margin-top:18px;color:var(--secondary)}
+.authNote .i{margin-top:3px}
+.authNote small{color:inherit;line-height:1.45}
+.authForm .authBottom{display:flex;justify-content:space-around;gap:12px;flex-wrap:wrap;margin-top:15px}
+.authBottom .link,.authForm #resendMail{min-height:32px}
+.authBottom .link{font-weight:500}
+@media(max-width:1290px){
+ .bar{gap:16px;padding-inline:3vw}.actions{gap:10px}nav{gap:17px}
+}
+@media(min-width:796px) and (max-width:1150px){
+ .bar{padding-inline:2vw;gap:12px}nav{gap:14px}
+}
+@media(min-width:796px) and (max-width:1020px){nav button svg{display:none}.actions{gap:6px}nav{gap:12px}}
+@media(min-width:796px) and (max-width:875px){.bar{padding-inline:1.7vw}#signIn{min-width:72px;padding-inline:12px}}
+@media(max-width:795px){.bar{gap:5px}#appearance .smallMode{width:38px;height:38px}.actions{gap:7px}}
+@media(max-width:620px){#signIn{padding:8px 13px;min-width:70px;min-height:38px}.bar{column-gap:4px}}
+@media(max-width:440px){.profile,#appearance .smallMode{width:34px;height:34px}.actions{gap:5px}#signIn{min-width:62px;padding-inline:10px;font-size:.875rem}}
+@media(max-width:370px){.bar{padding-inline:2vw}.bar .brand{font-size:1rem;gap:2px}.brand svg{width:25px}.actions{gap:3px}.profile,#appearance .smallMode{width:32px;height:32px}#signIn{padding-inline:8px}}
+@media(max-width:345px){.brand svg{display:none}.authLine .link{font-size:.84rem}}
+@media(pointer:coarse){#signIn{min-height:44px}}
+@media print{#saveState{display:none}}
+.memoryLine{display:flex;align-items:center;gap:12px;font-size:.96rem;font-weight:610;line-height:1.45;color:var(--ink);margin:-5px 0 21px;padding:13px 16px;background:var(--inset);border:1px solid var(--border);border-radius:15px}
+.memoryLine small{display:block;font-size:.88rem;color:var(--secondary)}
+.memoryLine>svg{color:var(--blue)}
+.memorySwitch{width:52px;height:44px;flex:0 0 52px;position:relative;margin-left:auto}
+.memorySwitch:before{content:"";border-radius:24px;position:absolute;inset:7px 1px;background:var(--muted)}
+.memorySwitch[aria-checked=true]:before{background:var(--primaryFrom)}
+.memorySwitch span{width:24px;height:24px;background:#fff;box-shadow:0 1px 4px #0002;border-radius:50%;position:absolute;left:4px;top:10px}
+.memorySwitch[aria-checked=true] span{transform:translateX(20px)}
+@media(max-width:450px){.memoryLine{padding:12px}.memoryLine>svg{display:none}}
+@media(forced-colors:active){.memorySwitch:before,.memorySwitch span{border:1px solid ButtonText}.memorySwitch span{background:ButtonText}}
+
+.accountSummary,.securityBlock{border-radius:16px;background:var(--inset);padding:16px;overflow-wrap:anywhere}
+.accountSummary .iconbox{color:var(--blue);background:var(--surface)}
+.summaryFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.9rem;font-weight:550;border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+.securityRow{display:flex;gap:11px;align-items:flex-start}
+.securityRow svg{color:var(--blue);margin-top:2px}
+.securityRow p,.securityBlock #securityStatus{font-size:.92rem;line-height:1.55;margin-top:4px}
+.securityBlock+.securityBlock,.securityRow+.securityRow{margin-top:14px}
+.securityBlock>button{margin:10px 0 0 31px;min-height:38px}
+.securityBlock #securityStatus:empty{display:none}
+.securityBlock .tools{margin-top:10px}
+.securityBlock .tools .red{padding:10px 0}
+.authForm .passHelp:not(:empty),.authForm #capsNotice,.authForm #rememberHint{font-size:.86rem;margin-top:7px;line-height:1.45}
+.authForm .passHelp.met{color:var(--good)}
+.authForm #capsNotice,.authForm #rememberHint{color:var(--warn);background:var(--warnBG);padding:8px 12px;border-radius:10px}
+.authForm #rememberHint{margin:0 0 5px}
+.authForm .passHelp:empty{display:none}
+.identityText{flex:1;min-width:0;line-height:1.38}
+.identityText strong{text-align:start;unicode-bidi:plaintext}
+.identityText small{margin-top:3px;color:var(--secondary)}
+.identityLine .editName{min-height:44px;min-width:44px;flex:none;white-space:nowrap}
+.profile .monogram{font-size:.88rem;line-height:1}
+#nameForm .tools{margin-top:20px}
+#nameForm .tools button{min-height:44px;min-width:88px}
+#nameForm #nameHint{display:block;margin-top:10px;font-size:.9rem;color:var(--secondary);line-height:1.48}
+#nameForm input{font-size:1rem}
+#nameForm button:disabled{background:var(--inset);color:var(--secondary);box-shadow:none}
+@media(max-width:440px){.identityLine{gap:9px}.identityLine .editName svg{display:none}.identityLine .iconbox{width:36px;height:36px}.identityLine .monogram{font-size:.9rem}}

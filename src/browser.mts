@@ -1,0 +1,10 @@
+// Public entry point for the browser modules used by the application scripts.
+export * as WorkspaceUI from './ui/workspace.tsx'
+export * as Documents from './documents.mts'
+export {postingURL, postingInfo, linkFromText, postingKey, transferLink} from './job-links.mts'
+export {resumeCharacterLimit, jobCharacterLimit, resumeLimitMB, pdfPageLimit} from './resume-text.mts'
+export {advance, edge, rawEdge, snap} from './physics.mts'
+export {blankWorkspace, checkWorkspace, existingName, normalizeEmail, profileName} from './workspace-data.mts'
+export {deviceAccounts} from './device-accounts.mts'
+export {firebaseAccounts, validFirebaseConfig} from './firebase-accounts.mts'
+export {directions, excerptDirection, instruction} from './prompts.mts'

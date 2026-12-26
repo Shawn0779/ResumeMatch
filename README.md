@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://resumematch-app.pages.dev/">
+  <a href="https://shawn0779.github.io/ResumeMatch/">
     <picture>
       <source media="(max-width: 680px)" srcset="./.github/resumematch-mobile.svg">
       <img src="./.github/resumematch.svg" width="100%" alt="ResumeMatch — Resume analysis and job tracking">
@@ -8,18 +8,23 @@
 </h1>
 
 <p align="center">
-  <strong><a href="https://resumematch-app.pages.dev/">Live demo</a></strong>
-  · <a href="https://shawn0779.github.io/ResumeMatch/">GitHub Pages</a>
+  <strong><a href="https://shawn0779.github.io/ResumeMatch/">Open Match Studio</a></strong>
+  · <a href="https://resumematch-app.pages.dev/">Account sync edition</a>
   · <a href="#run-locally">Run locally</a>
+  · <a href="./DEVELOPMENT.md">Developer guide</a>
 </p>
 
 **ResumeMatch** compares a job description with your resume and shows which lines support each requirement. Use the report to revise your draft, practice interview answers, and save a version for each application. Scans are free and run in your browser without an account.
+
+**Match Studio** keeps the report, resume editor, cover letter, interview practice and action plan together. Move between them without re-uploading the resume or pasting the job again.
 
 ## Explore a sample report
 
 Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **73/100** and covers **8 of 12 skills**.
 
-Open **Skills & keywords** to see why. The report finds **Figma** in a bullet about building a design system with 68 reusable components. It flags **A/B testing** as missing. If the candidate ran a test, they could describe the two variants and the outcome.
+Open **Match report → Skills & keywords** to see why. The report finds **Figma** in a bullet about building a design system with 68 reusable components. It flags **A/B testing** as missing. If the candidate ran a test, they could describe the two variants and the outcome.
+
+The matcher prefers a specific accomplishment over a list of tools when it shows evidence for a skill. It skips statements like “I haven’t used Python or SQL.” Review the quoted line before relying on a match. The rules can miss context in complex sentences.
 
 <details>
 <summary><strong>How the score is calculated</strong></summary>
@@ -51,6 +56,10 @@ Matching is designed for English. ResumeMatch reads up to 25 PDF pages and accep
 
 </details>
 
+## Find related experience with Python
+
+The optional local edition can connect different descriptions of similar work. For example, it can suggest “assisted guests at a busy front desk” for a customer service requirement. Under **Match report → Evidence → Related experience**, review the excerpts and select **Find related examples**. A FastAPI service on your computer compares the selected text and returns possible examples. These suggestions leave the score unchanged.
+
 ## Privacy and storage
 
 Original files stay on your device. Where saved text goes depends on how you use the app.
@@ -65,24 +74,48 @@ Before clearing browser data, use **Security & data → Export saved data**. Kee
 
 ## Run locally
 
-Open `index.html` in your browser after downloading the repository, or start a local server with Python 3.
+For the offline edition, download the repository and open `index.html` in a browser. It includes the scanner, document readers and editor.
+
+For development, use Node.js 22.13 or later and npm.
 
 ```sh
 git clone https://github.com/Shawn0779/ResumeMatch.git
 cd ResumeMatch
-python3 -m http.server 8000 --bind 127.0.0.1
+npm ci
+npm start
 ```
 
-Visit [127.0.0.1:8000](http://127.0.0.1:8000/). No build step or account is required.
+Open [127.0.0.1:4173](http://127.0.0.1:4173/). This server uses device profiles unless you supply your own Firebase configuration.
 
 <details>
-<summary><strong>Implementation and hosting</strong></summary>
+<summary><strong>Run the Python edition or verify a change</strong></summary>
 
-The static app bundles HTML, CSS, vanilla JavaScript, PDF.js, and Lucide in `index.html`. A Web Worker runs the English matching engine locally. Library notices are available under **Help → Credits**.
+From the same repository, use Python 3.10 or later. On macOS or Linux, run the following after `npm ci`.
 
-GitHub Pages serves `main` from the repository root. Both GitHub Pages and local copies support guest access and device profiles. The hosted app adds optional Firebase sync through separate configuration. Cloudflare Pages applies the response headers in [`_headers`](./_headers).
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r backend/requirements.txt
+npm run start:python
+```
+
+Open [127.0.0.1:4174](http://127.0.0.1:4174/). On a Mac, you can also use `Open-ResumeMatch.command` after installing the Python dependencies.
+
+Run `npm run verify` with the environment active to check both TypeScript projects, run the JavaScript and Python tests, evaluate matching on fictional examples, and validate the builds.
 
 </details>
+
+## Inside the project
+
+| Area | How it works |
+| --- | --- |
+| [Interface](./src/ui) | React and TypeScript views for Match Studio, Job tracker and Versions |
+| [Scoring](./src/engine.mts) | A browser worker compares skills, experience and keywords against the job description |
+| [Related experience](./backend/related.py) | Python uses shared English topics and claim rules to suggest other examples |
+| [Accounts](./ACCOUNTS.md) | Local storage, encrypted device profiles and optional Firebase sync |
+| [Build](./DEVELOPMENT.md#build-and-test) | esbuild produces the standalone app and the separate Worker bundle |
+
+GitHub Pages serves the generated `index.html` on `main`. Make changes in `src/`, run `npm run verify` and commit the rebuilt page with the source. The [developer guide](./DEVELOPMENT.md) covers local testing and hosting. The [account guide](./ACCOUNTS.md#verification) includes the two-session sync test.
 
 ---
 

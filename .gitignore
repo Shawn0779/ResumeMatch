@@ -1,0 +1,30 @@
+dist/
+site.tar.gz
+standalone/
+.dev.vars*
+.env*
+node_modules/
+
+# Machine-local Codex setup
+/.agents/
+/.codex/
+/AGENTS.md
+
+# Local provider settings and generated public files
+/firebase.web.json
+/pages/
+/ResumeMatch-Cloudflare.zip
+/.firebase/
+/firebase-debug*.log
+/firestore-debug*.log
+
+# Local Python runtime
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local hosting metadata and generated server bundles
+/.openai/
+/worker/index.js
+.DS_Store
+*.tsbuildinfo

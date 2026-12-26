@@ -1,0 +1,34 @@
+{
+  "name": "resumematch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/package-pages.mjs && node scripts/serve.mjs",
+    "build": "bash scripts/build.sh",
+    "test": "node scripts/assemble.mjs && node --experimental-strip-types --test test.mjs *.test.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
+    "benchmark": "python3 scripts/benchmark.py",
+    "verify": "npm run typecheck && npm test && npm run test:python && npm run benchmark && npm run build && npm run validate",
+    "validate": "node scripts/validate-artifact.mjs",
+    "test:browser": "node qa.cjs",
+    "test:sync": "node --experimental-strip-types --test scripts/check-sync.mjs",
+    "pages": "node scripts/package-pages.mjs --zip",
+    "start:python": "node scripts/assemble.mjs && python3 -m uvicorn backend.app:app --host 127.0.0.1 --port 4174 --no-access-log",
+    "test:python": "node scripts/assemble.mjs && python3 -m unittest discover -s backend -v"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.27.7",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
