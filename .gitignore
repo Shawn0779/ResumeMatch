@@ -28,3 +28,6 @@ __pycache__/
 /worker/index.js
 .DS_Store
 *.tsbuildinfo
+
+# Local Pages CLI state
+/.wrangler/

@@ -3,6 +3,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import './assemble.mjs'
+import {checkPagesDirectory} from './pages-files.mjs'
 const dir=fileURLToPath(new URL('../pages/',import.meta.url))
 mkdirSync(dir,{recursive:true})
 const publicKeys=['apiKey','appId','projectId','authDomain']
@@ -13,6 +14,10 @@ if(existsSync('firebase.web.json')){
  if(!publicKeys.every(k=>typeof source[k]==='string'&&source[k].trim())||
     !/^[a-z][a-z0-9-]{4,29}$/.test(source.projectId)||source.authDomain!==source.projectId+'.firebaseapp.com')throw Error('Check the Firebase Web application configuration.')
  config=Object.fromEntries(publicKeys.map(k=>[k,source[k]]))
+}
+if(process.argv.includes('--account')){
+ if(!config.apiKey)throw Error('Account deployment needs firebase.web.json. The site was not uploaded.')
+ checkPagesDirectory(dir)
 }
 copyFileSync('standalone/ResumeMatch.html',dir+'index.html')
 writeFileSync(dir+'firebase.web.json',JSON.stringify(config))

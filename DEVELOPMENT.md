@@ -114,6 +114,14 @@ Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/
 - `npm run pages` rebuilds the Cloudflare ZIP. Use the intended public Firebase configuration for the account edition. A checkout without those settings creates a device-only package.
 - After publishing, run `npm run check:live`. It compares the HTML on both public sites with the local build and checks that Firebase authorizes the account hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.
 
+### Publish the account edition
+
+The existing Cloudflare Pages project uses the static directory in [wrangler.jsonc](./wrangler.jsonc). Keep the account edition on its current hostname so browser saves remain available. The separate private Worker has its own build.
+
+After the GitHub Pages deployment passes, put the intended public web settings in the ignored `firebase.web.json` and run `npm run pages:preflight`. This runs the local checks, prepares the ZIP, rejects unexpected files in the upload directory and confirms that GitHub Pages serves the same HTML. It also compares the public settings with the deployed account edition and checks the authorized domain. A deliberate change of Firebase project needs a separate migration.
+
+For a direct upload, sign in with `npx --yes wrangler@4.177.0 login` and verify the target project and production branch in `npx --yes wrangler@4.177.0 pages project list`. After a successful preflight, run `npx --yes wrangler@4.177.0 pages deploy pages --project-name resumematch-app` from the production branch. Run `npm run check:live` after publication. The preflight and CI jobs never publish to the account site.
+
 ## Separate private Worker edition
 
 The deployable entry is **worker/index.js**. Source files under **src** and **scripts/assemble.mjs** generate it. The build copies an optional local `.openai/hosting.json` into the output if present. The private deployment requires a D1 binding named `DB`. The SQL schema is under **drizzle**. Only the private Worker’s daily request counters use D1. Resume text and drafts are not written to the hosted database.
