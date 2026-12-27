@@ -16,16 +16,27 @@ Start in **Match Studio**. Upload or paste your resume and choose **Scan resume*
 
 The report, resume, cover letter, interview prep and action plan share one application. Selecting **Job tracker** or **Versions** and returning to **Match Studio** brings you back to the last tool you used.
 
-- In **Evidence**, turn on **Needs review** to focus on partial matches and gaps. In **Skills & keywords**, select a skill to see which line supports it. Choose **Show in draft** to jump to the corresponding text in the editor.
+- In **Evidence**, choose **Needs review**, **Required** or **Preferred** to narrow the report. Select an active filter again to show all lines. Filters appear only when they narrow the results. In **Skills & keywords**, select a skill to see which line supports it. Choose **Show in draft** to jump to the corresponding text in the editor.
 - Use **Add**, **Remove** and **Improve** to filter suggestions. Choose **Show in draft** to jump to the relevant line. Edits rescore locally after a short pause. **Rescan draft** runs the check immediately.
 - The match report updates with your edits and shows the difference from the original. New documents use the updated resume. Existing writing stays as you left it until you choose **Refresh draft**.
 - **Edit inputs** lets you change the posting or replace the resume. **Back to Match Studio** cancels those input changes. Changing only the posting keeps your resume and drafts together.
 - On a phone, choose **View suggestions** to jump below the draft. **Back to draft** returns focus to the editor.
-- Choose **Compare** to check the original and revised ATS estimates. With a job posting, you can also see the change in job match and which skills gained or lost supporting text. **Changes only** highlights additions and removals. Turn it off to read both resumes in full.
+- Choose **Compare** to check the original and revised ATS estimates. With a job posting, you can also see the change in job match and which skills gained or lost supporting text. The comparison also shows when a skill moves from a mention to a work example or loses its example. **Changes only** highlights additions and removals. Turn it off to read both resumes in full.
 - Choose **DOCX** to export the current draft or **Save version** to keep the original and your drafts together. Under **Versions → View**, choose **Download draft** or **Download original** without replacing the active scan. Versions with an unchanged resume offer one download.
 - A saved version shows the word count of the scored resume. If the revised text is too short to score, the card labels the original count and flags the unfinished draft.
 
 The estimated ATS score is a text-based ResumeMatch rubric. A resume-only scan counts up to 35 points for structure, 40 for distinct work examples, action verbs and results, and 25 for clarity. With a job posting, the estimate combines 70% job match with 30% resume checks. An employer's parser and ranking rules can differ. The score cannot predict an interview.
+
+### Qualification matching
+
+The browser worker and the inline fallback call the same TypeScript engine. The Python service remains optional. Matching uses English text and runs locally without a network request.
+
+- **Priority.** Section headings set a default. Inline phrases such as “is a plus” override it for a clause. Repeated skills count once. An explicit requirement takes precedence over a preference. The engine keeps up to 32 requirement rows with required lines first in the selection, then displays them in posting order.
+- **Coverage.** Required, general and preferred entries carry weights 3, 2 and 1 inside the skills and experience categories. A skill mention counts toward coverage even if the evidence is weak. A skills list alone cannot make a requirement a strong match. The experience score uses the closest source excerpt, overlap with the posting and evidence of action.
+- **Duration.** Use the lower end of numeric or written ranges. Prefer the longest relevant explicit statement over estimated dates. Otherwise combine overlapping employment intervals once, measuring elapsed months between endpoints. Year-only dates use January. Open-ended roles use the current UTC month. The third argument to `scan` can fix that month in tests.
+- **Limits.** Dated roles indicate possible exposure. They cannot establish time spent on a particular task and stay marked for review. Gaps in employment do not count. Title labels describe wording only. Scoring cannot verify a credential, infer a person's age or determine an employer's eligibility rules. Alternative qualification paths and unusual date formats may need manual interpretation.
+
+Run `node --experimental-strip-types --test qualifications.test.mjs` for focused regressions. The benchmark uses fictional profiles in software, healthcare, retail, logistics, education, hospitality, finance, marketing, HR and maintenance. These checks catch regressions in known examples and do not estimate real-world hiring accuracy.
 
 ### Find related experience with local Python
 
@@ -60,7 +71,7 @@ Drop a job link on the Job tracker tab or paste one inside the tracker. A valid 
 
 ## Static hosting
 
-The GitHub Pages site uses the root `index.html`. The build writes the same HTML to `standalone/ResumeMatch.html`. Edit the sources under `src/` and include the rebuilt root file in the same commit. Before publishing, ensure the sample scores 73/100 with 8 of 12 skills or update the README and its two illustrations if scoring changes intentionally.
+The GitHub Pages site uses the root `index.html`. The build writes the same HTML to `standalone/ResumeMatch.html`. Edit the sources under `src/` and include the rebuilt root file in the same commit. Before publishing, ensure the sample scores 71/100 with 8 of 12 skills or update the README and its two illustrations if scoring changes intentionally.
 
 For a separate Cloudflare Pages build, run `npm run pages`. The resulting `ResumeMatch-Cloudflare.zip` includes only the static page, the response policy from [`_headers`](./_headers) and the public configuration. Without a local `firebase.web.json`, the configuration is empty. See [Accounts](./ACCOUNTS.md) for setup. Generated archives and deployment settings stay outside Git.
 
@@ -82,7 +93,7 @@ For a separate Cloudflare Pages build, run `npm run pages`. The resulting `Resum
 | Area | Source | Responsibility |
 | --- | --- | --- |
 | Workspace | `src/ui/` | React and TypeScript components for navigation, scanning, Match Studio, the job tracker and saved versions |
-| Matching | `src/engine.mts`, `src/language.mts`, `src/writing.mts`, `src/scoring.mts`, `src/topics.json`, `src/claim-patterns.json` | Typed local matching, skill detection, writing tools, scoring rules and English topics for browser and worker scans |
+| Matching | `src/engine.mts`, `src/qualifications.mts`, `src/experience.mts`, `src/language.mts`, `src/writing.mts`, `src/scoring.mts`, `src/topics.json`, `src/claim-patterns.json` | Typed local matching, skill detection, writing tools, scoring rules and English topics for browser and worker scans |
 | Draft comparison | `src/comparison.mts`, `src/resume-text.mts`, `src/ui/comparison.tsx` | Compare matching skills and changed lines, including repeated bullets, without altering either version |
 | Document handling | `src/documents.mts`, `src/word.mts`, `src/pdf.mts` | Read PDF, DOCX and TXT files locally, export Word documents and save JSON backups |
 | Accounts and saved data | `src/workspace-data.mts`, `src/device-accounts.mts`, `src/firebase-accounts.mts` | Validate saved workspaces, open encrypted device profiles and sync verified accounts |
@@ -107,9 +118,9 @@ After installing the Node packages and activating the Python environment, run `n
 
 ## Release checks
 
-Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main and Phase 1 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if the committed `index.html` is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
+Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main, Phase 1 and Phase 2 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if the committed `index.html` is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
 
-- `npm run audit` runs axe-core in a simulated DOM across the scanner, report, resume editor, job tracker, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the full gzipped page at 750 KiB. Keyboard, screen reader and physical device tests still matter.
+- `npm run audit` runs axe-core in a simulated DOM across the scanner, match report, required filter, skill evidence, resume editor, job tracker, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the full gzipped page at 750 KiB. Keyboard, screen reader and physical device tests still matter.
 - The offline page keeps the PDF reader in an inert JSON block after the startup script. The browser reads this block only on a PDF import. All document readers still work without a separate download.
 - `npm run pages` rebuilds the Cloudflare ZIP. Use the intended public Firebase configuration for the account edition. A checkout without those settings creates a device-only package.
 - After publishing, run `npm run check:live`. It compares the HTML on both public sites with the local build and checks that Firebase authorizes the account hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.

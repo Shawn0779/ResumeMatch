@@ -25,7 +25,7 @@
   "Machine learning": ["machine learning", "ml", "neural networks", "predictive models", "deep learning", "model training"],
   "Natural language processing": ["natural language processing", "nlp", "text mining", "language models", "text classification", "named entity recognition"],
   "Artificial intelligence": ["artificial intelligence", "AI", "generative AI", "GenAI", "AI tools", "large language models", "llms"],
-  "Software development": ["software development", "software engineering", "coding", "programming", "developing applications", "build software", "web development", "developed applications"],
+  "Software development": ["software development", "software engineering", "software engineer", "software developer", "coding", "programming", "developing applications", "build software", "web development", "developed applications"],
   "Web interfaces": ["front end", "frontend", "web applications", "responsive design", "responsive interfaces", "web interfaces", "web pages", "browser applications"],
   "Back-end development": ["back end", "backend", "server side", "microservices", "distributed systems", "server applications"],
   "APIs": ["api", "apis", "rest", "restful", "rest apis", "api integration", "web services"],
@@ -44,5 +44,14 @@
   "Patient care": ["patient care", "clinical care", "bedside care", "nursing care", "patient assessment", "caring for patients"],
   "Scheduling": ["scheduling", "coordinating appointments", "calendar management", "appointment booking", "managing calendars"],
   "Conflict resolution": ["conflict resolution", "de escalation", "managing conflict", "resolving disputes", "defused situations", "handling escalations"],
+  "Cash handling": ["cash handling", "cash transactions", "processed payments", "balanced cash drawers", "balanced the register"],
+  "Food safety": ["food safety", "safe food handling", "food sanitation", "food handling safety"],
+  "Order fulfillment": ["order fulfillment", "order picking", "picked orders", "fulfilled orders", "picked and packed", "packing orders"],
+  "Lesson planning": ["lesson planning", "lesson plans", "lesson preparation", "planned lessons"],
+  "Classroom management": ["classroom management", "managed a classroom", "managed classrooms", "classroom routines"],
+  "Patient records": ["patient records", "medical records", "clinical documentation", "patient charting", "patient charts"],
+  "Accounts payable": ["accounts payable", "vendor invoices", "supplier invoices"],
+  "Bank reconciliation": ["bank reconciliation", "bank reconciliations", "reconciled bank statements", "reconciled bank accounts"],
+  "Preventive maintenance": ["preventive maintenance", "preventative maintenance", "routine maintenance", "scheduled maintenance"],
   "Attention to detail": ["attention to detail", "detail oriented", "accuracy", "proofreading", "detail focused", "quality checks"]
 }

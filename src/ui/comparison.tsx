@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react'
-import {claimHints, compareLines, compareSkills} from '../comparison.mts'
+import {claimHints, compareLines, compareSkills, compareSupport} from '../comparison.mts'
 import type {ScanReport} from '../engine.mts'
 import {wordLabel} from '../resume-text.mts'
 import {Action, Icon} from './shared.tsx'
@@ -25,13 +25,16 @@ function Measure({title, before, after}: {title: string; before: number; after: 
 function ScoreChanges({before, after}: Pick<Props, 'before' | 'after'>) {
   if (!after) return <p role="status">Finish the draft to compare scores. It needs at least four words and 25 characters.</p>
   const {gained, lost} = compareSkills(before.reqSkills, after.reqSkills)
+  const {demonstrated, removed} = compareSupport(before.reqSkills, after.reqSkills)
   return <>
     <div className="compareMeasures" role="group" aria-label="Original and draft scores out of 100">
       <Measure title="ATS estimate" before={before.ats.score} after={after.ats.score}/>
       {after.ats.hasJob && <Measure title="Job match" before={before.score} after={after.score}/>}
     </div>
-    {(gained.length > 0 || lost.length > 0) && <div className="skillChanges">
+    {[gained, lost, demonstrated, removed].some(group=>group.length) && <div className="skillChanges">
       {gained.length > 0 && <p><b>Newly matched</b> {gained.join(', ')}</p>}
+      {demonstrated.length > 0 && <p><b>Now shown in use</b> {demonstrated.join(', ')}</p>}
+      {removed.length > 0 && <p><b>Example removed</b> {removed.join(', ')}</p>}
       {lost.length > 0 && <p><b>No longer matched</b> {lost.join(', ')}</p>}
     </div>}
   </>

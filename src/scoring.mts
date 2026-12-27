@@ -1,32 +1,45 @@
 // Keep this module free of DOM and Node APIs. It also runs inside the scan worker.
+export type Priority = 'Required' | 'General' | 'Preferred'
+export function importance(priority: Priority = 'General') {
+  return priority === 'Required' ? 3 : priority === 'Preferred' ? 1 : 2
+}
+
+export function byPriority(a:{priority:Priority}, b:{priority:Priority}) {
+  return importance(b.priority) - importance(a.priority)
+}
+
 type Metric = [label: string, value: number, weight: number]
-type Detection = { hit: boolean }
+type Detection = {hit: boolean; priority?: Priority}
 type MatchInputs = {
   reqSkills: readonly Detection[]
   keywords: readonly Detection[]
-  evidence: readonly { score: number }[]
-  checks: readonly { pass: boolean }[]
+  evidence: readonly {score: number; priority?: Priority}[]
+  checks: readonly {pass: boolean}[]
 }
 
-function scoreMatch({ reqSkills, keywords, evidence, checks }: MatchInputs) {
-  const metrics: Metric[] = []
-  // Missing categories have no weight. An assessed category with zero hits still counts.
-  function coverage(label: string, items: readonly Detection[], weight: number) {
-    if (!items.length) return
-    const hits = items.filter(item => item.hit).length
-    metrics.push([label, Math.round(hits * 100 / items.length), weight])
+function weightedMean<T extends {priority?: Priority}>(rows:readonly T[], points:(row:T)=>number) {
+  let total = 0, weights = 0
+  for (const row of rows) {
+    const weight = importance(row.priority)
+    total += weight * points(row)
+    weights += weight
   }
+  return weights ? Math.round(total / weights) : 0
+}
 
-  coverage('Skills', reqSkills, 45)
-  const relevance = evidence.reduce((sum, item) => sum + Math.min(100, item.score * 1.35), 0)
-  metrics.push(['Relevant experience', evidence.length ? Math.round(relevance / evidence.length) : 0, 30])
-  coverage('Keywords', keywords, 15)
+function scoreMatch({reqSkills, keywords, evidence, checks}: MatchInputs) {
+  const metrics: Metric[] = []
+  // Coverage measures mentions. The experience score separately rewards use.
+  const hit = (row:Detection) => row.hit ? 100 : 0
+  if (reqSkills.length) metrics.push(['Skills', weightedMean(reqSkills, hit), 45])
+  if (evidence.length) metrics.push(['Relevant experience', weightedMean(evidence, item => Math.min(100, item.score * 1.35)), 30])
+  if (keywords.length) metrics.push(['Keywords', weightedMean(keywords, hit), 15])
   const passed = checks.filter(check => check.pass).length
   metrics.push(['Formatting', checks.length ? Math.round(passed * 100 / checks.length) : 0, 10])
 
   const total = metrics.reduce((sum, [, value, weight]) => sum + value * weight, 0)
   const weights = metrics.reduce((sum, [, , weight]) => sum + weight, 0)
-  return { metrics, score: Math.round(total / weights) }
+  return {metrics, score: Math.round(total / weights)}
 }
 
 function scoreResume(structure: number, impact: number, clarity: number, match: number | null) {

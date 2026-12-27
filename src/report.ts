@@ -485,9 +485,15 @@ function printReport(): void {
     'ResumeMatch · ' + (s.details.title || 'Match report') + ' · ' + a.score + '/100',
     [
       a.metrics.map(([k, n]) => k + ' ' + n + '%').join('     '),
-      'SKILLS FOUND\n' + (a.reqSkills.filter(k => k.hit).map(k => k.label).join(', ') || 'None found'),
-      'CHECK FOR\n' + (a.reqSkills.filter(k => !k.hit).map(k => k.label).join(', ') || 'No additional skills flagged'),
-      'REQUIREMENTS\n' + a.evidence.map(e => e.status + ' — ' + e.need + '\n' + (e.example || 'No matching line.')).join('\n\n'),
+      ...(a.seniority ? ['ROLE LEVEL\n' + a.seniority.target + ' role · ' + (a.seniority.resume?.line || 'No clear title level') + '\nTitle wording only. This does not change your score.'] : []),
+      'SKILLS & QUALIFICATIONS\n' + (a.reqSkills.map(k => k.label + ' · ' + k.priority + ' · ' + k.support).join('\n') || 'No distinct skills detected'),
+      'REQUIREMENTS\n' + a.evidence.map(e => [
+        e.priority + ' · ' + e.status + ' — ' + e.need,
+        e.duration?.summary, e.example || 'No matching line.',
+        ...(e.duration?.dates.filter(line=>line!==e.example) ?? []),
+        e.listed.length && 'Listed only · ' + e.listed.join(', '),
+        e.gaps.length && 'Check for ' + e.gaps.join(', ')
+      ].filter(Boolean).join('\n')).join('\n\n'),
       'TEXT CHECKS\n' + a.checks.map(t => t.label + ' — ' + (t.pass ? 'Passed' : t.tip)).join('\n'),
       'This is a text comparison. Hiring decisions depend on the employer.'
     ].join('\n\n')

@@ -1,14 +1,25 @@
 import {resumeCharacterLimit, jobCharacterLimit} from './resume-text.mts'
-import {scoreMatch, scoreResume} from './scoring.mts'
+import {byPriority, scoreMatch, scoreResume, type Priority} from './scoring.mts'
+import {postingRows, roleSignals} from './qualifications.mts'
+import {duration, experienceChecks, type DurationCheck} from './experience.mts'
 import {
-  bullet, embed, found, hasContact, hasMetric, lines, matchSkills, sections, sim,
+  bullet, embed, found, hasContact, hasMetric, lines, sections, sim,
   snippets, stem, strong, supportedText, terms, vec, workLines
 } from './language.mts'
 import {rewriteLine} from './writing.mts'
 
 // Shared by the inline scanner, scan worker and React views.
 export type Skill = {label: string; hit: boolean; evidence?: string}
+type Qualification = Skill & {
+  topic: boolean
+  evidence: string
+  priority: Priority
+  support: 'Demonstrated' | 'Listed' | 'Stated' | 'Missing'
+}
 export type Requirement = {
+  priority: Priority
+  duration: DurationCheck | null
+  listed: string[]
   need: string
   status: 'Strong' | 'Partial' | 'Gap'
   example: string
@@ -25,7 +36,8 @@ export type Suggestion = {
 }
 type Match = ReturnType<typeof scoreMatch> & {
   metadata: ReturnType<typeof jobMeta>
-  reqSkills: (Skill & {topic: boolean; evidence: string})[]
+  reqSkills: Qualification[]
+  seniority: ReturnType<typeof roleSignals>
   keywords: Skill[]
   checks: ReturnType<typeof formatChecks>
   evidence: Requirement[]
@@ -57,7 +69,7 @@ function jobMeta(j:string){
 }
 function keywordList(job:string,res:string,required:ReturnType<typeof found>){
  const set=new Set(required.flatMap(x=>terms(x.match)).map(stem)),r=new Set(terms(res).map(stem)), count=vec(terms(job).map(stem)),used=new Set<string>()
- const skip=/^(company|job|resume|salary|benefit|opportunit|applic|equal|employer|race|gender|environment|description|people|office|candidate|qualified|location|remote|level|employment|workplace|commit|growth|success|appreciat|passion|divers|inclus|employment|innovati|competitive|insurance|benefits|hiring|salary|wages|ideal|passionat|seek|responsibil|please|include|excite|someone|join|organization|description|industry|proven|familiar|learn|apply|full|contact|excellent|range|great|similar|highly|depend|minimum|maximum|legally|authorized|essential|regular|strong|solid|fast|require|duties|hours|covered|offer|follow|compensation|understand|flexible|position|within|person|build|expect|seeking|various|develop|desired|company|employ|years|experienc|demonstrat|drive|related|relevan|directly|technolog|daily|hands|additional|candidate|based|equivalent|skills|data$|including|best|want|responsible|maintain)/
+ const skip=/^(?:senior$|junior$|principal$|optional$|mandatory$|preferred$|bonus$|months?$|company|job|resume|salary|benefit|opportunit|applic|equal|employer|race|gender|environment|description|people|office|candidate|qualified|location|remote|level|employment|workplace|commit|growth|success|appreciat|passion|divers|inclus|employment|innovati|competitive|insurance|benefits|hiring|salary|wages|ideal|passionat|seek|responsibil|please|include|excite|someone|join|organization|description|industry|proven|familiar|learn|apply|full|contact|excellent|range|great|similar|highly|depend|minimum|maximum|legally|authorized|essential|regular|strong|solid|fast|require|duties|hours|covered|offer|follow|compensation|understand|flexible|position|within|person|build|expect|seeking|various|develop|desired|company|employ|years|experienc|demonstrat|drive|related|relevan|directly|technolog|daily|hands|additional|candidate|based|equivalent|skills|data$|including|best|want|responsible|maintain)/
  return terms(job).filter(w=>{const k=stem(w);if(used.has(k)||skip.test(w)||set.has(k)||w.length<4||!/[a-z]/i.test(w))return false;used.add(k);return true}).sort((a,b)=>(count.get(stem(b))??0)-(count.get(stem(a))??0)).slice(0,15).map(w=>({label:w,hit:r.has(stem(w))}))
 }
 function context(j:string){
@@ -72,8 +84,9 @@ function atsReview(text:string,report:Match,hasJob:boolean){
   items.push({kind,title,tip,index,quote:line.trim().slice(0,280),replacement})
  }
  const first=(re:RegExp)=>rows.findIndex(x=>re.test(bullet(x)))
- const gaps=report.reqSkills.filter(x=>!x.hit).map(x=>x.label)
- const evidence=report.evidence.find(x=>x.status!=='Strong'&&x.need.length>15)
+ const gaps=report.reqSkills.filter(x=>!x.hit&&x.priority!=='Preferred').sort(byPriority).map(x=>x.label)
+ const listed=report.reqSkills.filter(x=>x.support==='Listed').sort(byPriority)[0]
+ const evidence=report.evidence.filter(x=>x.status!=='Strong'&&x.need.length>15).sort(byPriority)[0]
  const missingWords=report.keywords.filter(x=>!x.hit&&/^[a-z]{4,}$/i.test(x.label)).slice(0,4).map(x=>x.label)
  const experience=first(/^(?:(?:work|relevant|professional) )?(?:experience|projects|employment|work history)[: ]*$/i)
  const email=/\b[\w+.-]+@[\w.-]+\.[a-z]{2,}/i.test(text)
@@ -93,6 +106,7 @@ function atsReview(text:string,report:Match,hasJob:boolean){
  const indirect=/^(?:worked|helped|responsible|in charge|was|I|we)\b/i
  const actions=work.filter(x=>!indirect.test(x)).length
  if(gaps.length)add('Add','Show relevant skills',gaps.slice(0,6).join(', ')+'. If you have used any of these, describe the task and result in a work or project bullet.',experience)
+ if(listed)add('Improve','Show how you used '+listed.label,'If you have used '+listed.label+', describe one specific task and what changed. Keep the example accurate.',locate(listed.evidence))
  if(missingWords.length&&!gaps.length)add('Improve','Check the job wording','The posting uses “'+missingWords.join('”, “')+'”. Use the same wording where it accurately describes your work. Avoid keyword lists.',locate(evidence?.example))
  if(!email||!phone)add('Add','Complete your contact details','Put '+(!email&&!phone?'your email and phone number':!email?'your email address':'your phone number')+' near your name so the recruiter can reach you.',0)
  if(!headings)add('Add','Label the main sections','Use separate lines for headings such as Experience, Projects, Education and Skills.')
@@ -140,7 +154,7 @@ function atsReview(text:string,report:Match,hasJob:boolean){
  return {...scoreResume(structure,impact,clarity,hasJob?report.score:null),items,hasJob}
 }
 
-function scan(resume:string,job:string):ScanReport{
+function scan(resume:string,job:string,today = new Date()):ScanReport{
  const res=resume.trim().slice(0,resumeCharacterLimit),j=context(job.trim().slice(0,jobCharacterLimit)),checks=formatChecks(res)
  const cache=new Map<string,ReturnType<typeof embed>>()
  function project(t:string){
@@ -152,13 +166,16 @@ function scan(resume:string,job:string):ScanReport{
  }
  const candidates=snippets(res).filter(x=>!hasContact(x)).slice(0,150).map(project)
  const metadata=jobMeta(j)
- const pieces=snippets(j).filter(x=>!hasContact(x)&&!/^(?:job title|company|about us|role|what you|responsibilities|benefits|qualifications|requirements|job description|preferred skills|nice to have|who you|what we|your impact|what you'll|minimum requirements|key responsibilities)\s*:?$/i.test(x)&&x!==metadata.title&&x!==metadata.company)
- const core=pieces.filter(x=>(x.length>23||found(x).length>0)&&!x.startsWith(metadata.title+' at ')&&!/^(?:company:|job title:|we are (?:a|an) |we.re looking for|salary|pay range|location:|full[ -]time|about us:)/i.test(x))
- // A line that only waives a skill is not an unmet requirement.
- const req=(!j?[]:core.length?core:pieces.length?pieces:[j]).filter(x=>{
-  const supported=supportedText(x)
-  return supported===x||terms(supported).length||matchSkills(supported).length
- }).slice(0,32).map(project)
+ const seniority = roleSignals(metadata.title, res)
+ const assessDuration = experienceChecks(res, today)
+ const req = postingRows(j,metadata.title,metadata.company).map(({need,priority}) => ({...project(need),priority}))
+ const priorities = new Map<string, Priority>()
+ for (const row of req) {
+   for (const {label} of row.skills) {
+     const previous = priorities.get(label)
+     if (!previous || previous==='General' || row.priority==='Required') priorities.set(label,row.priority)
+   }
+ }
  const needed=found(j).slice(0,45)
  // Prefer a specific accomplishment to a list of tools. Retain the original
  // excerpt for the editor and preserve document order for equally useful lines.
@@ -166,28 +183,54 @@ function scan(resume:string,job:string):ScanReport{
  for (const candidate of candidates) {
   for (const {label} of candidate.skills) {
    const previous = bySkill.get(label)
-   if (!previous || candidate.evidenceRank > previous.evidenceRank) bySkill.set(label, candidate)
+   if (!previous || candidate.evidenceRank > previous.evidenceRank ||
+       (!candidate.evidenceRank && !previous.evidenceRank && duration(candidate.s) && !duration(previous.s))) bySkill.set(label, candidate)
   }
  }
- const reqSkills=needed.map(({label,topic})=>{
-  const line=bySkill.get(label)
-  return {label,hit:!!line,evidence:line?.s||'',topic}
+ const reqSkills = needed.map(({label,topic}):Qualification => {
+   const line = bySkill.get(label)
+   const credential = /(?:degree|^PMP$|^CPR$|^BLS$|^RN$|^CNA$|^CompTIA$|^ServSafe$|^CDL$|^English$|^Spanish$|^Mandarin$|^French$|^Bilingual$)/i.test(label)
+   const support = !line ? 'Missing' : line.evidenceRank ? 'Demonstrated'
+     : credential || duration(line.s) ? 'Stated' : 'Listed'
+   return {label,hit:!!line,evidence:line?.s||'',topic,priority:priorities.get(label)??'General',support}
  })
  const keywords=keywordList(supportedText(metadata.company?j.replace(metadata.company,''):j),supportedText(res),needed)
  const evidence=req.map((t):Requirement=>{
-   const best=candidates.map(c=>{const common=t.skills.filter(v=>c.skills.some(x=>x.label===v.label))
-     const ratio=t.skills.length?common.length/t.skills.length:0
-     const overlap=sim(t.features,c.features)
-     const raw=t.skills.length?Math.min(1,.57*overlap+.43*ratio):overlap
-     return {score:raw,s:c.s,rank:c.evidenceRank}
-    }).sort((a,b)=>b.score-a.score||b.rank-a.rank)[0]
-   const gaps=t.skills.filter(x=>!reqSkills.some(k=>k.label===x.label&&k.hit)).map(x=>x.label)
-   const confidence=best?.score||0
-   return {need:t.s,example:best&&confidence>.095?best.s:'',score:Math.round(confidence*100),gaps,status:confidence>=.49&&!gaps.length?'Strong':confidence>=.16?'Partial':'Gap'}
+   const labels = t.skills.map(skill=>skill.label)
+   const time = assessDuration(t.s,labels)
+   const gaps = labels.filter(label=>!bySkill.has(label))
+   const listed = reqSkills.filter(skill=>labels.includes(skill.label)&&skill.support==='Listed').map(skill=>skill.label)
+   const best=candidates.map(c=>{
+     const common = labels.filter(label=>c.skills.some(skill=>skill.label===label))
+     const ratio = labels.length ? common.length/labels.length : 0
+     const overlap = sim(t.features,c.features)
+     let score = labels.length ? Math.min(1,.57*overlap+.43*ratio) : overlap
+     // Prefer a relevant action to a near-verbatim skills list.
+     if (common.length && !c.evidenceRank && common.some(label=>bySkill.get(label)?.evidenceRank)) score *= .44
+     return {score,s:c.s,rank:c.evidenceRank}
+   }).sort((a,b)=>b.score-a.score||b.rank-a.rank)[0]
+   let confidence = best?.score || 0
+   let example = best && confidence>.095 ? best.s : ''
+   if (listed.length) confidence = Math.min(confidence, listed.length === labels.length ? .25 : .45)
+   if (time) {
+     const coverage = Math.min(1,(time.months ?? 0)/time.minimum)
+     if (time.source === 'Stated') {
+       example = time.example
+       confidence = coverage === 1 ? Math.max(.75,confidence) : .18 + .29*coverage
+     } else if (time.months) {
+       confidence = .2 + .27*coverage
+       if (!example) example = time.example
+     } else {
+       // A specific, shorter duration should never score below an unquantified mention.
+       confidence = Math.min(confidence,.18)
+     }
+   }
+   return {need:t.s,priority:t.priority,duration:time,example,score:Math.round(confidence*100),gaps,listed,
+     status:confidence>=.49&&!gaps.length?'Strong':confidence>=.16?'Partial':'Gap'}
  })
  const {metrics,score}=scoreMatch({reqSkills,keywords,evidence,checks})
  const ranked=workLines(res).map(s=>{const v=project(s);return {s,n:Math.max(0,...req.map(q=>sim(q.features,v.features)))+(hasMetric(s)?.07:0)}}).sort((a,b)=>b.n-a.n).map(x=>x.s)
- const report={metadata,reqSkills,keywords,evidence,checks,metrics,score,ranked,words:res.split(/\s+/).length}
+ const report={metadata,seniority,reqSkills,keywords,evidence,checks,metrics,score,ranked,words:res.split(/\s+/).length}
  const ats=atsReview(resume.slice(0,resumeCharacterLimit),report,!!j)
  return {...report,score:j?score:ats.score,ats}
 }

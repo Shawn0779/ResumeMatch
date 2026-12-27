@@ -46,7 +46,7 @@ Responsibilities
 • Partner with engineering and product teams to ship new features.
 • Build prototypes and maintain our design system.
 
-Qualifications
+Required qualifications
 • 3+ years of product design experience.
 • Strong communication and stakeholder management skills.
 • Experience with A/B testing and data visualization.

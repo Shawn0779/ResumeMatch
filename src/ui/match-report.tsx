@@ -1,7 +1,7 @@
 import {createContext, useContext, useState} from 'react'
 import {Icon, ScoreCard, Action} from './shared.tsx'
 import {RelatedExperience, localInput, useRelatedExamples, type LocalCheck} from './related-experience.tsx'
-import type {Requirement, ScanReport, Skill} from '../engine.mts'
+import type {ScanReport} from '../engine.mts'
 import type {Recommendation} from '../writing.mts'
 
 type Props = {
@@ -30,44 +30,74 @@ function ScoreSummary({report, originalScore}: Pick<Props, 'report' | 'originalS
     description={description}/>
 }
 
-function Evidence({items, check}: {items: Requirement[]; check: LocalCheck}) {
-  const [gapsOnly, setGapsOnly] = useState(false)
+type Focus = 'All' | 'Needs review' | 'Required' | 'Preferred'
+
+function Evidence({report: {evidence: items, seniority}, check}: {report: ScanReport; check: LocalCheck}) {
+  const [focus, setFocus] = useState<Focus>('All')
   const rows = items.map((item, index) => ({item, index}))
-  const review = rows.filter(({item}) => item.status !== 'Strong')
-  const shown = gapsOnly ? review : rows
+  const groups = {
+    'All': rows,
+    'Needs review': rows.filter(({item}) => item.status !== 'Strong'),
+    'Required': rows.filter(({item}) => item.priority === 'Required'),
+    'Preferred': rows.filter(({item}) => item.priority === 'Preferred')
+  }
+  const options = (['Needs review', 'Required', 'Preferred'] as const)
+    .filter(key => groups[key].length && groups[key].length < rows.length)
+  const shown = groups[focus]
   const pairs = new Map(check?.state.status === 'ready'
     ? check.state.matches.map(pair => [pair.requirement, pair]) : [])
   const visible = shown.filter(({index}) => pairs.has(index)).length
   return <section className="panel evidence">
-    <div className="row evidenceHeader">
+    <div className="row requirementCount">
       <h2>Requirement breakdown</h2>
-      {review.length > 0 && review.length < items.length
-        ? <button type="button" className="link" aria-pressed={gapsOnly} onClick={() => setGapsOnly(!gapsOnly)}>
-          <Icon name={gapsOnly ? 'check' : 'list-filter'}/>Needs review ({review.length})
-        </button> : <span className="meta">{items.length} requirement{items.length === 1 ? '' : 's'}</span>}
+      <span className="meta" role="status">{shown.length} of {items.length} shown</span>
     </div>
     <p>{items.length
       ? 'Compare each requirement with the closest line in your resume. Check that the details agree.'
       : 'No specific requirements found. Add a posting with responsibilities or qualifications.'}</p>
+    {seniority && <div className="roleLevel">
+      <div><b>{seniority.target} role</b>
+        {seniority.resume ? <p>Resume title · {seniority.resume.line}</p> : <p>No clear level in your resume titles.</p>}
+        <small>Title wording only. This does not change your score.</small></div>
+      {seniority.resume && <ShowInDraft line={seniority.resume.line}/>}
+    </div>}
+    {options.length > 0 && <div className="evidenceHeader evidenceFilters" role="group" aria-label="Filter requirements">
+      {options.map(key => <button key={key} type="button" className="link" aria-pressed={focus === key}
+        onClick={() => setFocus(focus === key ? 'All' : key)}>
+        {focus === key && <Icon name="check" size={15}/>}{key} ({groups[key].length})
+      </button>)}
+    </div>}
     {check && <RelatedExperience check={check} visible={visible}/>}
     {shown.map(({item, index}, i) => {
       const pair = pairs.get(index)
       const extra = pair && check?.input.examples[pair.example]
+      const time = item.duration
       return <details className="requirement" key={index} open={i < 2}>
         <summary>
           <span className={'tag ' + item.status}>{item.status}</span>
-          <span>{item.need}{extra && <small className="extraMark">Related example</small>}</span>
+          <span className="requirementText">
+            {item.priority !== 'General' && <small className={'priority ' + item.priority}>{item.priority}</small>}
+            {item.need}
+            {time && <small className="timeCheck">{time.summary}</small>}
+            {extra && <small className="extraMark">Related example</small>}
+          </span>
           <Icon name="chevron-down"/>
         </summary>
         <div className="example">
           {item.example
             ? <><b>Closest resume line</b><p>{item.example}</p><ShowInDraft line={item.example}/></>
             : <p>No close match found in your resume.</p>}
+          {time?.dates.some(line=>line !== item.example) && <div className="relatedPair">
+            <b>Related dates</b>
+            {time.dates.filter(line=>line !== item.example).map(line=>
+              <div className="roleDates" key={line}><p>{line}</p><ShowInDraft line={line}/></div>)}
+          </div>}
           {extra && <div className="relatedPair">
             <b>Also on your resume · {pair.concepts.join(' · ')}</b>
             <blockquote>{extra}</blockquote>
             <ShowInDraft line={extra}/>
           </div>}
+          {item.listed.length > 0 && <p className="unmet">Listed without a work example · {item.listed.join(', ')}</p>}
           {item.gaps.length > 0 && <p className="unmet">Check for {item.gaps.join(', ')}</p>}
         </div>
       </details>
@@ -75,44 +105,57 @@ function Evidence({items, check}: {items: Requirement[]; check: LocalCheck}) {
   </section>
 }
 
-function SkillGroup({items, title, found, missing}: {
-  items: Skill[]; title: string; found: string; missing: string
-}) {
-  const [selected, setSelected] = useState<Skill | null>(null)
-  const interactive = items.some(item => item.hit && item.evidence)
-  return <section className="panel">
-    <h2>{title}</h2>
-    {!items.length && <p>No distinct entries detected. Try adding more of the posting.</p>}
-    {items.length > 0 && [true, false].map(hit => {
-      const group = items.filter(item => item.hit === hit)
-      return <div key={String(hit)}>
-        <h3 className="sub">{hit ? found : missing}</h3>
-        <div className="chips">
-          {!group.length && <small>None in this scan.</small>}
-          {group.map(item => hit && item.evidence
-            ? <button key={item.label} type="button" className="chip ok" aria-pressed={selected === item}
-                aria-controls="skillEvidence" onClick={() => setSelected(item === selected ? null : item)}>
-                <Icon name="check" size={14}/>{item.label}
-              </button>
-            : <span key={item.label} className={'chip ' + (hit ? 'ok' : 'warn')}>
-                <Icon name={hit ? 'check' : 'search'} size={14}/>{item.label}
-              </span>)}
-        </div>
-        {hit && interactive && <div id="skillEvidence" aria-live="polite">
-          {selected ? <div className="skillQuote"><b>{selected.label}</b><p>{selected.evidence}</p>
-              {selected.evidence && <ShowInDraft line={selected.evidence}/>}</div>
-            : <p className="meta">Select a skill to see the line that matched.</p>}
-        </div>}
-      </div>
-    })}
-  </section>
-}
-
-function Skills({report}: {report: ScanReport}) {
+type Qualification = ScanReport['reqSkills'][number]
+function Skills({report: {reqSkills, keywords}}: {report: ScanReport}) {
+  const [selected, setSelected] = useState<Qualification | null>(null)
+  const labels = {Demonstrated: 'Shown in use', Stated: 'Stated qualifications', Listed: 'Listed only', Missing: 'No clear evidence'}
+  const groups = ['Demonstrated','Stated','Listed','Missing'] as const
   return <>
     <div className="columns">
-      <SkillGroup items={report.reqSkills} title="Skills & qualifications" found="Found on your resume" missing="No clear evidence"/>
-      <SkillGroup items={report.keywords} title="Other keywords" found="Shared wording" missing="Other terms in the posting"/>
+      <section className="panel">
+        <h2>Skills &amp; qualifications</h2>
+        {!reqSkills.length && <p>No distinct skills detected in the posting.</p>}
+        {reqSkills.some(skill=>skill.hit) && <p className="meta">Select a skill to see the line that matched.</p>}
+        {groups.map(group => {
+          const items = reqSkills.filter(item=>item.support === group)
+          if (!items.length) return null
+          return <div key={group}>
+            <h3 className="sub">{labels[group]}</h3>
+            <div className="chips">
+              {items.map(item => !item.hit
+                ? <span key={item.label} className="chip warn"><Icon name="search" size={14}/>{item.label}
+                    {item.priority !== 'General' && <small> · {item.priority}</small>}</span>
+                : <button key={item.label} type="button" className={'chip ' + (group==='Demonstrated'?'ok':'')}
+                    aria-pressed={selected === item} aria-controls={'skillEvidence'+group}
+                    onClick={() => setSelected(item === selected ? null : item)}>
+                    <Icon name={group==='Demonstrated'?'check':'info'} size={14}/>{item.label}
+                  </button>)}
+            </div>
+            <div id={'skillEvidence'+group} aria-live="polite">
+              {selected?.support === group && <div id="skillEvidence" className="skillQuote">
+                <b>{selected.label} · {selected.priority}</b><p>{selected.evidence}</p>
+                {group === 'Listed' && <p>Describe a task you completed with this skill if you have one.</p>}
+                <ShowInDraft line={selected.evidence}/>
+              </div>}
+            </div>
+          </div>
+        })}
+      </section>
+      <section className="panel">
+        <h2>Other keywords</h2>
+        {!keywords.length && <p>No additional keywords detected.</p>}
+        {keywords.length > 0 && [true, false].map(hit => {
+          const group = keywords.filter(item => item.hit === hit)
+          return <div key={String(hit)}>
+            <h3 className="sub">{hit ? 'Shared wording' : 'Other terms in the posting'}</h3>
+            <div className="chips">
+              {!group.length && <small>None in this scan.</small>}
+              {group.map(({label})=><span key={label} className={'chip '+(hit?'ok':'warn')}>
+                <Icon name={hit?'check':'search'} size={14}/>{label}</span>)}
+            </div>
+          </div>
+        })}
+      </section>
     </div>
     <p className="footnote">Only include skills you can support with real experience.</p>
   </>
@@ -154,7 +197,7 @@ export function MatchReport({data, tab}: {data: Props; tab: number}) {
       <i id="indicator" aria-hidden="true"/>
     </div>
     <div id="tabContent">
-      {tab === 0 && <Evidence items={data.report.evidence} check={check}/>}
+      {tab === 0 && <Evidence report={data.report} check={check}/>}
       {tab === 1 && <Skills report={data.report}/>}
       {tab === 2 && <Formatting report={data.report}/>}
       {tab === 3 && <NextSteps priorities={data.priorities}/>}

@@ -28,6 +28,19 @@ CASES = [
     ("Bachelor of Science in Computer Science.", ["Bachelor’s degree", "Computer science", "Master’s degree"], {"Bachelor’s degree", "Computer science"}),
     ("CI/CD pipelines, Playwright tests, and TypeScript.", ["CI/CD", "Playwright", "TypeScript", "Cypress"], {"CI/CD", "Playwright", "TypeScript"}),
     ("Power BI, Google Analytics, and Excel modeling.", ["Power BI", "Google Analytics", "Excel", "Tableau"], {"Power BI", "Google Analytics", "Excel"}),
+    # Non-technical roles, including close distractors and negated claims.
+    ("Balanced cash drawers and served customers at a grocery store.", ["Cash handling", "Customer service", "Inventory"], {"Cash handling", "Customer service"}),
+    ("Fulfilled orders and tracked inventory. No forklift experience.", ["Order fulfillment", "Inventory", "Forklift"], {"Order fulfillment", "Inventory"}),
+    ("Operated forklifts and maintained accurate stock levels.", ["Forklift", "Inventory", "CDL"], {"Forklift", "Inventory"}),
+    ("Registered nurse. Provided bedside care and maintained patient records.", ["RN", "Patient care", "Patient records", "CNA"], {"RN", "Patient care", "Patient records"}),
+    ("Certified nursing assistant with basic life support certification.", ["CNA", "RN", "BLS", "CPR"], {"CNA", "BLS"}),
+    ("Managed appointment booking and updated medical records.", ["Scheduling", "Patient records", "Patient care"], {"Scheduling", "Patient records"}),
+    ("Planned lessons and managed a classroom using Google Classroom.", ["Lesson planning", "Classroom management", "Google Classroom"], {"Lesson planning", "Classroom management", "Google Classroom"}),
+    ("Reconciled bank statements and processed vendor invoices in QuickBooks.", ["Bank reconciliation", "Accounts payable", "QuickBooks", "Payroll"], {"Bank reconciliation", "Accounts payable", "QuickBooks"}),
+    ("Coordinated preventive maintenance on HVAC units.", ["Preventive maintenance", "HVAC", "Welding"], {"Preventive maintenance", "HVAC"}),
+    ("Trained cooks in safe food handling. No ServSafe certification.", ["Food safety", "Training", "ServSafe"], {"Food safety", "Training"}),
+    ("Managed recruitment in an HRIS and prepared payroll.", ["Recruiting", "HRIS", "Payroll", "Salesforce"], {"Recruiting", "HRIS", "Payroll"}),
+    ("Created email marketing campaigns in Mailchimp.", ["Email marketing", "Marketing", "Mailchimp", "Google Ads"], {"Email marketing", "Marketing", "Mailchimp"}),
     ("Built Node.js services with .NET integrations.", ["Node.js", ".NET", "Ruby"], {"Node.js", ".NET"}),
 ]
 

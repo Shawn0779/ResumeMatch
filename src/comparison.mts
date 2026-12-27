@@ -1,3 +1,4 @@
+import type {ScanReport} from './engine.mts'
 type Line = {text: string; changed: boolean}
 type Skill = {label: string; hit: boolean}
 
@@ -37,6 +38,19 @@ export function compareSkills(original: Skill[], draft: Skill[]) {
     else lost.push(label)
   }
   return {gained, lost}
+}
+
+// A rewrite can add or lose an example without changing skill coverage.
+export function compareSupport(original:ScanReport['reqSkills'], draft:ScanReport['reqSkills']) {
+  const before = new Map(original.filter(skill=>skill.hit).map(skill=>[skill.label, skill.support]))
+  const demonstrated: string[] = [], removed: string[] = []
+  for (const {label, hit, support} of draft) {
+    const earlier = before.get(label)
+    if (!hit || !earlier || earlier === support) continue
+    if (support === 'Demonstrated') demonstrated.push(label)
+    if (earlier === 'Demonstrated') removed.push(label)
+  }
+  return {demonstrated, removed}
 }
 
 export function claimHints(original: string, edited: string) {

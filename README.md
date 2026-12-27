@@ -20,9 +20,11 @@
 
 ## Explore a sample report
 
-Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **73/100** and covers **8 of 12 skills**.
+Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **71/100** and covers **8 of 12 skills**.
 
-Open **Match report → Skills & keywords** to see why. The report finds **Figma** in a bullet about building a design system with 68 reusable components. It flags **A/B testing** as missing. If the candidate ran a test, they could describe the two variants and the outcome.
+In **Match report → Evidence**, select **Required**. The posting asks for three years of product design experience. The resume states four. The report also flags a gap in A/B testing. Switch to **Preferred** to see why SQL carries less weight.
+
+Open **Skills & keywords** and select **Figma**. The report points to a design system with 68 reusable components. Choose **Show in draft** to jump to that line. For a skill under **Listed only**, consider adding a real example of how you used it.
 
 The matcher prefers a specific accomplishment over a list of tools when it shows evidence for a skill. It skips statements like “I haven’t used Python or SQL.” Review the quoted line before relying on a match. The rules can miss context in complex sentences.
 
@@ -31,12 +33,14 @@ The matcher prefers a specific accomplishment over a list of tools when it shows
 
 | Match factor | Weight | Sample score |
 | --- | ---: | ---: |
-| Skills | 45% | 67% |
-| Relevant experience | 30% | 72% |
+| Skills | 45% | 64% |
+| Relevant experience | 30% | 67% |
 | Keywords | 15% | 78% |
 | Formatting | 10% | 100% |
 
-If the posting provides no skills or keywords to compare, the remaining factors share the weight proportionally.
+Within skills and relevant experience, required items have weight 3, unmarked items 2 and preferred items 1. In the sample, the resume matches two of five required skills and all six unmarked skills. It misses the one preferred skill. That earns 18 of 28 weighted points, or 64% for skills. Empty categories drop out and the remaining weights scale proportionally.
+
+A skill mention counts toward coverage. An example of using it earns more experience credit. ResumeMatch uses stated durations when available and can estimate time across relevant dated roles, counting overlapping months once. Review these estimates against your actual responsibilities. Seniority labels come from job titles and carry no separate score penalty.
 
 The separate **ATS estimate** weighs structure (35%), work examples (40%), and clarity (25%). With a job description, it combines 70% of the match score with 30% of those resume checks. Both scores are editing guides. Employers may evaluate the same resume differently.
 

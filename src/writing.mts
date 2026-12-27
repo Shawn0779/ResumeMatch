@@ -1,4 +1,5 @@
 import {bullet, embed, hasContact, hasMetric, sim, strong} from './language.mts'
+import {byPriority} from './scoring.mts'
 import type {ScanReport} from './engine.mts'
 
 export type ApplicationDetails = {title: string; company: string; name: string; detail: string}
@@ -46,7 +47,8 @@ function tailored(report:ScanReport,resume:string,_job:string,details:Partial<Ap
  const {title,company,name,detail}=details,org=company||'your team',to=company?'Dear '+company+' hiring team,':'Dear Hiring Team,'
  const role=(noun:string)=>title?'the '+title+(/\b(?:position|role)$/i.test(title)?'':' '+noun):'this '+noun
  const skillName=(q:ScanReport['reqSkills'][number])=>q.topic?q.label.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()):q.label
- const match=report.reqSkills.filter(q=>q.hit).map(skillName),gaps=report.reqSkills.filter(q=>!q.hit).map(skillName)
+ const supported=report.reqSkills.filter(q=>q.hit).sort(byPriority)
+ const match=supported.map(skillName),gaps=report.reqSkills.filter(q=>!q.hit).sort(byPriority).map(skillName)
  const topic=match.slice(0,2).join(' and ')||'the work described in your posting'
  const evidence:string[]=[],examples=new Set<string>(),rewrites=new Map<string,string>()
  // Ranked text can include degree names and headings. Only turn recognizable
@@ -83,7 +85,7 @@ function tailored(report:ScanReport,resume:string,_job:string,details:Partial<Ap
  'Best regards,'+(name?'\n'+name:'')].filter(Boolean).join('\n\n'),
  interview:[
  ['Walk me through your background. What drew you to '+role('role')+'?',detail?'Start with your motivation, then connect it to one specific project.':'Give a short overview and connect one project to '+topic+'.'],
- ['Tell me about a time you used '+(match[0]||'your strongest skill')+' to solve a problem.',evidence[0]?'Use this example and explain your individual contribution. “'+(report.reqSkills.find(q=>q.hit)?.evidence||evidence[0])+'”':'Describe the problem, your approach and what changed.'],
+ ['Tell me about a time you used '+(match[0]||'your strongest skill')+' to solve a problem.',evidence[0]?'Use this example and explain your individual contribution. “'+(supported[0]?.evidence||evidence[0])+'”':'Describe the problem, your approach and what changed.'],
  ['How do you know your work made a difference?',(evidence.find(hasMetric)?'Explain how you measured this result. “'+evidence.find(hasMetric)+'”':'Describe a change you observed. Include a verified result if available.')],
  [gaps.length?'How would you approach a task that requires '+gaps[0]+'?':'What is a skill you are still developing?', 'Be candid about your current experience. Give a related example and outline a practical learning plan.'],
  ['Describe a disagreement you had with a teammate. How did you handle it?', 'Explain each viewpoint and what you did to reach a decision. End with the outcome.'],
@@ -93,10 +95,18 @@ function tailored(report:ScanReport,resume:string,_job:string,details:Partial<Ap
  }
 }
 function recommendations(report:ScanReport){
- const missing=report.reqSkills.filter(k=>!k.hit),weak=[...report.evidence].sort((a,b)=>a.score-b.score)[0],top=report.ranked[0],out:Recommendation[]=[]
+ const missing=report.reqSkills.filter(k=>!k.hit && k.priority!=='Preferred').sort(byPriority)
+ const listed=report.reqSkills.filter(k=>k.support==='Listed').sort(byPriority)[0]
+ const review=report.evidence.filter(item=>item.status!=='Strong').sort((a,b)=>byPriority(a,b)||a.score-b.score)
+ const weak=review[0],top=report.ranked[0],out:Recommendation[]=[]
+ const time=review.find(item=>item.duration)
+ if(time?.duration)out.push(['Check the experience requested','“'+time.need+'” '+time.duration.summary+' Include only dates and responsibilities you can verify.'])
  if(missing.length)out.push(['Show evidence for '+missing.slice(0,2).map(k=>k.label).join(' and '),'If you have used these skills, add a bullet naming the task, tool and result. Leave out anything you cannot back up in an interview.'])
+ if(listed)out.push(['Show how you used '+listed.label,'Your resume mentions “'+listed.evidence+'” If you have an example, describe the task and its outcome.'])
+ const preferred=report.reqSkills.filter(k=>!k.hit && k.priority==='Preferred')
+ if(preferred.length)out.push(['Optional skills',preferred.map(k=>k.label).join(', ')+'. Include these only if relevant and accurate.'])
  if(top)out.push(['Lead with relevant work','Move this example closer to the top of its role. “'+top+'”'])
- if(weak&&weak.status!=='Strong')out.push(['Address a weak match','The posting asks for “'+weak.need+'” '+(weak.example?'Consider adding specific context to “'+weak.example+'”':'If applicable, connect this to a project, class or past position.')])
+ if(weak&&!weak.duration&&!weak.listed.length)out.push(['Address a weak match','The posting asks for “'+weak.need+'” '+(weak.example?'Consider adding specific context to “'+weak.example+'”':'If applicable, connect this to a project, class or past position.')])
  const improve=report.ranked.find(t=>!hasMetric(t))
  if(improve)out.push(['Give the reader a sense of scale','For “'+improve+'” add a verified measure such as volume, frequency or time saved.'])
  out.push(...report.checks.filter(c=>!c.pass).map((c):Recommendation=>[c.label,c.tip]))

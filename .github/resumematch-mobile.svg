@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="390" viewBox="0 0 600 390" role="img" aria-labelledby="title description" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
   <title id="title">ResumeMatch</title>
-  <desc id="description">Sample match report for a Product Designer role. The resume scores 73 out of 100 and matches 8 of 12 skills.</desc>
+  <desc id="description">Sample match report for a Product Designer role. The resume scores 71 out of 100 and matches 8 of 12 skills.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2=".4">
       <stop stop-color="#0b1939"/>
@@ -56,8 +56,8 @@
     <rect width="434" height="172" rx="25" fill="#fcfdff"/>
     <g transform="translate(84 86)" text-anchor="middle">
       <circle r="56" fill="none" stroke="#e3eafb" stroke-width="11"/>
-      <circle r="56" fill="none" stroke="url(#score)" stroke-width="11" stroke-dasharray="256.857 95.002" transform="rotate(-90)"/>
-      <text y="8" font-size="46" font-weight="700" letter-spacing="-2.5" fill="#102040">73</text>
+      <circle r="56" fill="none" stroke="url(#score)" stroke-width="11" stroke-dasharray="249.819 102.039" transform="rotate(-90)"/>
+      <text y="8" font-size="46" font-weight="700" letter-spacing="-2.5" fill="#102040">71</text>
       <text y="31" font-size="17" font-weight="500" fill="#506282">/ 100</text>
     </g>
     <text x="170" y="54" font-size="17" letter-spacing="1.8" fill="#3151ca" font-weight="700">SAMPLE MATCH</text>
