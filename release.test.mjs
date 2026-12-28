@@ -19,3 +19,32 @@ test('account preflight accepts only the approved static and install files and r
   symlinkSync(join(dir,'_headers'),file)
   assert.throws(()=>checkPagesDirectory(dir),/Unexpected/)
 })
+
+test('the launch page describes a single free app and publishes only the public homepage', async () => {
+  const {readFileSync} = await import('node:fs')
+  const {JSDOM} = await import('jsdom')
+  const {account} = await import('./scripts/public-site.mjs')
+  const read = name => readFileSync(name,'utf8')
+  const doc = new JSDOM(read('index.html')).window.document
+  assert.equal(account.protocol,'https:')
+  assert.equal(account.href,account.origin+'/')
+  assert.equal(doc.querySelectorAll('link[rel=canonical]').length,1)
+  assert.equal(doc.querySelector('link[rel=canonical]').href,account.href)
+  const meta = key => doc.querySelector('meta[property="' + key + '"],meta[name="' + key + '"]').content
+  assert.equal(meta('og:url'),account.href)
+  const app = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)
+  assert.equal(app['@type'],'WebApplication')
+  assert.equal(app.url,account.href)
+  assert.equal(app.isAccessibleForFree,true)
+  assert.equal(app.offers.price,'0')
+  assert.ok(doc.querySelector('main h1') && /JavaScript/.test(doc.querySelector('noscript').textContent))
+  for (const prefix of ['og:','twitter:']) {
+    assert.equal(meta(prefix+'title'),doc.title)
+    assert.equal(meta(prefix+'description'),meta('description'))
+    assert.equal(meta(prefix+'image'),new URL('icon-512.png',account).href)
+  }
+  assert.ok(read('robots.txt').includes('Sitemap: '+new URL('sitemap.xml',account)))
+  const xml = new JSDOM(read('sitemap.xml'),{contentType:'application/xml'}).window.document
+  assert.deepEqual([...xml.querySelectorAll('loc')].map(el=>el.textContent),[account.href])
+  assert.match(read('404.html'),/name="robots" content="noindex"/)
+})

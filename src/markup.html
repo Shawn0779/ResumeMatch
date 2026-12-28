@@ -6,8 +6,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f7f9fe" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
-<title>ResumeMatch · Match Studio and job tracker</title>
-<meta name="description" content="Scan your resume in Match Studio, compare it with a job posting, review edits, write a cover letter and practice interviews. Free forever.">
+<title>Free Resume Scanner and Job Match | ResumeMatch</title>
+<meta name="description" content="Compare your resume with a job description for free. Find missing skills, improve your draft and write a cover letter in your browser. No sign-up required.">
+<!-- Public metadata -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232052ff'/%3E%3Cpath d='M7 16l6 6 12-13' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <script id="theme-init">/* THEME */</script>
 <style>/* STYLE */</style></head>
@@ -20,7 +21,16 @@
 </svg>ResumeMatch</button>
 <nav id="nav" aria-label="Workspace"></nav><div class="actions"><div id="appearance"></div><button type="button" class="primary" id="signIn" data-act="signIn">Sign in</button><button class="profile" aria-label="Privacy and settings" title="Privacy and settings" data-act="profile"></button></div>
 </div></header>
-<main id="root" tabindex="-1"></main>
+<main id="root" tabindex="-1">
+  <div class="hero">
+    <h1>How well do you <span>match?</span></h1>
+    <p>Compare your resume with a job description, spot missing skills and refine your draft.</p>
+    <noscript>
+      <p>Enable JavaScript to scan a PDF, DOCX or TXT resume in your browser. You can also paste text or build a resume from scratch.</p>
+      <p>Match Studio is free to use without an account. Sign in only if you want to sync saved work across devices.</p>
+    </noscript>
+  </div>
+</main>
 <footer><div>
   <div class="creator">
     <span>Made by <strong>Shawn Takhirov</strong></span>
@@ -39,7 +49,6 @@
   <span class="flinks"><button type="button" id="installApp" hidden>Install app</button><button data-act="learn">How scoring works</button><button data-act="privacy">Privacy</button><button data-act="help">Help</button></span></div></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"></dialog><button id="saveState" type="button" data-act="profile" aria-live="polite" hidden></button><div id="toast" role="status"></div><article id="print"></article>
-<noscript>Enable JavaScript to analyze resumes on this device.</noscript>
 <script>/* SCRIPT */</script>
 <script type="application/json" id="pdfModules">/* PDF */</script>
 </body></html>

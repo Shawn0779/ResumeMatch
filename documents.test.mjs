@@ -135,3 +135,26 @@ test('PDF modules load from the deferred payload even when input arrives before 
   assert.equal(reads,1)
   await assert.rejects(embeddedPdf({readyState:'complete',getElementById:()=>null}),/PDF reader unavailable/)
 })
+
+test('the public reader fetches only a pinned local asset and recovers from a failed download', async () => {
+  const {embeddedPdf} = await import('./src/documents.mts')
+  const integrity = 'sha256-' + 'a'.repeat(43) + '='
+  const doc = {readyState:'complete',getElementById:()=>({textContent:JSON.stringify({integrity})})}
+  let attempts = 0
+  const load = async (url, options) => {
+    assert.equal(url, './pdf-reader.json')
+    assert.deepEqual({...options, signal:null}, {
+      integrity, credentials:'omit', mode:'same-origin', redirect:'error', referrerPolicy:'no-referrer', signal:null
+    })
+    attempts++
+    if (attempts === 1) throw Error('offline')
+    if (attempts === 2) return new Response('<html>Missing</html>')
+    if (attempts === 3) return Response.json(['invalid'])
+    return Response.json(['reader','worker'])
+  }
+  for (let i=0; i<3; i++) await assert.rejects(embeddedPdf(doc,load), /PDF reader unavailable/)
+  assert.deepEqual(await embeddedPdf(doc,load), ['reader','worker'])
+  const invalid = {readyState:'complete',getElementById:()=>({textContent:'{"integrity":"unverified"}'})}
+  await assert.rejects(embeddedPdf(invalid,load), /PDF reader unavailable/)
+  assert.equal(attempts,4)
+})

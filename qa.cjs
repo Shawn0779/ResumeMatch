@@ -139,6 +139,13 @@ async function qa(){
  await page.waitForFunction(()=>document.querySelector('.fname')?.textContent.endsWith('pdf'),null,{timeout:7000})
  }
  await page.reload();await page.setViewportSize({width:390,height:844})
+ assert.ok(await page.locator('button.drop').evaluate(button=>{
+  const box=button.getBoundingClientRect()
+  return [...button.children].every(child=>{
+   const bounds=child.getBoundingClientRect()
+   return bounds.top>=box.top+6 && bounds.bottom<=box.bottom-6
+  })
+ }),'Mobile upload contents must fit inside the dashed border')
  await shot('mobile');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await click('text')
  const cv='Alex Example\nExperience\nBuilt web applications for 12 clients.'

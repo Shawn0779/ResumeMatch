@@ -12,7 +12,9 @@ const bootBytes = Buffer.byteLength(html.slice(0, bootEnd))
 const compressed = gzipSync(html).length
 console.log('Bytes through startup script', bootBytes, '· Full page gzip bytes', compressed)
 assert.ok(bootBytes <= 560 * 1024, 'Startup HTML and code exceed 560 KiB')
-assert.ok(compressed <= 750 * 1024, 'Compressed standalone page exceeds 750 KiB')
+assert.ok(compressed <= 205 * 1024, 'Compressed public page exceeds 205 KiB')
+assert.ok(gzipSync(readFileSync('standalone/ResumeMatch.html')).length <= 750 * 1024,
+  'Compressed standalone page exceeds 750 KiB')
 
 // jsdom has no layout engine. Check contrast directly on the solid palette pairs.
 const pairs = [
@@ -75,8 +77,15 @@ async function check(label, selector) {
   for(const row of results.violations) issues.push(label+' '+row.id+' '+row.nodes.map(n=>n.target.join(' ')).join(', '))
 }
 try {
+  const heading = doc.querySelector('main h1').textContent
+  const subtitle = doc.querySelector('main .hero p').textContent
+  const title = doc.title
   for (const script of doc.querySelectorAll('script:not([type])')) w.eval(script.textContent)
   await new Promise(setImmediate)
+  assert.equal(doc.title, title)
+  assert.equal(doc.querySelectorAll('main h1').length, 1)
+  assert.equal(doc.querySelector('main h1').textContent, heading)
+  assert.equal(doc.querySelector('main .hero p').textContent, subtitle)
   w.eval(axe.source)
   assert.equal(doc.querySelector('.skipLink').hash, '#root')
   await check('Scanner','#job')

@@ -114,7 +114,7 @@ export function Scan(props: Props) {
       <p>Your current results and drafts stay available until you start a new scan.</p>
     </> : <>
       <h1>How well do you <span>match?</span></h1>
-      <p>Scan your resume, refine your draft, and write a cover letter in one place.</p>
+      <p>Compare your resume with a job description, spot missing skills and refine your draft.</p>
     </>}</div>
     <div className="content">
       <div className="scan-grid"><ResumeInput {...props}/><JobInput {...props}/></div>

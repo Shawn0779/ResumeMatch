@@ -167,8 +167,9 @@ dialog:has(.builder){scroll-padding-bottom:155px}
  .sample .link{font-size:.865rem;min-height:44px;gap:5px}
  .hero{padding-block:22px}
  .field,.drop{margin-top:12px}
- .drop{height:166px;gap:6px}
- .drop .paper{height:50px}
+ .drop{height:auto;min-height:184px;gap:3px}
+ .drop svg.paper{height:50px;margin-bottom:2px}
+ .drop .btn{margin-top:5px;min-height:40px}
  .analyze{margin-top:14px;gap:5px}
 }
 @media(max-width:365px){

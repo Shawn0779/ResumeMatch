@@ -1,7 +1,10 @@
 import {lstatSync, readdirSync} from 'node:fs'
 
-export const appFiles = ['manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png']
-export const publicFiles = ['index.html', '_headers', 'firebase.web.json', ...appFiles]
+export const appFiles = [
+  'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png',
+  'pdf-reader.json', 'robots.txt', 'sitemap.xml', '404.html'
+]
+export const publicFiles = ['index.html', 'offline.html', '_headers', 'firebase.web.json', ...appFiles]
 
 // The direct upload and the ZIP have the same public allowlist.
 export function checkPagesDirectory(dir) {

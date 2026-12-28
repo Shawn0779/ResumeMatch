@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {buildSync,transformSync} from 'esbuild'
 import {createHash} from 'node:crypto'
+import {metadata,robots,sitemap} from './public-site.mjs'
 
 const read=file=>readFileSync('src/'+file,'utf8')
 // These scripts share their top-level names. Only shorten local identifiers.
@@ -40,10 +41,14 @@ const license=readFileSync('node_modules/react/LICENSE','utf8')
 vendor.license+='\n\nReact, React DOM and Scheduler\n'+license
 const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css'].map(read).join('\n')
 const style=transformSync(css,{loader:'css',minify:true,target:'es2022'}).code
-const compiled=hosted=>read('markup.html')
+const reader=JSON.stringify(pdf).replace(/</g,'\\u003c')
+const integrity='sha256-'+createHash('sha256').update(reader).digest('base64')
+const markup=read('markup.html')
+const compiled=(hosted,web=false)=>markup
+ .replace('<!-- Public metadata -->',()=>web?metadata(markup):'')
  .replace('/* THEME */',()=>theme)
  .replace('/* STYLE */',()=>style)
- .replace('/* PDF */',()=>JSON.stringify(pdf).replace(/</g,'\\u003c'))
+ .replace('/* PDF */',()=>web?JSON.stringify({integrity}):reader)
  .replace('/* SCRIPT */',()=>('(()=>{"use strict";const HOSTED='+hosted+',V='+JSON.stringify(vendor)+';\n'+source+'\n})();').replace(/<\/script/gi,'<\\/script'))
 
 mkdirSync('worker',{recursive:true})
@@ -56,9 +61,13 @@ writeFileSync('worker/index.js',workerCode)
 mkdirSync('standalone',{recursive:true})
 const standalone=compiled(false)
 writeFileSync('standalone/ResumeMatch.html',standalone)
-writeFileSync('index.html',standalone)
+const web=compiled(false,true)
+writeFileSync('index.html',web)
+writeFileSync('pdf-reader.json',reader)
+writeFileSync('robots.txt',robots)
+writeFileSync('sitemap.xml',sitemap)
 // Renew the offline shell when any of its public assets change.
-const revision=createHash('sha256').update(standalone)
+const revision=createHash('sha256').update(web)
 for(const path of ['manifest.webmanifest','icon-192.png','icon-512.png']) revision.update(readFileSync(path))
-writeFileSync('sw.js',read('offline.js').replace('BUILD_VERSION',revision.digest('hex').slice(0,16)))
+writeFileSync('sw.js',read('offline.js').replace('READER_INTEGRITY',integrity).replace('BUILD_VERSION',revision.digest('hex').slice(0,16)))
 console.log('Built GitHub Pages, standalone HTML and the Worker entry point.')

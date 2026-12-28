@@ -20,17 +20,30 @@ async function plainText(file: File) {
   return text + utf8.decode()
 }
 
-// PDF.js follows the boot script as inert JSON. Wait for the remaining HTML
-// only when someone chooses a PDF while the page is still streaming.
-export async function embeddedPdf(doc: Document): Promise<PdfModules> {
+// The portable edition embeds both modules. Public builds pin a static reader
+// by digest. Neither the file name nor its contents go into the request.
+export async function embeddedPdf(doc: Document, load = fetch): Promise<PdfModules> {
   if (doc.readyState === 'loading') {
     await new Promise<void>(resolve => doc.addEventListener('DOMContentLoaded', () => resolve(), {once: true}))
   }
-  const modules: unknown = JSON.parse(doc.getElementById('pdfModules')?.textContent || 'null')
-  if (!Array.isArray(modules) || modules.length !== 2 || !modules.every(part => typeof part === 'string' && part)) {
-    throw Error('PDF reader unavailable. Reload the page or paste text instead.')
+  try {
+    const payload = JSON.parse(doc.getElementById('pdfModules')?.textContent || 'null')
+    let modules: unknown = payload
+    if (typeof payload?.integrity === 'string' && /^sha256-[A-Za-z0-9+/]{43}=$/.test(payload.integrity)) {
+      const response = await load('./pdf-reader.json', {
+        integrity: payload.integrity, mode: 'same-origin', credentials: 'omit', redirect: 'error',
+        referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(30000)
+      })
+      if (!response.ok) throw Error()
+      modules = await response.json()
+    }
+    if (Array.isArray(modules) && modules.length === 2 && modules.every(part => typeof part === 'string' && part)) {
+      return [modules[0], modules[1]]
+    }
+  } catch {
+    // A failed download, integrity error or bad JSON should allow a retry.
   }
-  return [modules[0], modules[1]]
+  throw Error('PDF reader unavailable. Reopen the app online or paste the resume text instead.')
 }
 
 export async function parseFile(file: File, modules?: PdfModules): Promise<string> {

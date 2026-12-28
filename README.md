@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://shawn0779.github.io/ResumeMatch/">
+  <a href="https://resumematch-app.pages.dev/">
     <picture>
       <source media="(max-width: 680px)" srcset="./.github/resumematch-mobile.svg">
       <img src="./.github/resumematch.svg" width="100%" alt="ResumeMatch — Resume analysis and job tracking">
@@ -8,8 +8,8 @@
 </h1>
 
 <p align="center">
-  <strong><a href="https://shawn0779.github.io/ResumeMatch/">Open Match Studio</a></strong>
-  · <a href="https://resumematch-app.pages.dev/">Account sync edition</a>
+  <strong><a href="https://resumematch-app.pages.dev/">Open Match Studio</a></strong>
+  · <a href="https://shawn0779.github.io/ResumeMatch/">Guest edition</a>
   · <a href="#run-locally">Run locally</a>
   · <a href="./DEVELOPMENT.md">Developer guide</a>
 </p>
@@ -100,7 +100,7 @@ Use this process to move guest work between the GitHub Pages and account edition
 
 ## Run locally
 
-For the offline edition, download the repository and open `index.html` in a browser. It includes the scanner, document readers and editor.
+[Download ResumeMatch.html](https://resumematch-app.pages.dev/offline) and open it in a modern browser. This single file includes the PDF, DOCX and TXT readers and works without a server. It contains a fresh workspace. Export saved work separately if you need to move it.
 
 For development, use Node.js 22.13 or later and npm.
 
@@ -141,7 +141,7 @@ Run `npm run verify` with the environment active to check both TypeScript projec
 | [Accounts](./ACCOUNTS.md) | Local storage, encrypted device profiles and optional Firebase sync |
 | [Build](./DEVELOPMENT.md#build-and-test) | esbuild produces the standalone app and the separate Worker bundle |
 
-GitHub Pages serves the generated `index.html` on `main`. Make changes in `src/`, run `npm run verify` and commit the rebuilt `index.html` and `sw.js` with the source. The [developer guide](./DEVELOPMENT.md) covers local testing and hosting. The [account guide](./ACCOUNTS.md#verification) includes the two-session sync test.
+GitHub Pages serves the generated `index.html` on `main`. Make changes in `src/`, run `npm run verify` and commit any regenerated public files with the source. The [developer guide](./DEVELOPMENT.md) covers local testing and hosting. The [account guide](./ACCOUNTS.md#verification) includes the two-session sync test.
 
 ---
 

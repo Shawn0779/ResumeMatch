@@ -17,7 +17,7 @@ if resume_match_ready; then
   show_resume_match "$1"
   exit 0
 fi
-if [[ ! -s index.html ]]; then
+if [[ ! -s index.html || ! -s pdf-reader.json ]]; then
   print -u2 'The local app needs to be built. Run npm ci and then npm run build in the project folder.'
   exit 1
 fi
@@ -32,7 +32,7 @@ for candidate in "$PWD/.venv/bin/python3" /Library/Frameworks/Python.framework/V
   fi
 done
 if [[ -z "$runtime" ]]; then
-  print -u2 'Python support is missing. Open index.html for offline use, or follow the Python setup in README.md.'
+  print -u2 'Python support is missing. See README.md for the offline download or Python setup.'
   exit 1
 fi
 
@@ -53,5 +53,5 @@ for attempt in {1..60}; do
   fi
   sleep 0.25
 done
-print -u2 'ResumeMatch could not start on port 4174. The offline version is in index.html.'
+print -u2 'ResumeMatch could not start on port 4174. See README.md for the offline download.'
 exit 1

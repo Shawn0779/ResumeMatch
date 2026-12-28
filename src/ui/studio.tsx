@@ -20,6 +20,7 @@ const pages = [
 export type Page = typeof pages[number][0] | 'studio'
 
 export function pageTitle(page: Page, tool: Tool) {
+  if (page === 'scan') return 'Free Resume Scanner and Job Match | ResumeMatch'
   const section = page === 'studio' ? studioName + ' · ' + choices.find(([key]) => key === tool)?.[2]
     : pages.find(([key]) => key === page)?.[2]
   return 'ResumeMatch · ' + section

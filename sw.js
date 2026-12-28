@@ -1,16 +1,20 @@
 // Only pre-cache public files. Never write responses from a user's requests.
 const home = new URL('./', self.registration.scope)
 const prefix = 'resumematch-public:' + home.pathname + ':'
-const name = prefix + '681d747a713fb042'
+const name = prefix + 'eae21ef80c37a1c9'
+const reader = new URL('./pdf-reader.json', home).href
+const integrity = 'sha256-Y4zbDfShFSW4oJXQmKFeR12UiBR2aWBFCts7D3ObLME='
 const assets = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png']
   .map(file => new URL(file, home).href)
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const storage = await caches.open(name)
-    await storage.addAll(assets.map(url => new Request(url, {
+    const files = assets.map(url => new Request(url, {
       credentials: 'omit', cache: 'reload', redirect: 'error'
-    })))
+    }))
+    files.push(new Request(reader, {credentials: 'omit', redirect: 'error', integrity}))
+    await storage.addAll(files)
     await self.skipWaiting()
   })())
 })
@@ -28,6 +32,12 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== home.origin) return
+  // Only use our cached code when the page expects this exact reader build.
+  if (url.href === reader && request.integrity === integrity) {
+    event.respondWith(caches.open(name).then(cache => cache.match(reader))
+      .catch(() => undefined).then(response => response || fetch(request)))
+    return
+  }
   const page = request.mode === 'navigate' &&
     (url.pathname === home.pathname || url.pathname === home.pathname + 'index.html')
   if (!page && !assets.slice(1).includes(url.href)) return

@@ -4,7 +4,7 @@
 
 ## Start here
 
-For the fastest offline check, open the committed `index.html` in a modern browser and select **Try a sample scan**. A downloaded file and a local server have separate browser storage.
+For the fastest offline check, open the [portable edition](https://resumematch-app.pages.dev/offline) or build and open `standalone/ResumeMatch.html` in a modern browser and select **Try a sample scan**. A downloaded file and a local server have separate browser storage.
 
 For local development, install Node.js 22.13 or newer. Run `npm ci`, then `npm start`. Open [127.0.0.1:4173](http://127.0.0.1:4173/). Restart the command after changing source files. The server rebuilds the app and reads public Firebase settings if you have supplied them.
 
@@ -71,9 +71,20 @@ Drop a job link on the Job tracker tab or paste one inside the tracker. A valid 
 
 ## Static hosting
 
-The GitHub Pages site uses the root `index.html`. The build writes the same HTML to `standalone/ResumeMatch.html`. Edit the sources under `src/` and commit the rebuilt `index.html` and `sw.js` together. The service worker comes from `src/offline.js`. Its cache version changes with the page, manifest or icons. It fetches the network copy first and falls back to public assets within the site scope when disconnected. Account requests bypass the cache. Before publishing, ensure the sample scores 71/100 with 8 of 12 skills or update the README and its two illustrations if scoring changes intentionally.
+GitHub Pages and Cloudflare Pages serve the same `index.html`. Change the source under `src/` or `scripts/`, run `npm run verify` and commit regenerated changes to `index.html`, `pdf-reader.json`, `sw.js`, `robots.txt` and `sitemap.xml`. Keep the sample at 71/100 with 8 of 12 skills, or update the README and illustrations if scoring changes intentionally.
 
-For a separate Cloudflare Pages build, run `npm run pages`. The resulting `ResumeMatch-Cloudflare.zip` includes the static page, service worker, manifest, two PNG icons, the response policy from [`_headers`](./_headers) and the public configuration. Without a local `firebase.web.json`, the configuration is empty. See [Accounts](./ACCOUNTS.md) for setup. Generated archives and deployment settings stay outside Git.
+The browser registers the service worker after page load. It caches the public page, icons, manifest and PDF reader for offline use. The page and worker verify the same reader digest. Requests for account settings, authentication or saved data bypass the cache. The standalone and private Worker editions embed the reader and omit the public search metadata.
+
+Run `npm run pages` to build `ResumeMatch-Cloudflare.zip`. The [allowlist](./scripts/pages-files.mjs) includes the app, search files, error page, portable download, [response headers](./_headers) and public configuration. Without a local `firebase.web.json`, the configuration is empty. See [Accounts](./ACCOUNTS.md) for setup. Keep local settings and deployment archives outside Git.
+
+### Launch and custom domains
+
+The [public site settings](./scripts/public-site.mjs) define the account homepage used for canonical links, sharing, app metadata, the sitemap and production checks. GitHub Pages remains a guest workspace under `/ResumeMatch/`. The sitemap lists only the public homepage. Saved work has no public URL.
+
+1. Before changing the hostname, confirm ownership and connect it to the existing Cloudflare Pages project. Keep the original addresses active. Browser storage is specific to each origin. [Export guest and device work](./README.md#move-your-work-to-another-browser) before switching.
+2. Check HTTPS and add the verified hostname to the existing Firebase project's authorized domains. Test Google sign-in, sign-out and sync with a dedicated account on the new hostname.
+3. Update `account` in the site settings and the public links in the README and guides. Rebuild and publish both editions using the [release checks](#publish-the-account-edition). Avoid redirecting existing users away from their stored work.
+4. Confirm the homepage, icons, error page, PDF import and offline download. Use the canonical site's `/sitemap.xml` for search submission after ownership verification.
 
 ## What works locally
 
@@ -118,12 +129,12 @@ After installing the Node packages and activating the Python environment, run `n
 
 ## Release checks
 
-Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main, Phase 1 through Phase 3 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if the committed page or service worker is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
+Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main, Phase 1 through Phase 4 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if any generated public file is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
 
-- `npm run audit` runs axe-core in a simulated DOM across the scanner, resume builder, match report, required filter, skill evidence, resume editor, live changes, mock interview, dashboard, tracker, job form, board, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the full gzipped page at 750 KiB. Keyboard, screen reader and physical device tests still matter.
+- `npm run audit` runs axe-core in a simulated DOM across the scanner, resume builder, match report, required filter, skill evidence, resume editor, live changes, mock interview, dashboard, tracker, job form, board, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the gzipped public page at 205 KiB. The standalone gzip limit is 750 KiB. Keyboard, screen reader and physical device tests still matter.
 - The offline page keeps the PDF reader in an inert JSON block after the startup script. The browser reads this block only on a PDF import. All document readers still work without a separate download.
 - `npm run pages` rebuilds the Cloudflare ZIP. Use the intended public Firebase configuration for the account edition. A checkout without those settings creates a device-only package.
-- After publishing, run `npm run check:live`. It compares the HTML and offline assets on both public sites with the local build and checks that Firebase authorizes the account hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.
+- After publishing, run `npm run check:live`. It verifies both public builds, search files, true 404 responses, the standalone download, Cloudflare headers and the authorized Firebase hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.
 
 ### Publish the account edition
 

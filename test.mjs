@@ -264,7 +264,7 @@ test('a dark viewer behind the file cannot show through the workspace in Light m
  assert.match(css,/--rm-scheme:only light;/)
  assert.match(css,/--rm-scheme:only dark;/)
  assert.match(css,/\.home\{background-image:linear-gradient/)
- assert.match(html,/<div id="shell">[\s\S]*?<main id="root" tabindex="-1"><\/main>\s*<footer>/)
+ assert.match(html,/<div id="shell">[\s\S]*?<main id="root" tabindex="-1">[\s\S]*?<\/main>\s*<footer>/)
  const ui=runInFixture()
  for(const page of ['history','jobs']){
   ui.go(page)

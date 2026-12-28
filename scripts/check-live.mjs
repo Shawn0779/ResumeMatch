@@ -2,10 +2,9 @@
 // are needed to compare deployments or check the Firebase redirect domain.
 import {readFile} from 'node:fs/promises'
 import {appFiles} from './pages-files.mjs'
+import {account,github} from './public-site.mjs'
 import {validFirebaseConfig} from '../src/firebase-accounts.mts'
 
-const github = new URL('https://shawn0779.github.io/ResumeMatch/')
-const account = new URL('https://resumematch-app.pages.dev/')
 const local = await readFile('index.html')
 const preparing = process.argv.includes('--preflight')
 const options = {cache:'no-store', redirect:'error', credentials:'omit'}
@@ -31,14 +30,24 @@ async function check(label, run) {
 
 async function samePage(site) {
   const res = await get(site)
-  return local.equals(Buffer.from(await res.arrayBuffer()))
+  if (site === account && (res.headers.get('x-frame-options') !== 'DENY' ||
+      res.headers.get('referrer-policy') !== 'no-referrer' ||
+      res.headers.get('x-content-type-options') !== 'nosniff')) return false
+  return res.headers.get('content-type')?.includes('text/html') && local.equals(Buffer.from(await res.arrayBuffer()))
 }
 
 async function sameAssets(site) {
   const matches = await Promise.all(appFiles.map(async path => {
     const expected = await readFile(path)
     if (!site) return expected.equals(await readFile('pages/' + path))
+    if (path === '404.html') {
+      // Check real routing, including the non-success status used by crawlers.
+      const response = await fetch(new URL('launch-check-missing-page',site),
+        {...options,signal:AbortSignal.timeout(20000)})
+      return response.status === 404 && expected.equals(Buffer.from(await response.arrayBuffer()))
+    }
     const res = await get(new URL(path,site))
+    if (path === 'pdf-reader.json' && !/application\/json/i.test(res.headers.get('content-type') || '')) return false
     if (path === 'sw.js' && !/javascript/i.test(res.headers.get('content-type') || '')) return false
     return expected.equals(Buffer.from(await res.arrayBuffer()))
   }))
@@ -46,8 +55,15 @@ async function sameAssets(site) {
 }
 
 await Promise.all([
-  check('GitHub offline assets match the build', () => sameAssets(github)),
-  check('Cloudflare ' + (preparing ? 'package' : 'live') + ' offline assets match the build',
+  check('Portable download matches the tested standalone app', async () => {
+    const expected = await readFile('standalone/ResumeMatch.html')
+    if (preparing) return expected.equals(await readFile('pages/offline.html'))
+    const response = await get(new URL('offline',account))
+    return /attachment.*ResumeMatch\.html/i.test(response.headers.get('content-disposition') || '') &&
+      expected.equals(Buffer.from(await response.arrayBuffer()))
+  }),
+  check('GitHub app, search files and missing page match the build', () => sameAssets(github)),
+  check('Cloudflare ' + (preparing ? 'package' : 'live') + ' app, search files and missing page match the build',
     () => sameAssets(preparing ? null : account)),
   check('GitHub Pages matches index.html', () => samePage(github)),
   // Cloudflare may still be on the previous release during preflight.

@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -60,6 +60,11 @@ async def invalid_excerpts(_request: Request, _exc: RequestValidationError):
 def home():
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     return page.replace("</head>", '<meta name="resumematch-local" content="python"></head>', 1)
+
+
+@app.get("/pdf-reader.json")
+def pdf_reader():
+    return FileResponse(ROOT / "pdf-reader.json", media_type="application/json")
 
 
 @app.get("/firebase.web.json")

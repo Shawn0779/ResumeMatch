@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { metadata } from "./public-site.mjs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -34,8 +36,13 @@ assert.equal(home.status, 200);
 assert.match(home.headers.get("content-type") ?? "", /^text\/html/);
 const hosted = await home.text();
 const standalone = await readFile(resolve(projectRoot, "standalone/ResumeMatch.html"), "utf8");
-assert.ok((await readFile(resolve(projectRoot, "index.html"), "utf8")) === standalone,
-  "GitHub Pages differs from the standalone build. Run npm run build.");
+const web = await readFile(resolve(projectRoot, "index.html"), "utf8");
+const reader = await readFile(resolve(projectRoot, "pdf-reader.json"), "utf8");
+const integrity = "sha256-" + createHash("sha256").update(reader).digest("base64");
+assert.ok(web.includes(metadata(web)) && web.includes(JSON.stringify({integrity})),
+  "Public page must identify the site and pin the PDF reader.");
+assert.ok(web.replace(metadata(web), "").replace(JSON.stringify({integrity}), () => reader) === standalone,
+  "Public and portable app code differ. Rebuild both editions.");
 assert.ok(standalone.includes("const HOSTED=false,V="), "Standalone build must use local mode");
 assert.ok(hosted === standalone.replace("const HOSTED=false,V=", "const HOSTED=true,V="),
   "Worker and standalone UI differ. Rebuild both editions.");

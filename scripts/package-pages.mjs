@@ -19,7 +19,8 @@ if(process.argv.includes('--account')){
  if(!config.apiKey)throw Error('Account deployment needs firebase.web.json. The site was not uploaded.')
  checkPagesDirectory(dir)
 }
-copyFileSync('standalone/ResumeMatch.html',dir+'index.html')
+copyFileSync('index.html',dir+'index.html')
+copyFileSync('standalone/ResumeMatch.html',dir+'offline.html')
 writeFileSync(dir+'firebase.web.json',JSON.stringify(config))
 copyFileSync('_headers',dir+'_headers')
 for(const path of appFiles) copyFileSync(path,dir+path)
