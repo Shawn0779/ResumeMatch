@@ -20,6 +20,8 @@
 
 Click a tab or slide across the bar and release to switch. This also works inside Match Studio and across report sections. With a keyboard, use the arrow keys to move between tabs and Enter or Space to open one.
 
+On phones, the toolbar folds down to the four tabs as you scroll through a report. Scroll up to bring back the account and appearance controls.
+
 ## Plan your job search
 
 | Where to go | What you can do |

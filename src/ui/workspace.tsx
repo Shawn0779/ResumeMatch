@@ -1,5 +1,5 @@
 import {Fragment, type ComponentProps, type ComponentType, type ReactNode} from 'react'
-import {tabSlider} from './tab-slider.mts'
+import {tabSlider, type TabSpring} from './tab-slider.mts'
 import {glassBar} from './glass.mts'
 import {createRoot} from 'react-dom/client'
 import {createPortal, flushSync} from 'react-dom'
@@ -19,7 +19,7 @@ import {Writing} from './writing.tsx'
 
 // A new key starts a fresh page. Updates within it preserve native editing history,
 // focus, report filters and pending work. Portals share the same icon context.
-export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
+export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spring: TabSpring) {
   const root = createRoot(element)
   const sliders = new Map<HTMLElement,ReturnType<typeof tabSlider>>()
   if (nav.parentElement) glassBar(nav.parentElement)
@@ -45,7 +45,7 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
     for (const track of [nav,...element.querySelectorAll<HTMLElement>('.studioTools,.tabs')]) {
       const slider = sliders.get(track)
       if (slider) slider.sync()
-      else sliders.set(track,tabSlider(track))
+      else sliders.set(track,tabSlider(track,spring))
     }
   }
   function inDialog<Props extends object>(Component: ComponentType<Props>) {

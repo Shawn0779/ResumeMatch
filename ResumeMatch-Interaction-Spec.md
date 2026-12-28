@@ -42,7 +42,7 @@ These scores assess the implemented code against the brief. They are design judg
 | Element | Properties | Response | Damping ratio | Rule |
 | --- | --- | --- | --- | --- |
 | Button press | Individual scale, immediate brightness | 0.15 s in, 0.27 s out | 1.0 | Standard buttons reach 0.966. Upload and disclosure surfaces reach 0.989. |
-| Sliding selection and report underline | Horizontal translation and width | 0.37 s position, 0.34 s width | CSS easing | Follow the pointer directly while dragging. Settle on release and switch content once. |
+| Sliding selection and report underline | Independent left and right edges | 0.275 s leading, up to 0.325 s trailing | 0.82 | Follow the pointer directly while dragging. Settle on release and switch content once. |
 | Sheet at rest | Vertical translation, scale, opacity | 0.30 s | 1.0 | Start from its current value. No overshoot is requested for a tap. |
 | Released sheet | Same transform | 0.30 s | 0.8 only with momentum | Allow bounce only when speed exceeds 300 px/s and points toward the chosen target. |
 | Backdrop | Fixed scrim | Instant | None | Use 31% opacity in light mode and 57% in dark mode. Keep full-screen blur off the animation path. |
@@ -83,7 +83,7 @@ A link dropped on the Job tracker tab or pasted in the tracker saves immediately
 
 ## E. Implementation checklist
 
-- [x] Use one shared, interruptible animation loop in `src/motion.js` and pure spring, projection and edge math in `src/physics.mts`.
+- [x] Use one shared, interruptible animation loop in `src/motion.ts` and pure spring, projection and edge math in `src/physics.mts`.
 - [x] Keep native file input, paste, keyboard activation, focus handling, dialog semantics and visible close controls.
 - [x] Keep the pointer grab zone separate from the editable job notes and draft. Confirm before replacing an active resume or removing a saved record.
 - [x] Verify direction reversal, capture cancellation, projected targets, elastic boundaries, 60/120 Hz agreement and immediate reduced-motion state in `test.mjs`.
@@ -109,6 +109,10 @@ A link dropped on the Job tracker tab or pasted in the tracker saves immediately
 
 Drag along the top navigation, Match Studio tools or report sections. After 6 CSS pixels of horizontal travel the selection tracks the pointer and adapts to each button’s width. Release to use the same action as a click. The current screen, drafts and selected state remain intact during preview. Escape, interrupted capture or dragging away cancels the gesture.
 
-Vertical swipes scroll the page. With enlarged text, an overflowing tab strip keeps native horizontal scrolling. Arrow keys, Home and End move focus, then Enter or Space activates the focused button. Reduced motion removes spring travel and the tracking highlight. Reduced transparency and higher contrast replace the translucent surface with a solid background.
+Press the active tab near either edge. The lens lifts at that point and gradually centers under the pointer as it travels. Release selects the button under the pointer, even when the lens is still offset. On a click or release, the leading edge moves first and the trailing edge catches up.
+
+Vertical swipes scroll the page. On phones with a sticky header, scrolling down collapses the account row and leaves all four destinations in place. Scroll up or move keyboard focus to a header control to reveal the full toolbar. Short landscape windows keep the toolbar in the page flow.
+
+With enlarged text, an overflowing tab strip keeps native horizontal scrolling. Arrow keys, Home and End move focus, then Enter or Space activates the focused button. Reduced motion removes spring travel, lift and the moving rim highlight. Reduced transparency and higher contrast replace the translucent surface with a solid background.
 
 For manual checks, drag across multiple destinations in both directions, cancel outside the bar, and switch back to a partially edited draft. Check the sticky toolbar with a long report, both themes, narrow screens and a short landscape window.

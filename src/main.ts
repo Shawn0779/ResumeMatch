@@ -19,7 +19,7 @@ const standalone = !HOSTED || location.protocol === 'file:' || location.protocol
 const localPython = standalone && location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname) &&
   !!document.querySelector('meta[name="resumematch-local"][content="python"]')
 const {studioName, choices, wordLabel, claimHints, validResume, validText} = WorkspaceUI
-const pageView = WorkspaceUI.mount(main, $('#nav')!, V.icons)
+const pageView = WorkspaceUI.mount(main, $('#nav')!, V.icons, spring)
 const {stages, moveJob} = BrowserApp
 const demoResume = `Jordan Lee
 jordan@example.com · (213) 555-0172 · Los Angeles, CA
