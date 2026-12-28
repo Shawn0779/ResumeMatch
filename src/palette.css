@@ -10,7 +10,7 @@
  --good:#08634b;--goodBG:#e1f7ee;--warn:#85440b;--warnBG:#fff1d9;
  --bad:#ad203b;--badBG:#fff1f4;--badLine:#e79dac;
  --info:#364f90;--infoBG:#ecf1ff;--track:#e7edfa;
- --bar:#305ce2;--ringEnd:#6854e8;
+ --stage:#7994ce;--bar:#305ce2;--ringEnd:#6854e8;
  --highlight:#ffffff;--selection:#214aaf;
  --head:rgba(255,255,255,.91);--sheet:rgba(252,253,255,.97);
  --headTop:#f1f6ff;--headEnd:#f8faff;--hazeL:#cbdfff78;--hazeR:#dedbff93;
@@ -34,7 +34,7 @@
  --good:#83eac5;--goodBG:#123b35;--warn:#ffce88;--warnBG:#422f1a;
  --bad:#ffa8b8;--badBG:#401f31;--badLine:#a95670;
  --info:#bed2ff;--infoBG:#233453;--track:#2b3c59;
- --bar:#82a7ff;--ringEnd:#b09bff;
+ --stage:#7d9fdf;--bar:#82a7ff;--ringEnd:#b09bff;
  --highlight:#071831;--selection:#bad3ff;
  --head:rgba(14,22,38,.95);--sheet:rgba(20,30,49,.98);
  --headTop:#0e1931;--headEnd:#0c1426;--hazeL:#164eac4d;--hazeR:#493a9a42;

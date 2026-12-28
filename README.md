@@ -18,6 +18,18 @@
 
 **Match Studio** keeps the report, resume editor, cover letter, interview practice and action plan together. Move between them without re-uploading the resume or pasting the job again.
 
+## Plan your job search
+
+| Where to go | What you can do |
+| --- | --- |
+| **Match Studio → Build a resume** | Choose Professional, Skills first or Student. Preview a single-column resume, then send it to the scanner. |
+| **Resume review → Live changes** | Edit alongside the original and see score changes, revised lines and skills gained or lost. |
+| **Job tracker → Board** | Drag jobs between stages or use each card’s stage menu. Choose Add manually for roles without a public link. |
+| **Dashboard** | Check your interview rate, upcoming follow-ups and recent saved scans. Select a stage to see those jobs. |
+| **Interview prep → Practice** | Rehearse questions based on the job and your resume. Review feedback, practice follow-ups and add selected answers to your notes. |
+
+The interview rate counts applications that reached Interview or Offer. Closed jobs count when their previous application stage is known. A saved posting alone doesn’t count as an application.
+
 ## Explore a sample report
 
 Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **71/100** and covers **8 of 12 skills**.
@@ -63,6 +75,10 @@ Matching is designed for English. ResumeMatch reads up to 25 PDF pages and accep
 ## Find related experience with Python
 
 The optional local edition can connect different descriptions of similar work. For example, it can suggest “assisted guests at a busy front desk” for a customer service requirement. Under **Match report → Evidence → Related experience**, review the excerpts and select **Find related examples**. A FastAPI service on your computer compares the selected text and returns possible examples. These suggestions leave the score unchanged.
+
+## Install and work offline
+
+Open either public site while online, then choose **Install app** in the footer. After the first successful cache, you can reopen the scanner without a connection. Online sign-in and sync still need internet access. Save or export important drafts before switching devices or browsers.
 
 ## Privacy and storage
 
@@ -125,7 +141,7 @@ Run `npm run verify` with the environment active to check both TypeScript projec
 | [Accounts](./ACCOUNTS.md) | Local storage, encrypted device profiles and optional Firebase sync |
 | [Build](./DEVELOPMENT.md#build-and-test) | esbuild produces the standalone app and the separate Worker bundle |
 
-GitHub Pages serves the generated `index.html` on `main`. Make changes in `src/`, run `npm run verify` and commit the rebuilt page with the source. The [developer guide](./DEVELOPMENT.md) covers local testing and hosting. The [account guide](./ACCOUNTS.md#verification) includes the two-session sync test.
+GitHub Pages serves the generated `index.html` on `main`. Make changes in `src/`, run `npm run verify` and commit the rebuilt `index.html` and `sw.js` with the source. The [developer guide](./DEVELOPMENT.md) covers local testing and hosting. The [account guide](./ACCOUNTS.md#verification) includes the two-session sync test.
 
 ---
 

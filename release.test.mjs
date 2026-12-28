@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {mkdtempSync, rmSync, symlinkSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {checkPagesDirectory} from './scripts/pages-files.mjs'
+import {checkPagesDirectory,publicFiles} from './scripts/pages-files.mjs'
 
-test('account preflight accepts only the three public files and rejects symlinks', t => {
+test('account preflight accepts only the approved static and install files and rejects symlinks', t => {
   const dir=mkdtempSync(join(tmpdir(),'resumematch-pages-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  for (const name of ['index.html','_headers','firebase.web.json']) writeFileSync(join(dir,name),'')
+  for (const name of publicFiles) writeFileSync(join(dir,name),'')
   checkPagesDirectory(dir)
   const leftover=join(dir,'unrelated.json')
   writeFileSync(leftover,'{}')

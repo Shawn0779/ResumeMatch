@@ -80,6 +80,7 @@ declare global {
     tool: StudioTool
     details: Partial<ApplicationDetails>
     drafts: DraftMap
+    board?: boolean
     filter: string
     search: string
     recent?: string

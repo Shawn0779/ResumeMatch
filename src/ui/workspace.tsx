@@ -9,6 +9,8 @@ import {Navigation, Studio, type Page, type StudioProps} from './studio.tsx'
 import {MatchReport} from './match-report.tsx'
 import {ResumeReview} from './resume-review.tsx'
 import {History, Tracker, TrackDialog} from './record-pages.tsx'
+import {Builder} from './builder.tsx'
+import {Dashboard} from './dashboard.tsx'
 import {Writing} from './writing.tsx'
 
 // A new key starts a fresh page. Updates within it preserve native editing history,
@@ -47,10 +49,12 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
       show(<Studio {...header}><ResumeReview {...props}/></Studio>),
     write: (header: StudioProps, props: ComponentProps<typeof Writing>) =>
       show(<Studio {...header}><Writing {...props}/></Studio>),
+    dashboard: (props: ComponentProps<typeof Dashboard>) => show(<Dashboard {...props}/>),
     jobs: (props: ComponentProps<typeof Tracker>) => show(<Tracker {...props}/>),
     versions: (props: ComponentProps<typeof History>) => show(<History {...props}/>),
     track: inDialog(TrackDialog),
     compare: inDialog(Comparison),
+    builder: inDialog(Builder),
     saveVersion: inDialog(SaveVersion),
     version: inDialog(VersionPreview),
     closeDialog() {

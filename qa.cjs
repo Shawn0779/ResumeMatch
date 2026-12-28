@@ -31,7 +31,7 @@ async function qa(){
  const shot=async file=>{if(process.env.QA_DIR)await page.screenshot({path:process.env.QA_DIR+'/'+file+'.png',fullPage:true})}
  await page.goto(url)
  await shot('home')
- assert.deepEqual(await page.locator('nav button').allTextContents(),['Match Studio','Job tracker','Versions'])
+ assert.deepEqual(await page.locator('nav button').allTextContents(),['Match Studio','Dashboard','Job tracker','Versions'])
  assert.doesNotMatch(await page.locator('#shell').innerText(),/pro preview|upgrade|premium/i)
  await page.emulateMedia({colorScheme:'dark'})
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
@@ -120,7 +120,7 @@ async function qa(){
  await click('practice')
  await page.locator('#answer').fill('I built accessible Figma prototypes and reduced errors by 18%.')
  await page.locator('#feedback').click()
- assert.match(await page.locator('#coaching').innerText(),/Figma/)
+ assert.match(await page.locator('#coaching').innerText(),/Follow-up question/)
  await page.locator('#appendAnswer').click()
  assert.ok((await page.locator('#draft').inputValue()).includes('18%'))
  await click('undoDraft')

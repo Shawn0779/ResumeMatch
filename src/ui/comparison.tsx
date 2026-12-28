@@ -5,7 +5,7 @@ import {wordLabel} from '../resume-text.mts'
 import {Action, Icon} from './shared.tsx'
 
 type Report = Pick<ScanReport, 'ats' | 'score' | 'reqSkills'>
-type Props = {original: string; draft: string; before: Report; after: Report | null}
+type Props = {updating?: boolean; inline?: boolean; original: string; draft: string; before: Report; after: Report | null}
 
 function Measure({title, before, after}: {title: string; before: number; after: number}) {
   const change = after - before
@@ -56,12 +56,14 @@ function TextColumn({side, name, changesOnly}: {
   </section>
 }
 
-export function Comparison({original, draft, before, after}: Props) {
+export function Comparison({original, draft, before, after, inline = false, updating = false}: Props) {
   const diff = useMemo(() => compareLines(original, draft), [original, draft])
   const hasChanges = !!(diff.before.count || diff.after.count)
-  const [changesOnly, setChangesOnly] = useState(hasChanges)
+  const [only, setChangesOnly] = useState(inline || hasChanges)
+  if (updating) return <p>Updating changes…</p>
+  const changesOnly = only && hasChanges
   const warning = claimHints(original, draft)
-  return <div className="comparison">
+  return <div className={inline ? 'comparison liveComparison' : 'comparison'}>
     <ScoreChanges before={before} after={after}/>
     {warning && <p className="claimHint">{warning}</p>}
     {hasChanges ? <div className="compareOptions">
@@ -72,8 +74,8 @@ export function Comparison({original, draft, before, after}: Props) {
     </div> : <p>{original === draft ? 'The draft matches your original resume.' : 'Only line order or spacing changed.'}</p>}
     <div className="compareGrid" data-changes-only={changesOnly}>
       <TextColumn side={diff.before} name="Original" changesOnly={changesOnly}/>
-      <TextColumn side={diff.after} name="Draft" changesOnly={changesOnly}/>
+      {(!inline || hasChanges) && <TextColumn side={diff.after} name="Draft" changesOnly={changesOnly}/>}
     </div>
-    <div className="tools end"><Action action="close" variant="primary">Back to editor</Action></div>
+    {!inline && <div className="tools end"><Action action="close" variant="primary">Back to editor</Action></div>}
   </div>
 }

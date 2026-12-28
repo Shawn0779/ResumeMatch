@@ -1,6 +1,7 @@
 // Read public application resources only. No names, credentials or resume text
 // are needed to compare deployments or check the Firebase redirect domain.
 import {readFile} from 'node:fs/promises'
+import {appFiles} from './pages-files.mjs'
 import {validFirebaseConfig} from '../src/firebase-accounts.mts'
 
 const github = new URL('https://shawn0779.github.io/ResumeMatch/')
@@ -33,7 +34,21 @@ async function samePage(site) {
   return local.equals(Buffer.from(await res.arrayBuffer()))
 }
 
+async function sameAssets(site) {
+  const matches = await Promise.all(appFiles.map(async path => {
+    const expected = await readFile(path)
+    if (!site) return expected.equals(await readFile('pages/' + path))
+    const res = await get(new URL(path,site))
+    if (path === 'sw.js' && !/javascript/i.test(res.headers.get('content-type') || '')) return false
+    return expected.equals(Buffer.from(await res.arrayBuffer()))
+  }))
+  return matches.every(Boolean)
+}
+
 await Promise.all([
+  check('GitHub offline assets match the build', () => sameAssets(github)),
+  check('Cloudflare ' + (preparing ? 'package' : 'live') + ' offline assets match the build',
+    () => sameAssets(preparing ? null : account)),
   check('GitHub Pages matches index.html', () => samePage(github)),
   // Cloudflare may still be on the previous release during preflight.
   preparing ? check('Cloudflare package matches index.html', async () =>

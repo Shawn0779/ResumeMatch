@@ -1,8 +1,15 @@
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
+import {appFiles} from './pages-files.mjs'
 const config=readFileSync(new URL('../pages/firebase.web.json',import.meta.url))
 const html=readFileSync(new URL('../standalone/ResumeMatch.html',import.meta.url))
 const server=createServer((req,res)=>{
+ const file=req.url.slice(1)
+ if(appFiles.includes(file)&&['GET','HEAD'].includes(req.method)){
+  const mime=file.endsWith('.png')?'image/png':file.endsWith('.js')?'application/javascript':'application/manifest+json'
+  res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-cache'})
+  res.end(req.method==='HEAD'?undefined:readFileSync(new URL('../pages/'+file,import.meta.url)));return
+ }
  if(req.url==='/firebase.web.json'&&['GET','HEAD'].includes(req.method)){
  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:config);return
  }

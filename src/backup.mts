@@ -21,9 +21,9 @@ export async function readBackup(file: Pick<File, 'size' | 'text'>): Promise<Wor
       .map(([key, {text, source}]) => [key, {text, source}]))
     return {id, name, date, score, r, j, file, sample, details: fields, drafts: writing}
   })
-  const jobs = data.jobs.map(({id, title, company, date, stage, url, placeholder, source, notes, next, ver, score}) => {
+  const jobs = data.jobs.map(({id, title, company, date, stage, closedFrom, url, placeholder, source, notes, next, ver, score}) => {
     if (!Number.isFinite(Date.parse(date)) || (url && !postingURL(url))) throw Error('invalid-data')
-    return {id, title, company, date, stage, url, placeholder, source, notes, next, ver, score}
+    return {id, title, company, date, stage, ...(closedFrom && {closedFrom}), url, placeholder, source, notes, next, ver, score}
   })
   return {jobs, ver}
 }

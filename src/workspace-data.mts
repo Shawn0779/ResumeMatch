@@ -6,6 +6,7 @@ export type Job = SavedRow & {
   title: string
   company: string
   stage: string
+  closedFrom?: 'Applied' | 'Interview' | 'Offer'
   url?: string | null
   placeholder?: boolean
   source?: string
@@ -56,6 +57,7 @@ function validRow(row: unknown): row is Record<string, unknown> & SavedRow {
 function validJob(row: unknown): row is Job {
   return validRow(row) && typeof row.title === 'string' && typeof row.company === 'string'
     && typeof row.stage === 'string' && (row.url == null || typeof row.url === 'string')
+    && (row.closedFrom === undefined || row.closedFrom === 'Applied' || row.closedFrom === 'Interview' || row.closedFrom === 'Offer')
     && (row.placeholder === undefined || typeof row.placeholder === 'boolean')
     && ['notes', 'source', 'next', 'ver'].every(key => row[key] === undefined || typeof row[key] === 'string')
 }

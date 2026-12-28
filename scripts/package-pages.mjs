@@ -3,7 +3,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import './assemble.mjs'
-import {checkPagesDirectory} from './pages-files.mjs'
+import {appFiles,publicFiles,checkPagesDirectory} from './pages-files.mjs'
 const dir=fileURLToPath(new URL('../pages/',import.meta.url))
 mkdirSync(dir,{recursive:true})
 const publicKeys=['apiKey','appId','projectId','authDomain']
@@ -22,8 +22,9 @@ if(process.argv.includes('--account')){
 copyFileSync('standalone/ResumeMatch.html',dir+'index.html')
 writeFileSync(dir+'firebase.web.json',JSON.stringify(config))
 copyFileSync('_headers',dir+'_headers')
+for(const path of appFiles) copyFileSync(path,dir+path)
 if(process.argv.includes('--zip')){
- const result=spawnSync('zip',['-q','-X','-','index.html','_headers','firebase.web.json'],{cwd:dir,maxBuffer:8e6})
+ const result=spawnSync('zip',['-q','-X','-',...publicFiles],{cwd:dir,maxBuffer:8e6})
  if(result.status!==0)throw Error('Install zip or upload the contents of pages directly.')
  writeFileSync('ResumeMatch-Cloudflare.zip',result.stdout)
 }

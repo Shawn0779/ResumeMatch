@@ -53,7 +53,7 @@ export function Writing({tool, icon, title, details, draft, undo, ai, cloud, onD
       <p>{descriptions[tool]}</p>
       {tool === 'interview' && <div className="practiceEntry">
         <span className="iconbox"><Icon name="messages-square" size={21}/></span>
-        <div><b>Practice an interview answer</b><small>Get feedback on your answer, right on this device.</small></div>
+        <div><b>Mock interview</b><small>Practice questions for this role and get feedback on your answers.</small></div>
         <Action action="practice" icon="circle-play" variant="soft">Practice</Action>
       </div>}
       <div className="row editBar">

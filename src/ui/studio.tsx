@@ -13,6 +13,7 @@ export type Tool = typeof choices[number][0]
 
 const pages = [
   ['scan', 'wand-sparkles', studioName],
+  ['dashboard', 'layout-grid', 'Dashboard'],
   ['jobs', 'briefcase-business', 'Job tracker'],
   ['history', 'history', 'Versions']
 ] as const
@@ -27,8 +28,8 @@ export function pageTitle(page: Page, tool: Tool) {
 export function Navigation({page}: {page: Page}) {
   const current = page === 'studio' ? 'scan' : page
   return <>{pages.map(([key, icon, title]) =>
-    <button type="button" key={key} data-act="nav" data-value={key} aria-current={current === key ? 'page' : undefined}>
-      <Icon name={icon}/>{title}
+    <button type="button" key={key} aria-label={title} data-act="nav" data-value={key} aria-current={current === key ? 'page' : undefined}>
+      <Icon name={icon}/><span>{title}</span>
     </button>)}</>
 }
 

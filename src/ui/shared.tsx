@@ -16,7 +16,7 @@ type Command = 'close' | 'upload' | 'text' | 'removeText' | 'clearJob' | 'paste'
   | 'edit' | 'track' | 'trackNoLink' | 'save' | 'editJob' | 'allJobs' | 'nav' | 'viewV' | 'restore' | 'delV'
   | 'learn' | 'atsInfo' | 'print' | 'tool' | 'refresh' | 'practice' | 'undoDraft'
   | 'copy' | 'download' | 'printDraft' | 'polish' | 'generate' | 'suggestRewrite' | 'recheck'
-  | 'targetJob' | 'reviewDraft' | 'compare' | 'findIssue' | 'fixIssue'
+  | 'targetJob' | 'reviewDraft' | 'compare' | 'findIssue' | 'fixIssue' | 'builder' | 'manualJob' | 'board'
 
 type ActionProps = {
   action: Command

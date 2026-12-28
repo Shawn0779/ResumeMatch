@@ -2,7 +2,7 @@ name: ResumeMatch checks
 
 on:
   push:
-    branches: [main, 'phase-1/**', 'phase-2/**']
+    branches: [main, 'phase-1/**', 'phase-2/**', 'phase-3/**']
   pull_request:
   workflow_dispatch:
 
@@ -36,7 +36,7 @@ jobs:
       - run: npm run verify
       - name: Confirm GitHub Pages contains the tested build
         run: |
-          if ! git diff --quiet -- index.html; then
+          if ! git diff --quiet -- index.html sw.js; then
             echo "::error::Rebuild with npm run verify and commit index.html with the source."
             exit 1
           fi
@@ -46,6 +46,9 @@ jobs:
           unzip -tq ResumeMatch-Cloudflare.zip
           cmp index.html pages/index.html
           cmp _headers pages/_headers
+          for asset in sw.js manifest.webmanifest icon-192.png icon-512.png; do
+            cmp "$asset" "pages/$asset"
+          done
           test "$(cat pages/firebase.web.json)" = '{}'
 
   sync:

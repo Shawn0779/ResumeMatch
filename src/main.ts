@@ -12,7 +12,7 @@ const localPython = standalone && location.protocol === 'http:' && ['localhost',
   !!document.querySelector('meta[name="resumematch-local"][content="python"]')
 const {studioName, choices, wordLabel, claimHints, validResume, validText} = WorkspaceUI
 const pageView = WorkspaceUI.mount(main, $('#nav')!, V.icons)
-const stages = ['Saved', 'Applied', 'Interview', 'Offer', 'Closed']
+const {stages, moveJob} = BrowserApp
 const demoResume = `Jordan Lee
 jordan@example.com · (213) 555-0172 · Los Angeles, CA
 

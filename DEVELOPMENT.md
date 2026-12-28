@@ -71,9 +71,9 @@ Drop a job link on the Job tracker tab or paste one inside the tracker. A valid 
 
 ## Static hosting
 
-The GitHub Pages site uses the root `index.html`. The build writes the same HTML to `standalone/ResumeMatch.html`. Edit the sources under `src/` and include the rebuilt root file in the same commit. Before publishing, ensure the sample scores 71/100 with 8 of 12 skills or update the README and its two illustrations if scoring changes intentionally.
+The GitHub Pages site uses the root `index.html`. The build writes the same HTML to `standalone/ResumeMatch.html`. Edit the sources under `src/` and commit the rebuilt `index.html` and `sw.js` together. The service worker comes from `src/offline.js`. Its cache version changes with the page, manifest or icons. It fetches the network copy first and falls back to public assets within the site scope when disconnected. Account requests bypass the cache. Before publishing, ensure the sample scores 71/100 with 8 of 12 skills or update the README and its two illustrations if scoring changes intentionally.
 
-For a separate Cloudflare Pages build, run `npm run pages`. The resulting `ResumeMatch-Cloudflare.zip` includes only the static page, the response policy from [`_headers`](./_headers) and the public configuration. Without a local `firebase.web.json`, the configuration is empty. See [Accounts](./ACCOUNTS.md) for setup. Generated archives and deployment settings stay outside Git.
+For a separate Cloudflare Pages build, run `npm run pages`. The resulting `ResumeMatch-Cloudflare.zip` includes the static page, service worker, manifest, two PNG icons, the response policy from [`_headers`](./_headers) and the public configuration. Without a local `firebase.web.json`, the configuration is empty. See [Accounts](./ACCOUNTS.md) for setup. Generated archives and deployment settings stay outside Git.
 
 ## What works locally
 
@@ -118,12 +118,12 @@ After installing the Node packages and activating the Python environment, run `n
 
 ## Release checks
 
-Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main, Phase 1 and Phase 2 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if the committed `index.html` is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
+Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main, Phase 1 through Phase 3 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if the committed page or service worker is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
 
-- `npm run audit` runs axe-core in a simulated DOM across the scanner, match report, required filter, skill evidence, resume editor, job tracker, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the full gzipped page at 750 KiB. Keyboard, screen reader and physical device tests still matter.
+- `npm run audit` runs axe-core in a simulated DOM across the scanner, resume builder, match report, required filter, skill evidence, resume editor, live changes, mock interview, dashboard, tracker, job form, board, versions and security dialog. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the full gzipped page at 750 KiB. Keyboard, screen reader and physical device tests still matter.
 - The offline page keeps the PDF reader in an inert JSON block after the startup script. The browser reads this block only on a PDF import. All document readers still work without a separate download.
 - `npm run pages` rebuilds the Cloudflare ZIP. Use the intended public Firebase configuration for the account edition. A checkout without those settings creates a device-only package.
-- After publishing, run `npm run check:live`. It compares the HTML on both public sites with the local build and checks that Firebase authorizes the account hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.
+- After publishing, run `npm run check:live`. It compares the HTML and offline assets on both public sites with the local build and checks that Firebase authorizes the account hostname. The check makes read-only public requests, performs no sign-in and exits with a failure if either deployment differs. Allow time for deployment and cache refresh. Use the [account verification guide](./ACCOUNTS.md#verification) for separate sign-in and sync testing.
 
 ### Publish the account edition
 

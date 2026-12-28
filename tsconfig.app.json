@@ -23,6 +23,7 @@
     "src/records.ts",
     "src/account-ui.ts",
     "src/backup-ui.ts",
-    "src/actions.ts"
+    "src/actions.ts",
+    "src/install.ts"
   ]
 }

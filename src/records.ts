@@ -54,14 +54,33 @@ const saveLink = (fromReport: boolean) =>
 
 function bindRecords(): void {
   const shared = {versions: s.ver, formatDate: fmt}
+  if (s.page === 'dashboard') {
+    pageView.dashboard({...shared, name: currentName(), today: today(), jobs: s.jobs,
+      current: s.report ? {title: studioContext(), sample: s.sample, score: currentReview()?.score ?? null, match: !!s.j.trim()} : null})
+    return
+  }
   if (s.page === 'history') {
     pageView.versions({...shared, location: accountLocation(), hasScan: !!s.report})
     return
   }
   pageView.jobs({
-    ...shared, jobs: s.jobs, stages, filter: s.filter, recent: s.recent ?? '', search: s.search,
+    ...shared, jobs: s.jobs, stages, board: !!s.board, onMove: changeStage, filter: s.filter, recent: s.recent ?? '', search: s.search,
     onSearch: value => { s.search = value }, onSave: saveLink(false)
   })
+}
+
+function changeStage(id: string, stage: string): void {
+  const row = s.jobs.find(j => j.id === id)
+  if (!row || !stages.includes(stage) || row.stage === stage) return
+  const changes = s.jobs.map(j => j === row ? moveJob(j, stage) : j)
+  const saved = storeData('jobs', changes)
+  const hadFocus = document.activeElement?.matches?.('select.stage')
+  // Keep the query, selected view, open inputs and scroll position during a move.
+  bindRecords()
+  const control = Array.from(main.querySelectorAll<HTMLSelectElement>('select.stage')).find(x => x.dataset.id === id)
+  if (control && !saved) control.value = row.stage
+  if (hadFocus) (control ?? $<HTMLInputElement>('#find'))?.focus({preventScroll: true})
+  if (saved) notify(storedNotice(row.title + ' moved to ' + stage + '.'))
 }
 
 function showLinkError(message: string): void {
@@ -160,20 +179,28 @@ function entry(id: string, fromReport = false): void {
     ($('#posting') as HTMLElement | null)?.focus({preventScroll: true})
     return
   }
-  const item = s.jobs.find(j => j.id === id)
+  const item = id ? s.jobs.find(j => j.id === id) : {
+    id: uid(), date: today(), title: '', company: '', stage: 'Saved', notes: '', next: ''
+  } as SavedJob
   if (!item) return
-  modal('Edit job', `<form id="entry" novalidate>
+  modal(id ? 'Edit job' : 'Add a job', `<form id="entry" novalidate>
  <div class="gr2">${inputField('Job title', 'jt', item.placeholder ? '' : item.title, item.title || 'Job title', 'text', false, 150) + inputField('Company', 'co', item.company, 'Company name', 'text', false, 150)}
  <label>Stage<select class="input" id="stage">${stageOptions(item.stage)}</select></label>${inputField('Date added', 'when', item.date || today(), '', 'date')}
  </div><div class="gr2"><label>Resume version<select class="input" id="currentV"><option value="">None linked</option>${s.ver.map(v => '<option value="' + h(v.id) + '" ' + (item.ver === v.id ? 'selected' : '') + '>' + h(v.name) + '</option>').join('')}</select></label>${inputField('Follow-up date', 'next', item.next, '', 'date')}</div>
  ${inputField('Job posting link', 'url', item.url ?? '', 'https://…', 'url', false, 8192)}
  <p id="linkError" role="alert" class="error"></p>
  <label>Notes<textarea id="notes" class="input" placeholder="Contacts, interview details or next steps" rows="3" maxlength="4000">${h(item.notes)}</textarea></label>
- <div class="tools end">${btn('delJ', 'Delete', 'trash-2', 'link red', id)}${btn('close', 'Cancel')}<button class="primary" type="submit">Save changes</button></div></form>`, true)
+ <div class="tools end">${id ? btn('delJ', 'Delete', 'trash-2', 'link red', id) : ''}${btn('close', 'Cancel')}<button class="primary" type="submit">${id ? 'Save changes' : 'Add job'}</button></div></form>`, true)
   const form = $('#entry') as HTMLFormElement
   form.onsubmit = e => {
     e.preventDefault()
     const val = (fieldId: string) => ($('#' + fieldId) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value.trim()
+    if (!id && !val('jt') && !val('url')) {
+      const error = $('#linkError')
+      if (error) { error.className = 'error on'; error.textContent = 'Enter a job title or a posting link.' }
+      $('#jt')?.focus()
+      return
+    }
     const u = val('url')
     const info = u ? postingInfo(u) : null
     if (u && !info) { showLinkError('Use a valid web link.'); return }
@@ -183,11 +210,11 @@ function entry(id: string, fromReport = false): void {
     }
     const ver = val('currentV')
     const data: SavedJob = {
+      ...moveJob(item, val('stage')),
       title: val('jt') || info?.title || item.title || 'Job posting',
       company: val('co') || info?.company || '',
       source: info?.source || '',
       placeholder: !val('jt') && !!info?.placeholder,
-      stage: val('stage'),
       date: val('when') || item.date,
       notes: val('notes'),
       ver,
@@ -197,7 +224,8 @@ function entry(id: string, fromReport = false): void {
       score: s.ver.find(e => e.id === ver)?.score ?? item.score
     }
     if (storeData('jobs', [data, ...s.jobs.filter(j => j.id !== data.id)])) {
-      s.filter = 'All'; s.search = ''; go('jobs'); notify(storedNotice('Job updated.'))
+      s.filter = 'All'; s.search = ''; go(s.page === 'dashboard' ? 'dashboard' : 'jobs')
+      notify(storedNotice(id ? 'Job updated.' : 'Job added.'))
     }
   }
 }

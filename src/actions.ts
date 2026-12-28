@@ -8,7 +8,7 @@ async function post<T = Record<string, unknown>>(path: string, data: Record<stri
 function about(key: 'privacy' | 'help' | 'learn' | 'profile' | 'licenses'): void {
   const content: Record<typeof key, [string, string]> = {
     privacy: ['Your data', `<p>Scans run in your browser. You choose which resume versions to save. A version includes your resume text, job description, details and drafts. Tracking a job saves the link, notes and application stage.</p>${localPython ? '<p><b>Related experience.</b> Only when you choose Find related examples, the local Python service compares the job requirements and resume lines shown under Review excerpts. It receives those excerpts and their positions, processes them on this computer and discards them after the request.</p>' : ''}<p>Your optional display name is separate from the text on your resume. Guest names and records stay unencrypted in this browser. A device profile encrypts its own records with your password. Selecting Remember me also stores an unlock key in this browser for up to 30 days. Sign out before sharing this device.</p><p>When you use an online account, Firebase handles authentication and stores your profile name, saved versions and jobs for sync across devices. Guest and device records stay separate. Remember this scan saves the comparison and later draft edits automatically until you turn it off. Unsaved scans and original files are never synced.</p><p>${s.access.cloud ? 'Optional cloud writing sends only the text you review and writing instructions to Cloudflare. ' : ''}An exported backup is a readable file. Keep it private.</p>`],
-    help: ['Using ResumeMatch', `<p>All tools are free forever. Scan, draft, track jobs and save versions as a guest. An online account lets you sync saved work across devices.</p><p><b>${studioName}.</b> Upload a text-based PDF, DOCX or TXT file up to ${resumeLimitMB} MB, or paste text. PDFs can have up to ${pdfPageLimit} pages. Scan your resume alone for an estimated ATS score and suggested edits, or add an optional job description (up to 22,000 characters) for a match report. Your resume can include up to 40,000 characters.</p><p><b>Review &amp; write.</b> Choose Resume review to edit your draft. Compare shows the original and revised scores, highlights changed lines, and lists skills gained or lost for the job. Turn off Changes only to see the full text. New cover letters, interview notes and action plans use your latest scored resume. Choose Refresh draft to update an existing document.</p><p><b>Check the evidence.</b> In Match report, use Needs review to see requirements with partial or missing support. Select a skill under Skills &amp; keywords to inspect the matching text. Choose Show in draft to edit that line.</p>${localPython ? '<p><b>Related experience.</b> In Evidence, open Related experience and review the excerpts, then choose Find related examples. The local Python service looks for other lines about the same topic. These suggestions leave your score unchanged.</p>' : ''}<p><b>Track.</b> Drop a link on Job tracker from any screen, or paste it in the tracker. Entries save immediately. Use Edit to add notes or correct the role and company.</p><p><b>Appearance.</b> Use the sun, moon or display icon to choose Light, Dark or System. System follows the device, including automatic changes.</p><p><b>Prepare.</b> Save a version with its drafts, then attach it to a job. Under Versions, choose View to download the original or revised resume as a Word file. Guest saves stay in this browser. Sign in before saving to keep work in a profile. Turn on Remember this scan in your report to reopen it and keep draft edits automatically.</p><div class="tools">${btn('demo', 'Try sample scan', 'scan-line', 'primary') + btn('licenses', 'Credits', null, 'link')}</div>`],
+    help: ['Using ResumeMatch', `<p>All tools are free forever. Scan, draft, track jobs and save versions as a guest. An online account lets you sync saved work across devices.</p><p><b>${studioName}.</b> Upload a text-based PDF, DOCX or TXT file up to ${resumeLimitMB} MB, or paste text. PDFs can have up to ${pdfPageLimit} pages. Scan your resume alone for an estimated ATS score and suggested edits, or add an optional job description (up to 22,000 characters) for a match report. Your resume can include up to 40,000 characters.</p><p><b>Build a resume.</b> Choose a template, fill in your details and select Use resume. Review the text before scanning. Closing the form discards those entries.</p><p><b>Review &amp; write.</b> Select Live changes to compare scores and revised lines while typing. Choose Resume review to edit your draft. Compare shows the original and revised scores, highlights changed lines, and lists skills gained or lost for the job. Turn off Changes only to see the full text. New cover letters, interview notes and action plans use your latest scored resume. Choose Refresh draft to update an existing document.</p><p><b>Check the evidence.</b> In Match report, use Needs review to see requirements with partial or missing support. Select a skill under Skills &amp; keywords to inspect the matching text. Choose Show in draft to edit that line.</p>${localPython ? '<p><b>Related experience.</b> In Evidence, open Related experience and review the excerpts, then choose Find related examples. The local Python service looks for other lines about the same topic. These suggestions leave your score unchanged.</p>' : ''}<p><b>Track.</b> Drop a link on Job tracker from any screen, or paste it in the tracker. Entries save immediately. Use Edit to add notes, a follow-up date or a correction. In Board, drag a card or use the stage menu. Dashboard shows upcoming follow-ups and scans you chose to save.</p><p><b>Practice.</b> In Interview prep, choose Practice. Review an answer for a follow-up question or review the whole session. Answers stay in this scan unless you add them to the draft.</p><p><b>Appearance.</b> Use the sun, moon or display icon to choose Light, Dark or System. System follows the device, including automatic changes.</p><p><b>Prepare.</b> Save a version with its drafts, then attach it to a job. Under Versions, choose View to download the original or revised resume as a Word file. Guest saves stay in this browser. Sign in before saving to keep work in a profile. Turn on Remember this scan in your report to reopen it and keep draft edits automatically.</p><div class="tools">${btn('demo', 'Try sample scan', 'scan-line', 'primary') + btn('licenses', 'Credits', null, 'link')}</div>`],
     learn: ['How scoring works', `<p>ResumeMatch compares English text on a scale of 0–100. The score is a guide for editing your resume. Employers use their own screening criteria.</p><p><b>45% skills.</b> Coverage of the skills and qualifications named in the posting.<br><b>30% relevant experience.</b> How closely your examples address the work and experience requested.<br><b>15% keywords.</b> Other wording you share with the posting.<br><b>10% formatting.</b> Seven checks for structure and clarity.</p><p><b>How priorities count</b></p><p>Within skills and experience, each required item carries 3 parts, an unmarked item 2 and a preferred item 1. For example, matching only the required skill out of one required and one preferred earns 75% for skills. Empty categories share their weight among the others.</p><p>A listed skill counts toward coverage. An example of using it earns more experience credit. For a range of years we use the lower number. We count overlapping dates once and flag estimated time for review. Job titles provide context only.</p><p>We compare up to 32 requirements and 150 resume excerpts. Check the quoted lines. The scanner cannot verify your dates, credentials or proficiency.</p>`],
     profile: ['Your workspace', key === 'profile' ? profilePanel() : ''],
     licenses: ['Software credits', '<div class="pre">' + h(V.license) + '</div>']
@@ -23,6 +23,22 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
     case 'home': go('scan'); return
     case 'close': closeSheet(); return
     case 'analyze': scanInputs(); return
+    case 'builder': {
+      const initial = inputs()
+      modal('Build a resume', slot => pageView.builder(slot, {
+        replacing: !!initial.r.trim(),
+        onUse: text => {
+          if (initial !== inputs()) return
+          if (s.report && !s.editing) s.editing = {r: '', j: s.j, file: '', mode: 'text'}
+          Object.assign(inputs(), {r: text, file: '', mode: 'text'})
+          fieldChange()
+          go('scan')
+          $('#resume')?.focus({preventScroll: true})
+          notify('Resume ready. Review the text, then scan.')
+        }
+      }), true)
+      return
+    }
     case 'reviewDraft': reviewDraft(false, true); return
     case 'atsInfo': atsInfo(); return
     case 'reviewFilter': filterReview(v); return
@@ -97,8 +113,12 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
     case 'track': withCurrentScore(() => entry('', true)); return
     case 'trackNoLink': savePosting('', '', true, true); return
     case 'editJob': entry(v); return
+    case 'manualJob': entry(''); return
+    case 'dashboardStage': s.filter = v; s.search = ''; s.board = false; go('jobs'); return
+    case 'board': s.board = true; s.search = ''; s.filter = 'All'; go('jobs'); return
+    case 'jobView': s.board = v === 'board'; s.filter = 'All'; bindRecords(); return
     case 'filter': s.filter = v; go('jobs', false); return
-    case 'allJobs': s.filter = 'All'; s.search = ''; go('jobs', false); return
+    case 'allJobs': s.filter = 'All'; s.search = ''; go('jobs', s.page !== 'jobs'); return
     case 'rememberScan': withCurrentScore(toggleRemember); return
     case 'signIn': showAccount(); return
     case 'importGuest': importGuest(); return
@@ -130,8 +150,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const target = e.target as HTMLSelectElement | null
   if (!target?.matches?.('select.stage')) return
-  const arr = s.jobs.map(j => j.id === target.dataset.id ? {...j, stage: target.value} : j)
-  if (storeData('jobs', arr)) { go('jobs', false); notify(storedNotice('Application stage updated.')) }
+  changeStage(target.dataset.id ?? '', target.value)
 })
 window.addEventListener('afterprint', () => { const p = $('#print'); if (p) p.textContent = '' })
 

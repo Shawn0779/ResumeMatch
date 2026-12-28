@@ -138,6 +138,8 @@ function renderReview(): void {
   const doc = draft('rewrite')
   pageView.review(studioProps(), {
     report: reviewReport || s.report!,
+    before: s.report!,
+    originalText: s.r,
     original: doc.text === s.r ? null : s.report!.ats.score,
     text: doc.text,
     onDraft: updateDraft,
@@ -500,31 +502,45 @@ function printReport(): void {
   )
 }
 
-interface PracticeSession { index: number; answers: string[] }
+interface PracticeSession { need: string; answers: Map<string,string> }
 // Practice responses remain in memory unless explicitly added to a draft.
 const practiceSessions = new WeakMap<object, PracticeSession>()
 function practice(): void {
   const report = activeReport()
   const doc = draft()
-  const needs: {need: string; example?: string}[] = [...new Map(report.evidence.map(row => [row.need, row])).values()]
-  if (!needs.length) needs.push({need: s.details.title || 'A project relevant to this job'})
-  const state = practiceSessions.get(s.report!) || {index: 0, answers: []}
+  const needs = BrowserApp.interviewPrompts(report.evidence, workLines(activeResume()), s.details.title || '', s.details.company || '')
+  const state = practiceSessions.get(s.report!) || {need: '', answers: new Map<string,string>()}
+  let index = Math.max(0, needs.findIndex(item => item.need === state.need))
   practiceSessions.set(s.report!, state)
-  modal('Interview practice',
+  modal('Mock interview',
     '<div class="practiceNav"><button class="round" id="prevQ" aria-label="Previous question">' + icon('chevron-left') + '</button><b id="practiceStep" aria-live="polite"></b><button class="round" id="nextQ" aria-label="Next question">' + icon('chevron-right') + '</button></div>' +
+    '<progress id="practiceProgress" aria-label="Questions answered" max="' + needs.length + '" value="0"></progress>' +
     '<div id="practicePrompt"></div><label for="answer" class="answerLabel">Your answer</label>' +
     '<textarea rows="5" id="answer" class="input" maxlength="3000" placeholder="Describe the situation, what you did and what changed."></textarea>' +
     '<div class="row"><small id="answerCount"></small><button class="primary" id="feedback">' + icon('sparkles') + 'Review answer</button></div>' +
-    '<div id="coaching" role="status"></div><small class="practiceHint">Answers stay in this scan until you reload or start over. Add an answer to your draft to keep it with a saved version.</small>' +
+    '<div id="coaching" role="status"></div><div class="row practiceActions"><button class="link" id="recap" aria-expanded="false" aria-controls="practiceSummary">Review session</button><button class="soft" id="continuePractice">Next question</button></div>' +
+    '<div id="practiceSummary" hidden></div><small class="practiceHint">Answers stay in this scan until you reload or start over. Add an answer to your draft to keep it with a saved version.</small>' +
     '<div class="tools end">' + btn('close', 'Close') + '<button id="appendAnswer" class="soft">' + icon('plus') + 'Add to draft</button></div>', true)
   const field = $('#answer') as HTMLTextAreaElement
   const review = $('#feedback') as HTMLButtonElement
   const append = $('#appendAnswer') as HTMLButtonElement
   const output = $('#coaching')!
-  const current = () => needs[state.index]!
+  const summary = $('#practiceSummary')!
+  const recap = $('#recap') as HTMLButtonElement
+  const next = $('#continuePractice') as HTMLButtonElement
+  const current = () => needs[index]!
+  const hideSummary = () => {
+    summary.hidden = true
+    summary.textContent = ''
+    recap.setAttribute('aria-expanded','false')
+  }
   const entry = () => 'Practice · ' + current().need + '\n' + field.value.trim()
   const update = () => {
-    state.answers[state.index] = field.value
+    state.answers.set(current().need,field.value)
+    const answered = needs.filter(item => state.answers.get(item.need)?.trim()).length
+    ;($('#practiceProgress') as HTMLProgressElement).value = answered
+    recap.textContent = 'Review session (' + answered + '/' + needs.length + ')'
+    hideSummary()
     const text = field.value.trim()
     const included = !!text && doc.text.includes(entry())
     const count = $('#answerCount')
@@ -535,25 +551,54 @@ function practice(): void {
     output.innerHTML = ''
   }
   const display = () => {
-    const {need, example} = current()
+    const {need, example, question, focus} = current()
+    state.need = need
     const step = $('#practiceStep')
-    if (step) step.textContent = 'Question ' + (state.index + 1) + ' of ' + needs.length
-    ;($('#prevQ') as HTMLButtonElement).disabled = !state.index
-    ;($('#nextQ') as HTMLButtonElement).disabled = state.index === needs.length - 1
+    if (step) step.textContent = 'Question ' + (index + 1) + ' of ' + needs.length
+    ;($('#prevQ') as HTMLButtonElement).disabled = !index
+    ;($('#nextQ') as HTMLButtonElement).disabled = index === needs.length - 1
+    next.textContent = index === needs.length - 1 ? 'Finish interview' : 'Continue'
     const prompt = $('#practicePrompt')
     if (prompt) {
-      prompt.innerHTML = '<p>Tell me about a time you demonstrated this skill or handled a similar task.</p><blockquote>' + h(need) + '</blockquote>' +
+      prompt.innerHTML = '<small>' + h(focus) + '</small><h3>' + h(question) + '</h3><blockquote>' + h(need) + '</blockquote>' +
         (example ? '<details><summary>Show a related resume line' + icon('chevron-down') + '</summary><p>' + h(example) + '</p></details>' : '')
     }
-    field.value = state.answers[state.index] || ''
+    field.value = state.answers.get(need) || ''
     update()
   }
-  ;($('#prevQ') as HTMLButtonElement).onclick = () => { if (state.index > 0) { state.index--; display() } }
-  ;($('#nextQ') as HTMLButtonElement).onclick = () => { if (state.index + 1 < needs.length) { state.index++; display() } }
+  const showSummary = () => {
+    const items = needs.map(({need}, i) => {
+      const answer = state.answers.get(need)?.trim()
+      const rows = answer ? answerFeedback(need, answer) : []
+      const suggestion = rows.find(row=>!row[0])?.[2]
+      return '<button type="button" data-question="' + i + '"><b>' + (i+1) + '. ' + h(need) + '</b><span>' +
+        (!answer ? 'Unanswered' : h(suggestion || 'You covered the role, your contribution and the outcome.')) + '</span></button>'
+    })
+    summary.innerHTML = '<h3>Session review</h3><p>Choose a question to revisit your answer.</p>' + items.join('')
+    summary.hidden = false
+    recap.setAttribute('aria-expanded','true')
+    summary.scrollIntoView?.({block:'start'})
+  }
+  const ask = (i:number) => {
+    if (!needs[i]) return
+    index = i
+    display()
+    field.focus({preventScroll:true})
+    dialog.scrollTop = 0
+  }
+  summary.onclick = event => {
+    const target = (event.target as Element).closest<HTMLButtonElement>('[data-question]')
+    if (target) ask(Number(target.dataset.question))
+  }
+  recap.onclick = () => { if (summary.hidden) showSummary(); else hideSummary() }
+  next.onclick = () => { if (index === needs.length - 1) showSummary(); else ask(index+1) }
+  ;($('#prevQ') as HTMLButtonElement).onclick = () => ask(index-1)
+  ;($('#nextQ') as HTMLButtonElement).onclick = () => ask(index+1)
   field.oninput = update
   review.onclick = () => {
     const rows = answerFeedback(current().need, field.value)
     output.innerHTML = rows.map(([hit, label, tip]) => '<div class="checkRow ' + (hit ? 'good' : '') + '">' + icon(hit ? 'circle-check' : 'lightbulb', 20) + '<div><h3>' + label + '</h3><p>' + h(tip) + '</p></div></div>').join('')
+    output.innerHTML += '<div class="followQuestion"><b>Follow-up question</b><p>' + h(BrowserApp.followUp(rows)) + '</p></div>'
     output.scrollIntoView?.({block: 'nearest'})
   }
   append.onclick = () => {

@@ -1,11 +1,14 @@
-import {useRef} from 'react'
+import {useRef, useState} from 'react'
+import {Comparison} from './comparison.tsx'
 import {useEditor} from './editor.tsx'
 import {Action, ExportTools, Icon, PolishTools, ScoreCard} from './shared.tsx'
 import type {ScanReport, Suggestion} from '../engine.mts'
 
 type Filter = 'All' | Suggestion['kind']
 type Props = {
-  report: Pick<ScanReport, 'score' | 'ats'>
+  report: ScanReport
+  before: ScanReport
+  originalText: string
   original: number | null
   text: string
   filter: Filter
@@ -45,9 +48,10 @@ function Suggestions({items, filter}: {items: Suggestion[]; filter: Filter}) {
   </>
 }
 
-export function ResumeReview({report, original, text, phase, filter, undo, ai, onDraft}: Props) {
+export function ResumeReview({report, before, originalText, original, text, phase, filter, undo, ai, onDraft}: Props) {
   const editor = useEditor(text, onDraft)
-  const feedback = useRef<HTMLHeadingElement>(null)
+  const feedback = useRef<HTMLDivElement>(null)
+  const [changes, setChanges] = useState(false)
   function jumpTo(target: HTMLElement | null) {
     target?.focus({preventScroll: true})
     target?.scrollIntoView({block: 'start'})
@@ -75,7 +79,7 @@ export function ResumeReview({report, original, text, phase, filter, undo, ai, o
           <Action action="reviewDraft" icon="refresh-cw">Rescan draft</Action>
         </div>
         <button type="button" className="reviewJump" aria-controls="advice" onClick={() => jumpTo(feedback.current)}>
-          <span>View suggestions{!pending && ' (' + ats.items.length + ')'}</span><Icon name="chevron-down" size={16}/>
+          <span>{changes ? 'View changes' : 'View suggestions' + (pending ? '' : ' (' + ats.items.length + ')')}</span><Icon name="chevron-down" size={16}/>
         </button>
         <textarea {...editor.input} spellCheck/>
         <div className="row"><span id="draftCount" className="meta">{editor.count}</span><ExportTools compact/></div>
@@ -88,13 +92,17 @@ export function ResumeReview({report, original, text, phase, filter, undo, ai, o
       </section>
       <section className="panel feedback">
         <div className="row adviceHeader">
-          <h2 tabIndex={-1} ref={feedback}>Suggestions</h2>
+          <div className="toggleGroup" ref={feedback} tabIndex={-1} role="group" aria-label="Review panel">
+            <button type="button" aria-pressed={!changes} onClick={()=>setChanges(false)}>Suggestions</button>
+            <button type="button" aria-pressed={changes} onClick={()=>setChanges(true)}>Live changes</button>
+          </div>
           <button type="button" className="reviewJump" aria-controls="draft" onClick={() => jumpTo(editor.field.current)}>
             Back to draft<Icon name="chevron-down" size={16}/>
           </button>
         </div>
         <div id="advice" aria-busy={phase === 'updating'} className={pending ? 'pending' : ''}>
-          {pending ? <p>{phase === 'invalid' ? 'Add more detail to see suggestions.' : 'Updating suggestions…'}</p>
+          {changes ? <Comparison inline updating={phase === 'updating'} original={originalText} draft={text} before={before} after={pending ? null : report}/>
+            : pending ? <p>{phase === 'invalid' ? 'Add more detail to see suggestions.' : 'Updating suggestions…'}</p>
             : <Suggestions items={ats.items} filter={filter}/>}
         </div>
       </section>

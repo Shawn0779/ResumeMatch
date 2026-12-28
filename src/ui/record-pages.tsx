@@ -63,6 +63,7 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
   const drop = {
     onDragOver(event: DragEvent) {
       event.preventDefault()
+      if (Array.from(event.dataTransfer.types ?? []).includes('application/x-resumematch-job')) return
       event.dataTransfer.dropEffect = 'copy'
       setOver(true)
     },
@@ -72,7 +73,7 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
     onDrop(event: DragEvent) {
       event.preventDefault()
       setOver(false)
-      accept(event.dataTransfer)
+      if (!Array.from(event.dataTransfer.types ?? []).includes('application/x-resumematch-job')) accept(event.dataTransfer)
     }
   }
   const form = <form id="linkForm" autoComplete="off" noValidate {...(children ? {} : drop)}
@@ -104,7 +105,9 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
   </form>
   if (!children) return form
   return <div className="page tracker" {...drop}>
-    <Header title="Job tracker" description="Save a job with just its link."/>
+    <Header title="Job tracker" description="Save a link or add the details yourself.">
+      <Action action="manualJob" variant="btn" icon="plus">Add manually</Action>
+    </Header>
     {form}
     <div id="recordList">{children}</div>
   </div>

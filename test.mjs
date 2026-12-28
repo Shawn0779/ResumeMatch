@@ -253,7 +253,7 @@ test('appearance starts from the device setting, respects manual overrides, reme
 test('a dark viewer behind the file cannot show through the workspace in Light mode',async()=>{
  const css=html.split('<style>')[1].split('</style>')[0].replace(/\/\*[\s\S]*?\*\//g,'')
  // Root- or body-only backgrounds can be replaced by a file preview container.
- const rules=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([,list,props])=>[list.split(',').map(x=>x.trim()),props])
+ const rules=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([,list,props])=>[list.split(',').map(x=>x.trim().replace(/\s*>\s*/g,' > ')),props])
  for(const layer of ['#shell','#shell > #root','#shell .page','#shell > footer']){
   const matching=rules.filter(([selectors])=>selectors.includes(layer)).map(([,decl])=>decl).join(';')
   assert.match(matching,/background-color:\s*var\(--rm-canvas\)/,layer+' needs its own opaque background')
@@ -878,7 +878,8 @@ test('cloud rename errors keep the draft, late completion cannot reopen a signed
 test('Match Studio accepts a resume alone, offers fixes, preserves the original and supports undo',async()=>{
  const ui=runInFixture()
  await ui.action('nav','scan')
- assert.equal(ui.nodes.get('#nav').innerHTML.match(/data-act="nav"/g).length,3)
+ assert.equal(ui.nodes.get('#nav').innerHTML.match(/data-act="nav"/g).length,4)
+ assert.match(ui.nodes.get('#nav').innerHTML,/Dashboard/)
  assert.doesNotMatch(ui.nodes.get('#nav').innerHTML,/AI studio|Scanner/i)
  assert.match(ui.nodes.get('#nav').innerHTML,/Match Studio/)
  assert.match(ui.main.innerHTML,/Scan resume/)
@@ -1728,4 +1729,48 @@ test('a draft that demonstrates an existing skill gets a distinct comparison not
  assert.match(dialog.textContent,/Now shown in use Excel/)
  assert.doesNotMatch(dialog.textContent,/Newly matched Excel/)
  assert.equal(ui.main.querySelector('#draft').value,revised)
+})
+
+test('moving a job card changes just its stage, persists on reload and updates the dashboard',async()=>{
+ const ui=runInFixture()
+ const job={id:'test',title:'Developer',stage:'Applied',company:'Example',date:'2026-03-01',notes:'Call back',ver:'saved'}
+ ui.s.jobs=[job]
+ await ui.action('board')
+ const query=selector=>ui.main.querySelector(selector)
+ const data={types:[],setData(type){this.types.push(type)},getData(){return ''}}
+ function drag(element,type){
+   const event=new dom.window.Event(type,{bubbles:true,cancelable:true})
+   event.dataTransfer=data
+   element.dispatchEvent(event)
+   return event.defaultPrevented
+ }
+ drag(query('.boardCard'),'dragstart')
+ const lane=query('.lane[aria-label="Interview"]')
+ assert.ok(drag(lane,'dragover'))
+ assert.ok(drag(lane,'drop'))
+ ui.s.jobs=[]
+ ui.readData()
+ assert.deepEqual(ui.s.jobs,[{...job,stage:'Interview'}])
+ assert.ok(query('.lane[aria-label="Interview"] .boardCard'))
+ drag(query('.lane[aria-label="Offer"]'),'drop')
+ assert.equal(ui.s.jobs[0].stage,'Interview')
+ await ui.action('nav','dashboard')
+ assert.match(query('.overview').textContent,/100%/)
+ await ui.action('dashboardStage','Interview')
+ assert.equal(query('.stage').value,'Interview')
+})
+test('live changes follow the latest draft and leave the native editor mounted', async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ await ui.action('tool','rewrite')
+ const editor=ui.main.querySelector('#draft')
+ ui.main.querySelector('.feedback .toggleGroup button:last-child').click()
+ await rendered(ui.main,()=>ui.main.querySelector('.liveComparison'))
+ editor.value+='\nI built SQL reports and saved 47 hours.'
+ editor.dispatchEvent(new dom.window.Event('input',{bubbles:true}))
+ assert.equal(ui.main.querySelector('.liveComparison'),null)
+ await ui.action('reviewDraft')
+ assert.equal(ui.main.querySelector('#draft'),editor)
+ assert.match(ui.main.querySelector('.liveComparison').textContent,/Newly matched SQL/)
+ assert.match(ui.main.querySelector('.liveComparison mark').textContent,/47 hours/)
 })

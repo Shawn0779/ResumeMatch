@@ -1,8 +1,11 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {buildSync,transformSync} from 'esbuild'
+import {createHash} from 'node:crypto'
 
 const read=file=>readFileSync('src/'+file,'utf8')
-const stripTs=file=>transformSync(read(file),{loader:'ts',target:'es2022',charset:'utf8'}).code
+// These scripts share their top-level names. Only shorten local identifiers.
+const stripTs=file=>transformSync(read(file),{loader:'ts',target:'es2022',charset:'utf8',
+ minifyIdentifiers:true,minifyWhitespace:true}).code
 function bundle(entry,globalName){
  const {outputFiles}=buildSync({
   entryPoints:['src/'+entry], globalName, bundle:true, write:false, format:'iife',
@@ -20,7 +23,7 @@ const theme=buildSync({
  platform:'browser', target:'es2022', minify:true
 }).outputFiles[0].text
 const app=['main.ts','appearance-ui.ts','motion.ts','report.ts',
- 'records.ts','account-ui.ts','backup-ui.ts','actions.ts']
+ 'records.ts','account-ui.ts','backup-ui.ts','actions.ts','install.ts']
  .map(stripTs).join('\n')
 const source=`function buildEngine(){
 ${engine}
@@ -35,7 +38,8 @@ new Function(source)
 const {pdf,...vendor}=JSON.parse(read('vendor.json'))
 const license=readFileSync('node_modules/react/LICENSE','utf8')
 vendor.license+='\n\nReact, React DOM and Scheduler\n'+license
-const style=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css'].map(read).join('\n')
+const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css'].map(read).join('\n')
+const style=transformSync(css,{loader:'css',minify:true,target:'es2022'}).code
 const compiled=hosted=>read('markup.html')
  .replace('/* THEME */',()=>theme)
  .replace('/* STYLE */',()=>style)
@@ -53,4 +57,8 @@ mkdirSync('standalone',{recursive:true})
 const standalone=compiled(false)
 writeFileSync('standalone/ResumeMatch.html',standalone)
 writeFileSync('index.html',standalone)
+// Renew the offline shell when any of its public assets change.
+const revision=createHash('sha256').update(standalone)
+for(const path of ['manifest.webmanifest','icon-192.png','icon-512.png']) revision.update(readFileSync(path))
+writeFileSync('sw.js',read('offline.js').replace('BUILD_VERSION',revision.digest('hex').slice(0,16)))
 console.log('Built GitHub Pages, standalone HTML and the Worker entry point.')
