@@ -15,7 +15,7 @@ These scores assess the implemented code against the brief. They are design judg
 | Interruptibility | 5/5 | A new grab removes the sheet from the animation loop and records the current travel distance. The reversal test grabs a closing sheet, drags it back 30 px, and settles it open. |
 | Spring behavior | 4/5 | The integrator advances position and velocity together. A test compares 60 Hz with 120 Hz and verifies a monotone return from rest. Long frames stretch the wall-clock settling time. |
 | Spatial consistency | 4/5 | The settings sheet aligns horizontally to its trigger on wide screens. It opens and closes through the same lower edge. Report sections share a continuous underline. The page change from scan to report is immediate. |
-| Materials | 4/5 | The toolbar floats over a blurred backdrop with a refractive rim where supported. Sheets, editors and results use solid surfaces so underlying text cannot show through. |
+| Materials | 4/5 | Controls, sheets and panels bend the background at their edges where supported. Text and icons stay sharp. |
 | Reduced motion | 5/5 | The same gestures select the same outcomes. Springs resolve immediately, hover transitions are suppressed, and state feedback remains visible. A live preference change resolves pending springs. |
 
 ## B. Interaction redesign
@@ -58,10 +58,16 @@ These scores assess the implemented code against the brief. They are design judg
 | Surface | Material and depth | Focus |
 | --- | --- | --- |
 | Navigation | Floating toolbar with a translucent center, edge highlights and backdrop saturation. A solid surface replaces glass with reduced transparency or higher contrast. | No scrim. The active section remains visible. |
-| Upload and job cards | Solid white or navy with a 1 px border and a 34–42 px diffuse shadow | No scrim. Both inputs remain equally accessible. |
-| Report, editor and job rows | Solid theme surface, 17 px corners, 24 px ambient shadow | No scrim. The finding and supporting line stay together. |
-| Primary action | Solid electric blue gradient with a 20 px blue shadow | Press brightness changes immediately. No backdrop blur. |
-| Help, settings and edit sheets | Opaque field color and a 72 px shadow | One dark scrim. Reuse the open sheet when navigating settings. |
+| Upload and job cards | Refractive panes with recessed fields and a soft edge highlight | Both inputs remain equally accessible. |
+| Report, editor and job rows | Translucent panels with a quieter finish on repeated rows | The finding and supporting line stay together. |
+| Primary action | Tinted blue glass with a moving highlight | Press brightness changes immediately. |
+| Help, settings and edit sheets | A translucent rim, high-opacity reading area and 72 px shadow | One dark scrim. Reuse the open sheet when navigating settings. |
+
+### Appearance
+
+Click or drag to select Light, Dark or System. Both the header and sheet reflect the same setting. Dragging previews the destination and releasing applies the theme once. Arrow keys retain native radio behavior.
+
+Use separate displacement maps for round controls, capsules, strips, panels, sheets and the resizable header. The maps affect only the background. Browsers without SVG backdrop filtering keep the highlights and blur where available. Document previews and printed pages retain their own colors.
 
 ### Match Studio
 

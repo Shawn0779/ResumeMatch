@@ -22,6 +22,10 @@ function appearanceDialog(): void {
       ? 'Following this device’s ' + theme + ' appearance.'
       : 'Using ' + theme + ' mode on this device.') +
     '</p><div class="tools end">' + btn('close', 'Done', null, 'primary') + '</div>')
+  pageView.bindModes(dialog,true)
 }
 const appearanceSlot = $('#appearance')
-if (appearanceSlot) appearanceSlot.innerHTML = appearanceButton()
+if (appearanceSlot) {
+  appearanceSlot.innerHTML = appearanceButton()
+  pageView.bindModes(appearanceSlot)
+}

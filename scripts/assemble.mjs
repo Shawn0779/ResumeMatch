@@ -10,7 +10,7 @@ const stripTs=file=>transformSync(read(file),{loader:'ts',target:'es2022',charse
 function bundle(entry,globalName){
  const {outputFiles}=buildSync({
   entryPoints:['src/'+entry], globalName, bundle:true, write:false, format:'iife',
-  platform:'browser', target:'es2022', minify:true, jsx:'automatic',
+  platform:'browser', target:'es2022', charset:'utf8', minify:true, jsx:'automatic',
   define:{'process.env.NODE_ENV':'"production"'}
  })
  return outputFiles[0].text
@@ -40,7 +40,14 @@ const {pdf,license:readerLicense,...vendor}=JSON.parse(read('vendor.json'))
 // Icons are referenced by literal name in the bundled UI and shared scripts.
 // Keep the complete licensed source available for later additions.
 for(const name of Object.keys(vendor.icons)){
- if(!source.includes(JSON.stringify(name))&&!source.includes("'"+name+"'")) delete vendor.icons[name]
+ if(!source.includes(JSON.stringify(name))&&!source.includes("'"+name+"'")) {
+  delete vendor.icons[name]
+  continue
+ }
+ // Adjacent plain strokes share the icon's styling. An absolute M starts
+ // an independent subpath, whereas a relative m needs its own origin.
+ vendor.icons[name]=vendor.icons[name].replace(/(?:<path d="[^"]+"\/>){2,}/g,
+   group=>group.replace(/"\/><path d="(?=M)/g,''))
 }
 const license=readFileSync('node_modules/react/LICENSE','utf8')
 // Keep every license in the artifact, outside the startup JavaScript.

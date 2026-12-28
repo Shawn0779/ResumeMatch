@@ -66,11 +66,13 @@ function lensMotion(track:HTMLElement, spring?:TabSpring) {
 const current = 'button[aria-current="page"],button[aria-pressed="true"]'
 export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   const lens = lensMotion(track,spring)
+  const modes = track.classList.contains('modeGroup')
+  const item = modes ? '.mode' : 'button'
   let gesture: Gesture | undefined
-  let preview: HTMLButtonElement | undefined
+  let preview: HTMLElement | undefined
   let suppressed: number | undefined
-  let selected: HTMLButtonElement | null = null
-  let tabs: HTMLButtonElement[] = []
+  let selected: HTMLElement | null = null
+  let tabs: HTMLElement[] = []
   let boxes: Point[] = []
 
   function restore(immediate=false) {
@@ -83,10 +85,10 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
     if (selected) lens.position({left:selected.offsetLeft,width:selected.offsetWidth},immediate)
   }
   function sync(immediate=false) {
-    const active = track.querySelector<HTMLButtonElement>(current)
+    const active = modes ? track.querySelector('input:checked')?.parentElement : track.querySelector<HTMLButtonElement>(current)
     if (!active || !active.offsetWidth) return
     // Leave horizontal scrolling available at extreme text sizes.
-    const last = track.querySelector<HTMLButtonElement>('button:last-of-type')
+    const last = track.querySelector<HTMLElement>(item+':last-of-type')
     if (last && last.offsetLeft+last.offsetWidth>track.clientWidth+1) {
       lens.stop()
       delete track.dataset.slider
@@ -145,12 +147,16 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   const view = track.ownerDocument.defaultView!
   const events = new view.AbortController()
   const options = {signal:events.signal}
+  // The header and sheet share one preference, including changes in other tabs.
+  const theme = modes ? new view.MutationObserver(()=>sync()) : null
+  theme?.observe(track.ownerDocument.documentElement,{attributes:true,attributeFilter:['data-appearance']})
   track.addEventListener('pointerdown',event=>{
     if (event.button!==0 || !event.isPrimary || gesture) return
     suppressed = undefined
-    const target = (event.target as Element).closest('button')
-    if (!target || target.disabled || !selected || track.dataset.slider===undefined) return
-    tabs = Array.from(track.querySelectorAll<HTMLButtonElement>('button'))
+    const hit = event.target as HTMLElement
+    const target = hit.closest<HTMLElement>(item)
+    if (!target || target.matches(':disabled') || !selected || track.dataset.slider===undefined) return
+    tabs = Array.from(track.querySelectorAll<HTMLElement>(item))
     boxes = tabs.map(button=>({left:button.offsetLeft,width:button.offsetWidth}))
     const rect = target.getBoundingClientRect()
     const grab = target===selected ? event.clientX-rect.left-rect.width/2 : 0
@@ -160,7 +166,8 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
       track.style.setProperty('--touch-x',(event.clientX-rect.left)*100/rect.width+'%')
     }
     // Capturing on the original button preserves taps and keyboard clicks.
-    target.setPointerCapture?.(event.pointerId)
+    const capture = modes ? hit : target
+    capture.setPointerCapture?.(event.pointerId)
   },options)
   track.addEventListener('pointermove',slide,options)
   track.addEventListener('pointerup',event=>{
@@ -168,7 +175,11 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
     slide(event)
     const destination = preview
     restore()
-    if (destination && destination!==selected) destination.click()
+    if (destination && destination!==selected) {
+      const control = modes ? destination.querySelector('input')! : destination
+      control.click()
+      if (modes) control.focus({preventScroll:true})
+    }
   },options)
   track.addEventListener('pointercancel',event=>{if(event.pointerId===gesture?.id)cancel()},options)
   track.addEventListener('lostpointercapture',event=>{if(event.pointerId===gesture?.id)cancel()},options)
@@ -180,7 +191,7 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
     }
   },{...options,capture:true})
   track.addEventListener('keydown',event=>{
-    if (event.altKey || event.ctrlKey || event.metaKey || gesture) return
+    if (modes || event.altKey || event.ctrlKey || event.metaKey || gesture) return
     const keys = ['ArrowLeft','ArrowRight','Home','End']
     if (!keys.includes(event.key)) return
     const buttons = Array.from(track.querySelectorAll<HTMLButtonElement>('button'))
@@ -193,5 +204,5 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   },options)
   view.addEventListener('blur',cancel,options)
   view.addEventListener('keydown',event=>{if(event.key==='Escape')cancel()},options)
-  return {sync,dispose(){observer?.disconnect();lens.stop();events.abort()}}
+  return {sync,dispose(){theme?.disconnect();observer?.disconnect();lens.stop();events.abort()}}
 }
