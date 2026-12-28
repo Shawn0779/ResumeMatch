@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {JSDOM} from 'jsdom'
 import {readFileSync} from 'node:fs'
 import {tabSlider,slideAt} from './src/ui/tab-slider.mts'
-import {rimMap} from './src/ui/glass.mts'
+import {rimMap,toolbarScroll} from './src/ui/glass.mts'
+import {advance} from './src/physics.mts'
 
 const boxes=[{left:4,width:100},{left:108,width:80},{left:192,width:120}]
 test('the sliding selection stays inside unequal tabs and switches in the gap',()=>{
@@ -15,7 +16,7 @@ test('the sliding selection stays inside unequal tabs and switches in the gap',(
   assert.equal(slideAt(boxes,101).width,90)
 })
 
-function fixture(t,pressed=false){
+function fixture(t,pressed=false,spring){
   const dom=new JSDOM('<nav><button>Scan</button><button>Jobs</button><button>Saved</button></nav>')
   const w=dom.window, doc=w.document, track=doc.querySelector('nav')
   const buttons=Array.from(track.children)
@@ -30,7 +31,7 @@ function fixture(t,pressed=false){
     button.getBoundingClientRect=()=>({left,width})
     button.addEventListener('click',()=>clicked.push(i))
   })
-  const slider=tabSlider(track)
+  const slider=tabSlider(track,spring)
   t.after(()=>{slider.dispose();dom.window.close()})
   function pointer(type,x,y=25,id=1,primary=true){
     const event=new w.MouseEvent('pointer'+type,{bubbles:true,clientX:x,clientY:y})
@@ -60,6 +61,62 @@ test('sliding previews, then dispatches exactly one action and ignores the compa
   assert.equal(buttons[2].dataset.preview,undefined)
   pointer('down',51);pointer('move',54);pointer('up',53);click()
   assert.deepEqual(clicked,[2,0])
+})
+
+test('grabbing the rim preserves its shape and releasing picks the tab under the finger',t=>{
+  assert.deepEqual(slideAt(boxes,99,45),{index:0,left:4,width:100})
+  const {pointer,buttons,clicked,track,click}=fixture(t)
+  pointer('down',99)
+  assert.equal(track.dataset.grip,'')
+  assert.equal(track.style.getPropertyValue('--touch-x'),'95%')
+  pointer('move',112)
+  assert.equal(buttons[1].dataset.preview,'')
+  assert.ok(parseFloat(track.style.getPropertyValue('--slide-x'))<24)
+  pointer('up',112);click()
+  assert.deepEqual(clicked,[1])
+  assert.equal(track.dataset.grip,undefined)
+  assert.equal(track.style.getPropertyValue('--touch-x'),'')
+})
+
+test('the leading edge stretches in either direction and a canceled drag returns home',t=>{
+  const edges=[]
+  function spring(x,draw){
+    const edge={x,to:x,stop(){this.moving=false},
+      set(v){this.stop();this.x=v;draw()},
+      move(to,response,z){Object.assign(this,{to,response,z,moving:true})},
+      at(time){return advance(this.x,0,this.to,time,this.response,this.z)[0]}
+    }
+    edges.push(edge)
+    return edge
+  }
+  const {buttons,slider,pointer,track}=fixture(t,false,spring)
+  const [left,right]=edges
+  pointer('down',54);pointer('move',218);pointer('cancel',218)
+  assert.ok(left.moving&&right.moving)
+  assert.deepEqual([left.to,right.to],[4,104])
+  slider.sync(true)
+  assert.equal(track.style.getPropertyValue('--slide-x'),'4px')
+  assert.ok(!left.moving&&!right.moving)
+  for(const [from,to] of [[0,2],[2,0]]){
+    buttons[from].removeAttribute('aria-current')
+    buttons[to].setAttribute('aria-current','page')
+    slider.sync()
+    assert.deepEqual([left.to,right.to],[boxes[to].left,boxes[to].left+boxes[to].width])
+    assert.equal(left.response>right.response,from<to)
+    const width=right.at(.08)-left.at(.08)
+    assert.ok(width>110&&width<140)
+    assert.ok(Math.abs(right.at(.5)-left.at(.5)-boxes[to].width)<.1)
+    slider.sync(true)
+  }
+})
+
+test('the phone toolbar ignores small scroll reversals and reveals controls on focus',()=>{
+  const compact=toolbarScroll()
+  assert.deepEqual([112,138,312,300,293,323,333].map(y=>compact(y)),[false,true,true,true,false,false,true])
+  assert.equal(compact(333,true),false)
+  assert.equal(compact(336),false)
+  assert.equal(compact(430),true)
+  assert.equal(compact(0),false)
 })
 
 test('reverse direction, ignore extra fingers and handle quick releases on the tool strip',t=>{

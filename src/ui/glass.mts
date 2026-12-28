@@ -18,16 +18,64 @@ export function rimMap(pixels: Uint8ClampedArray, w:number, h:number, radius:num
   }
 }
 
+// Collapse the account row only after deliberate travel. Keep the layout
+// height constant so changing direction never moves the content under a finger.
+export function toolbarScroll() {
+  let anchor = 0
+  let compact = false
+  return (y:number,show=false)=>{
+    if (show || y<=48) {
+      compact = false
+      anchor = y
+    } else if (compact) {
+      anchor = Math.max(y,anchor)
+      if (anchor-y>=18) { compact = false; anchor = y }
+    } else {
+      anchor = Math.min(y,anchor)
+      if (y>=130 && y-anchor>=38) { compact = true; anchor = y }
+    }
+    return compact
+  }
+}
+
+function mobileBar(bar:HTMLElement) {
+  const phone = matchMedia('(max-width:795px) and (min-height:591px)')
+  const compact = toolbarScroll()
+  function update(show=false) {
+    const y = Math.max(0,Math.min(window.scrollY,document.documentElement.scrollHeight-window.innerHeight))
+    const visibleControl = bar.querySelector('.actions :focus-visible,.brand:focus-visible')
+    bar.toggleAttribute('data-compact',compact(y,show || !phone.matches || !!visibleControl))
+  }
+  let frame = 0
+  window.addEventListener('scroll',()=>{
+    if (!phone.matches || frame) return
+    frame = requestAnimationFrame(()=>{frame = 0;update()})
+  },{passive:true})
+  phone.addEventListener?.('change',()=>update(true))
+  bar.addEventListener('focusin',event=>{
+    if (!(event.target as Element).closest('nav')) update(true)
+  })
+  update()
+}
+
 export function glassBar(bar:HTMLElement) {
+  if (typeof matchMedia!=='function') return
+  mobileBar(bar)
   const image = document.querySelector<SVGFEImageElement>('#rimMap')
   if (!image || typeof ResizeObserver!=='function') return
   const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = document.createElement('canvas')
-  let frame = 0
+  let frame = 0, shine = 0
+  function clearGleam() {
+    cancelAnimationFrame(shine)
+    shine = 0
+    bar.style.removeProperty('--gleam')
+  }
   function updateLens() {
     cancelAnimationFrame(frame)
-    if (opaque.matches || typeof CSS==='undefined' || !CSS.supports('backdrop-filter','url(#rimLens)')) {
+    if (opaque.matches || motion.matches || typeof CSS==='undefined' || !CSS.supports('backdrop-filter','url(#rimLens)')) {
+      clearGleam()
       bar.style.removeProperty('--lens')
       return
     }
@@ -48,8 +96,16 @@ export function glassBar(bar:HTMLElement) {
   }
   new ResizeObserver(updateLens).observe(bar)
   opaque.addEventListener?.('change',updateLens)
+  motion.addEventListener?.('change',updateLens)
+  let pointerX = 0
   bar.addEventListener('pointermove',event=>{
-    if (motion.matches || opaque.matches) return
-    bar.style.setProperty('--gleam',event.clientX-bar.getBoundingClientRect().left+'px')
+    if (motion.matches || opaque.matches || !event.isPrimary) return
+    pointerX = event.clientX
+    if (!shine) shine = requestAnimationFrame(()=>{
+      shine = 0
+      bar.style.setProperty('--gleam',pointerX-bar.getBoundingClientRect().left+'px')
+    })
   },{passive:true})
+  bar.addEventListener('pointerleave',clearGleam)
+  bar.addEventListener('pointercancel',clearGleam)
 }

@@ -1,23 +1,71 @@
 // Keep the preview independent of navigation. The normal button action still
 // owns routing, unsaved drafts, asynchronous scoring and focus restoration.
 type Point = {left:number; width:number}
-export function slideAt(tabs: Point[], x: number) {
+export function slideAt(tabs: Point[], x: number, grip=0) {
   const center = (tab:Point)=>tab.left+tab.width/2
   const first = tabs[0]!, last = tabs[tabs.length-1]!
-  const right = tabs.findIndex(tab=>center(tab)>=x)
+  const position = x-grip
+  const right = tabs.findIndex(tab=>center(tab)>=position)
   const b = right < 0 ? last : tabs[right]!
   const a = right <= 0 ? b : tabs[right-1]!
-  const fraction = a===b ? 0 : (x-center(a))/(center(b)-center(a))
+  const fraction = a===b ? 0 : (position-center(a))/(center(b)-center(a))
   const width = a.width+(b.width-a.width)*fraction
   // Unequally sized buttons switch at the gap between their edges.
-  const index = right < 0 ? tabs.length-1 : right===0 || x>=(a.left+a.width+b.left)/2 ? right : right-1
-  const left = Math.max(first.left,Math.min(x-width/2,last.left+last.width-width))
+  const index = tabs.findIndex((tab,i)=>i===tabs.length-1 || x<(tab.left+tab.width+tabs[i+1]!.left)/2)
+  const left = Math.max(first.left,Math.min(position-width/2,last.left+last.width-width))
   return {index,left,width}
 }
 
-type Gesture = {id:number; x:number; y:number; grab:number; dragging:boolean}
+type Gesture = {id:number; x:number; y:number; grab:number; dragging:boolean; bounds:DOMRect}
+type Edge = {
+  x:number; to:number
+  stop():void
+  set(x:number):void
+  move(to:number,response:number,damping:number):void
+}
+export type TabSpring = (start:number,draw:()=>void)=>Edge
+
+// The leading edge gets to a new tab first. Limit the difference on long
+// jumps, so crossing the entire bar never stretches the lens over two labels.
+function lensResponses(distance:number) {
+  const delay = Math.min(.05,6/Math.max(1,Math.abs(distance)))
+  return distance>0 ? [.275+delay,.275] as const : [.275,.275+delay] as const
+}
+
+function lensMotion(track:HTMLElement, spring?:TabSpring) {
+  let start:Edge | undefined, end:Edge | undefined
+  function paint(x:number,width:number) {
+    track.style.setProperty('--slide-x',x+'px')
+    track.style.setProperty('--slide-w',width+'px')
+  }
+  function frame() {
+    if (start && end) paint(start.x,Math.max(1,end.x-start.x))
+  }
+  function position({left,width}:Point,immediate=false) {
+    if (!spring) { paint(left,width); return }
+    const right = left+width
+    if (!start || !end) {
+      start = spring(left,frame)
+      end = spring(right,frame)
+      frame()
+    } else if (immediate) {
+      // The shared spring's set() stops motion but retains the previous target.
+      // Record both new targets so a canceled drag can spring back to its origin.
+      start.to = left
+      end.to = right
+      start.set(left)
+      end.set(right)
+    } else if (left!==start.to || right!==end.to) {
+      const [a,b] = lensResponses((left+right-start.x-end.x)/2)
+      start.move(left,a,.82)
+      end.move(right,b,.82)
+    }
+  }
+  return {position,stop(){start?.stop();end?.stop()}}
+}
 const current = 'button[aria-current="page"],button[aria-pressed="true"]'
-export function tabSlider(track:HTMLElement) {
+export function tabSlider(track:HTMLElement, spring?:TabSpring) {
+  const lens = lensMotion(track,spring)
   let gesture: Gesture | undefined
   let preview: HTMLButtonElement | undefined
   let suppressed: number | undefined
@@ -25,39 +73,34 @@ export function tabSlider(track:HTMLElement) {
   let tabs: HTMLButtonElement[] = []
   let boxes: Point[] = []
 
-  function move({left,width}: Point) {
-    track.style.setProperty('--slide-x',left+'px')
-    track.style.setProperty('--slide-w',width+'px')
-  }
-  function restore() {
+  function restore(immediate=false) {
     gesture = undefined
     delete track.dataset.dragging
+    delete track.dataset.grip
+    track.style.removeProperty('--touch-x')
     if (preview) delete preview.dataset.preview
     preview = undefined
-    if (selected) move({left:selected.offsetLeft,width:selected.offsetWidth})
+    if (selected) lens.position({left:selected.offsetLeft,width:selected.offsetWidth},immediate)
   }
-  function sync() {
+  function sync(immediate=false) {
     const active = track.querySelector<HTMLButtonElement>(current)
     if (!active || !active.offsetWidth) return
     // Leave horizontal scrolling available at extreme text sizes.
     const last = track.querySelector<HTMLButtonElement>('button:last-of-type')
     if (last && last.offsetLeft+last.offsetWidth>track.clientWidth+1) {
+      lens.stop()
       delete track.dataset.slider
       return
     }
     if (active!==selected || !gesture) {
       selected = active
-      restore()
+      restore(immediate)
       track.dataset.slider = ''
     }
   }
   const observer = typeof ResizeObserver==='function' ? new ResizeObserver(()=>{
     cancel()
-    track.dataset.resizing = ''
-    sync()
-    // Commit the new bounds before re-enabling the normal travel animation.
-    void track.offsetWidth
-    delete track.dataset.resizing
+    sync(true)
   }) : null
   observer?.observe(track)
   sync()
@@ -73,7 +116,7 @@ export function tabSlider(track:HTMLElement) {
       g.dragging = true
       track.dataset.dragging = ''
     }
-    const bounds = track.getBoundingClientRect()
+    const bounds = g.bounds
     if (event.clientY<bounds.top-38 || event.clientY>bounds.bottom+38 ||
         event.clientX<bounds.left-40 || event.clientX>bounds.right+40) {
       restore()
@@ -81,14 +124,17 @@ export function tabSlider(track:HTMLElement) {
     }
     const x = event.clientX-bounds.left-track.clientLeft+track.scrollLeft
     // Preserve the original grip at lift-off, then center the lens under the finger.
-    const result = slideAt(boxes,x-g.grab*Math.max(0,1-dx/52))
+    // Adjust only the painted shape. The release always picks the tab at x.
+    const grip = g.grab*Math.max(0,1-dx/Math.max(85,3*Math.abs(g.grab)))
+    const result = slideAt(boxes,x,grip)
+    track.style.setProperty('--touch-x',Math.min(95,Math.max(5,(x-result.left)*100/result.width))+'%')
     const next = tabs[result.index]!
     if (preview!==next) {
       if (preview) delete preview.dataset.preview
       preview = next
       preview.dataset.preview = ''
     }
-    move(result)
+    lens.position(result,true)
   }
   function cancel() {
     if (gesture) {
@@ -108,7 +154,11 @@ export function tabSlider(track:HTMLElement) {
     boxes = tabs.map(button=>({left:button.offsetLeft,width:button.offsetWidth}))
     const rect = target.getBoundingClientRect()
     const grab = target===selected ? event.clientX-rect.left-rect.width/2 : 0
-    gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,grab,dragging:false}
+    gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,grab,dragging:false,bounds:track.getBoundingClientRect()}
+    if (target===selected) {
+      track.dataset.grip = ''
+      track.style.setProperty('--touch-x',(event.clientX-rect.left)*100/rect.width+'%')
+    }
     // Capturing on the original button preserves taps and keyboard clicks.
     target.setPointerCapture?.(event.pointerId)
   },options)
@@ -143,5 +193,5 @@ export function tabSlider(track:HTMLElement) {
   },options)
   view.addEventListener('blur',cancel,options)
   view.addEventListener('keydown',event=>{if(event.key==='Escape')cancel()},options)
-  return {sync,dispose(){observer?.disconnect();events.abort()}}
+  return {sync,dispose(){observer?.disconnect();lens.stop();events.abort()}}
 }
