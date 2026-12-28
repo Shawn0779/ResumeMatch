@@ -10,7 +10,11 @@ const stripTs=file=>transformSync(read(file),{loader:'ts',target:'es2022',charse
 function bundle(entry,globalName){
  const {outputFiles}=buildSync({
   entryPoints:['src/'+entry], globalName, bundle:true, write:false, format:'iife',
-  platform:'browser', target:'es2022', charset:'utf8', minify:true, jsx:'automatic',
+  platform:'browser', target:'es2022', charset:'utf8', minify:true,
+  ...(entry==='browser.mts' && {
+   inject:['./scripts/jsx.mjs'], jsxFactory:'jsxElement', jsxFragment:'jsxFragment',
+   tsconfigRaw:{compilerOptions:{jsx:'react'}}
+  }),
   define:{'process.env.NODE_ENV':'"production"'}
  })
  return outputFiles[0].text

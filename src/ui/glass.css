@@ -155,13 +155,26 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   #toast.show{background:color-mix(in srgb,var(--toastBG) 90%,transparent);box-shadow:inset 0 1px 2px #ffffff69,var(--glass-shadow);border-radius:28px}
  }
 }
-/* The contact highlight travels inside the lifted lens without scaling text. */
-:is(#nav,.studioTools,.modeGroup):is([data-grip],[data-dragging]):before{
+/* The contact highlight follows the grip, even without SVG filters. */
+:is(#nav,.studioTools,.modeGroup,.tabs):is([data-grip],[data-dragging]):before{
   scale:1.045 1.12;
   transition-duration:.16s;
   background:radial-gradient(ellipse 58% 82% at var(--touch-x,50%) 0%,var(--glint),transparent),
     linear-gradient(148deg,var(--glass-edge),transparent 28% 72%,var(--glint)),var(--pressed);
   box-shadow:0 5px 15px #0d2c6929,inset 0 1.5px 1px var(--glass-top),inset 0 -1px 3px var(--glass-edge),inset 0 0 0 1px var(--glass-edge)
+}
+/* The optical filter samples the track itself. Keep the raised body clear
+   and let the final light pass draw the crisp rim above the refracted ink. */
+:is(#nav,.studioTools,.modeGroup,.tabs)[data-slider][data-refracting]:before{
+  transition:none;
+  scale:calc(1 + .064 * var(--lift,0)) calc(1 + .15 * var(--lift,0));
+  border-radius:999px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:
+    radial-gradient(ellipse 44% 32% at var(--touch-x,50%) 0,var(--glint),transparent),
+    linear-gradient(165deg,var(--glint),transparent 32% 72%,var(--well)),
+    color-mix(in srgb,var(--selected) calc(100% - 64% * var(--lift,0)),transparent);
+  box-shadow:0 5px 13px -2px #11294d4d,inset 0 0 0 1px var(--glass-edge),inset 0 0 6px var(--glint)
 }
 [data-slider][data-dragging], [data-slider][data-dragging] button{cursor:grabbing}
 :is(#nav,.studioTools,.tabs)[data-dragging] button{background:none;color:var(--ink);box-shadow:none}
@@ -214,7 +227,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
  html{scroll-padding-top:12px}
 }
 @media(prefers-reduced-motion:reduce){
- :is(#nav,.studioTools,.modeGroup):is([data-grip],[data-dragging]):before{scale:none}
+ :is(#nav,.studioTools,.modeGroup,.tabs):is([data-grip],[data-dragging]):before{scale:none}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
  .bar:before{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--control)}
