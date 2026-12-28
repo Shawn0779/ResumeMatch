@@ -3,6 +3,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import './assemble.mjs'
+import {accountPage} from './public-site.mjs'
 import {appFiles,publicFiles,checkPagesDirectory} from './pages-files.mjs'
 const dir=fileURLToPath(new URL('../pages/',import.meta.url))
 mkdirSync(dir,{recursive:true})
@@ -19,7 +20,7 @@ if(process.argv.includes('--account')){
  if(!config.apiKey)throw Error('Account deployment needs firebase.web.json. The site was not uploaded.')
  checkPagesDirectory(dir)
 }
-copyFileSync('index.html',dir+'index.html')
+writeFileSync(dir+'index.html',accountPage(readFileSync('index.html','utf8'),config.projectId))
 copyFileSync('standalone/ResumeMatch.html',dir+'offline.html')
 writeFileSync(dir+'firebase.web.json',JSON.stringify(config))
 copyFileSync('_headers',dir+'_headers')

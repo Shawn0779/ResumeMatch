@@ -71,7 +71,7 @@ Drop a job link on the Job tracker tab or paste one inside the tracker. A valid 
 
 ## Static hosting
 
-GitHub Pages and Cloudflare Pages serve the same `index.html`. Change the source under `src/` or `scripts/`, run `npm run verify` and commit regenerated changes to `index.html`, `pdf-reader.json`, `sw.js`, `robots.txt` and `sitemap.xml`. Keep the sample at 71/100 with 8 of 12 skills, or update the README and illustrations if scoring changes intentionally.
+GitHub Pages and Cloudflare Pages share the same `index.html` build. The production account package adds the Google Search Console verification tag from `scripts/public-site.mjs`. Keep the tag in place after verification. A new hostname needs its own ownership check. Change the source under `src/` or `scripts/`, run `npm run verify` and commit regenerated changes to `index.html`, `pdf-reader.json`, `sw.js`, `robots.txt` and `sitemap.xml`. Keep the sample at 71/100 with 8 of 12 skills, or update the README and illustrations if scoring changes intentionally.
 
 The browser registers the service worker after page load. It caches the public page, icons, manifest and PDF reader for offline use. The page and worker verify the same reader digest. Requests for account settings, authentication or saved data bypass the cache. The standalone and private Worker editions embed the reader and omit the public search metadata.
 
@@ -140,7 +140,7 @@ Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/
 
 The existing Cloudflare Pages project uses the static directory in [wrangler.jsonc](./wrangler.jsonc). Keep the account edition on its current hostname so browser saves remain available. The separate private Worker has its own build.
 
-After the GitHub Pages deployment passes, put the intended public web settings in the ignored `firebase.web.json` and run `npm run pages:preflight`. This runs the local checks, prepares the ZIP, rejects unexpected files in the upload directory and confirms that GitHub Pages serves the same HTML. It also compares the public settings with the deployed account edition and checks the authorized domain. A deliberate change of Firebase project needs a separate migration.
+After the GitHub Pages deployment passes, put the intended public web settings in the ignored `firebase.web.json` and run `npm run pages:preflight`. This runs the local checks, prepares the ZIP, rejects unexpected files in the upload directory and checks the guest and account homepages against their respective builds. It also compares the public settings with the deployed account edition and checks the authorized domain. A deliberate change of Firebase project needs a separate migration.
 
 For a direct upload, sign in with `npx --yes wrangler@4.177.0 login` and verify the target project and production branch in `npx --yes wrangler@4.177.0 pages project list`. After a successful preflight, run `npx --yes wrangler@4.177.0 pages deploy pages --project-name resumematch-app` from the production branch. Run `npm run check:live` after publication. The preflight and CI jobs never publish to the account site.
 

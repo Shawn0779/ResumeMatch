@@ -2,10 +2,11 @@
 // are needed to compare deployments or check the Firebase redirect domain.
 import {readFile} from 'node:fs/promises'
 import {appFiles} from './pages-files.mjs'
-import {account,github} from './public-site.mjs'
+import {account,accountPage,github,productionProject} from './public-site.mjs'
 import {validFirebaseConfig} from '../src/firebase-accounts.mts'
 
 const local = await readFile('index.html')
+const production = Buffer.from(accountPage(local.toString('utf8'),productionProject))
 const preparing = process.argv.includes('--preflight')
 const options = {cache:'no-store', redirect:'error', credentials:'omit'}
 
@@ -33,7 +34,8 @@ async function samePage(site) {
   if (site === account && (res.headers.get('x-frame-options') !== 'DENY' ||
       res.headers.get('referrer-policy') !== 'no-referrer' ||
       res.headers.get('x-content-type-options') !== 'nosniff')) return false
-  return res.headers.get('content-type')?.includes('text/html') && local.equals(Buffer.from(await res.arrayBuffer()))
+  const expected = site === account ? production : local
+  return res.headers.get('content-type')?.includes('text/html') && expected.equals(Buffer.from(await res.arrayBuffer()))
 }
 
 async function sameAssets(site) {
@@ -67,9 +69,9 @@ await Promise.all([
     () => sameAssets(preparing ? null : account)),
   check('GitHub Pages matches index.html', () => samePage(github)),
   // Cloudflare may still be on the previous release during preflight.
-  preparing ? check('Cloudflare package matches index.html', async () =>
-    local.equals(await readFile('pages/index.html')))
-    : check('Cloudflare Pages matches index.html', () => samePage(account)),
+  preparing ? check('Cloudflare package matches the verified account homepage', async () =>
+    production.equals(await readFile('pages/index.html')))
+    : check('Cloudflare Pages matches the verified account homepage', () => samePage(account)),
   check('Firebase configuration and authorized sign-in domain', async () => {
     const config = validFirebaseConfig(await (await get(new URL('firebase.web.json', account))).json())
     if (!config) return false

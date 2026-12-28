@@ -48,3 +48,20 @@ test('the launch page describes a single free app and publishes only the public 
   assert.deepEqual([...xml.querySelectorAll('loc')].map(el=>el.textContent),[account.href])
   assert.match(read('404.html'),/name="robots" content="noindex"/)
 })
+
+test('Search Console ownership is limited to the production account homepage', async () => {
+  const {readFileSync} = await import('node:fs')
+  const {JSDOM} = await import('jsdom')
+  const {accountPage,productionProject} = await import('./scripts/public-site.mjs')
+  const guest = readFileSync('index.html','utf8')
+  const production = accountPage(guest,productionProject)
+  const doc = new JSDOM(production).window.document
+  const selector = 'meta[name="google-site-verification"]'
+  assert.equal(doc.querySelectorAll(selector).length,1)
+  assert.match(doc.head.querySelector(selector).content,/^[A-Za-z0-9_-]{43}$/)
+  assert.ok(production.replace(/<meta name="google-site-verification" [^>]+>\n/,'') === guest)
+  assert.ok(accountPage(guest,undefined) === guest)
+  assert.ok(accountPage(guest,'demo-example') === guest)
+  assert.doesNotMatch(readFileSync('standalone/ResumeMatch.html','utf8'),/google-site-verification/)
+  assert.throws(()=>accountPage(production,productionProject),/unverified homepage/)
+})

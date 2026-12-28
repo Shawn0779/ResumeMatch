@@ -3,6 +3,18 @@
 export const account = new URL('https://resumematch-app.pages.dev/')
 export const github = new URL('https://shawn0779.github.io/ResumeMatch/')
 
+// This is a public Search Console ownership marker for the production account
+// edition. Keep it out of the guest site, portable file and other projects.
+export const productionProject = 'resumematch-fd2c5'
+export function accountPage(html, projectId) {
+  if (projectId !== productionProject || account.hostname !== 'resumematch-app.pages.dev') return html
+  const tag = '<meta name="google-site-verification" content="beZH2ALPHKPMwXoXDuV_UKyiOHYu7addVmusWCsBwiI" />'
+  if (!html.includes('</head>') || html.includes('google-site-verification')) {
+    throw Error('Expected one unverified homepage before adding the Search Console tag.')
+  }
+  return html.replace('</head>', tag + '\n</head>')
+}
+
 export function metadata(markup) {
   const title = markup.match(/<title>([^<]+)<\/title>/)[1]
   const description = markup.match(/<meta name="description" content="([^"]+)"/)[1]
