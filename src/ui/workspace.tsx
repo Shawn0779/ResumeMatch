@@ -9,6 +9,8 @@ import {Navigation, Studio, type Page, type StudioProps} from './studio.tsx'
 import {MatchReport} from './match-report.tsx'
 import {ResumeReview} from './resume-review.tsx'
 import {History, Tracker, TrackDialog} from './record-pages.tsx'
+import {Readiness} from './readiness.tsx'
+import {FormatDialog} from './resume-paper.tsx'
 import {Builder} from './builder.tsx'
 import {Dashboard} from './dashboard.tsx'
 import {Writing} from './writing.tsx'
@@ -55,6 +57,8 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
     track: inDialog(TrackDialog),
     compare: inDialog(Comparison),
     builder: inDialog(Builder),
+    format: inDialog(FormatDialog),
+    readiness: inDialog(Readiness),
     saveVersion: inDialog(SaveVersion),
     version: inDialog(VersionPreview),
     closeDialog() {
@@ -68,3 +72,6 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
 export {claimHints} from '../comparison.mts'
 export {wordLabel, validResume, validText} from '../resume-text.mts'
 export {choices, studioName, pageTitle} from './studio.tsx'
+
+export {printResume} from './resume-paper.tsx'
+export {loadAppearance,saveAppearance} from '../resume-style.mts'

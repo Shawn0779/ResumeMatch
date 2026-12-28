@@ -76,8 +76,6 @@
 @media(max-width:560px){
  .boardGrid{grid-template-columns:minmax(0,1fr)}
  .laneBlank{padding:14px 4px}
- .bar nav{gap:2px;justify-content:space-between}
- .bar nav button{font-size:clamp(.73rem,3.36vw,.9rem);min-height:44px}
  .jobView .toggleGroup{width:100%}
  .dash .pageTop .tools{width:100%}
  .dash .tools button{padding:10px;flex:1 1 auto;min-height:44px}
@@ -89,7 +87,6 @@
 }
 @media(max-width:360px){
  .overview dt svg,.dash .tools svg{display:none}
- .bar nav button{font-size:.72rem}
 }
 .feedback .adviceHeader{align-items:center;gap:8px}
 .feedback .toggleGroup{width:100%}
@@ -103,50 +100,6 @@
 @media(max-width:795px){
  .feedback .toggleGroup button{min-height:44px}
  .reviewGrid .adviceHeader>.reviewJump{margin-left:auto}
-}
-/* Single-column builder with the exact output beside the form. */
-.analyze .sample{gap:12px;flex-wrap:wrap}
-.sample .link{min-height:36px}
-dialog.wide:has(.builder){width:min(1000px,calc(100vw - 32px))}
-.builder>p{margin-top:0}
-.templateChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px}
-.templateChoices button{justify-content:flex-start;text-align:left;padding:12px;background:var(--surface);border-radius:12px;border:1px solid var(--border);gap:12px}
-.templateChoices button[aria-pressed=true]{background:var(--tint);border-color:var(--focus);color:var(--blue);box-shadow:0 0 0 1px var(--focus)}
-.templateChoices small{display:block;font-weight:400;line-height:1.4;margin-top:4px}
-.miniPage{flex-shrink:0;display:grid;gap:4px;background:var(--field);border:1px solid var(--control);padding:8px 6px;border-radius:4px;width:42px}
-.miniPage i{background:var(--control);height:3px;border-radius:2px}
-.miniPage i:nth-child(1){width:60%;background:var(--blue)}
-.templateChoices button:first-child i:nth-child(4),.templateChoices button:nth-child(2) i:nth-child(3),.templateChoices button:last-child i:nth-child(2){width:72%;background:var(--purple)}
-.builderGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
-.builderFields{display:grid;gap:12px}
-.builderPreview{position:sticky;top:112px;min-width:0}
-.paperPreview{background:var(--surface);border-radius:8px;border:1px solid var(--border);box-shadow:var(--shadow);padding:22px;font-size:.875rem;line-height:1.5;overflow:auto;max-height:calc(100dvh - 330px);min-height:190px;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:10px}
-.paperHeading{color:var(--blue);letter-spacing:.07em;font-size:.8rem;font-weight:700;border-bottom:1px solid var(--border);margin:4px 0}
-.paperName{font-size:1.3rem;font-weight:650}
-.builderFooter{position:sticky;bottom:-26px;background:var(--field);padding:12px 0 18px;margin:16px 0 -18px;border-top:1px solid var(--border)}
-.builderFooter>.row{margin-top:6px}
-.builderFooter label{padding:6px 0}
-.builderFooter input{width:17px;height:17px;vertical-align:middle}
-.builderFooter .primary{min-height:44px}
-.togglePreview{display:none}
-dialog:has(.builder){scroll-padding-bottom:155px}
-@media(max-width:760px){
- dialog.wide:has(.builder){width:min(100%,680px)}
- .templateChoices{gap:6px;margin-bottom:10px}
- .templateChoices button{display:flex;flex-direction:column;align-items:center;font-size:.82rem;text-align:center;gap:7px;padding:10px 3px}
- .templateChoices small{display:none}
- .builderGrid{display:block}
- .builderPreview{position:static}
- .builderGrid:not(.previewing) .builderPreview,.previewing .builderFields{display:none}
- .builderFooter{bottom:calc(-1 * max(22px,env(safe-area-inset-bottom)));padding-bottom:max(17px,env(safe-area-inset-bottom))}
- .builderFooter .row{gap:8px}
- .builderFooter .row small{flex:1}
- .togglePreview.link{display:flex;min-height:44px;margin-bottom:6px}
- .paperPreview{max-height:none;padding:16px}
-}
-@media(max-height:565px){
- .builderFooter,.builderPreview{position:static}
- .paperPreview{max-height:none}
 }
 .practiceEntry button{flex-shrink:0;white-space:nowrap}
 #practiceProgress{display:block;width:100%;height:7px;margin-bottom:18px;border:0;border-radius:10px;accent-color:var(--bar)}

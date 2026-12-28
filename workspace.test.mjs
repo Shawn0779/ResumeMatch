@@ -34,12 +34,12 @@ test('follow-ups sort by date without moving saved records or including closed o
 })
 test('resume templates preserve all entered text, omit empty headings and reorder sections',()=>{
   const fields={name:'Jordan',contact:'',experience:'Built a website',education:'Degree',projects:'',summary:' ',skills:'CSS',certifications:''}
-  for (const [layout,first] of Object.entries({Professional:'EXPERIENCE',Student:'EDUCATION','Skills first':'SKILLS'})){
+  for (const [layout,first] of Object.entries({Professional:'EXPERIENCE',Student:'EDUCATION','Skills first':'SKILLS',Projects:'SKILLS',Executive:'EXPERIENCE'})){
     const text=composeResume(fields,layout)
     assert.equal(text.split('\n')[2],first)
     assert.deepEqual(text.split('\n\n').slice(1).sort(),['EDUCATION\nDegree','EXPERIENCE\nBuilt a website','SKILLS\nCSS'])
   }
-  assert.equal(Object.keys(layouts).length,3)
+  assert.equal(Object.keys(layouts).length,5)
 })
 test('interviews prioritize requirements and ask about missing skills without inventing experience',()=>{
   const report=scan('I designed accessible mobile pages and built forms in HTML.','Product Designer\nPreferred: Python\nRequired: SQL')

@@ -6,7 +6,7 @@ import {metadata,robots,sitemap} from './public-site.mjs'
 const read=file=>readFileSync('src/'+file,'utf8')
 // These scripts share their top-level names. Only shorten local identifiers.
 const stripTs=file=>transformSync(read(file),{loader:'ts',target:'es2022',charset:'utf8',
- minifyIdentifiers:true,minifyWhitespace:true}).code
+ minifyIdentifiers:true,minifyWhitespace:true,minifySyntax:true}).code
 function bundle(entry,globalName){
  const {outputFiles}=buildSync({
   entryPoints:['src/'+entry], globalName, bundle:true, write:false, format:'iife',
@@ -37,9 +37,14 @@ ${app}`
 new Function(source)
 
 const {pdf,...vendor}=JSON.parse(read('vendor.json'))
+// Icons are referenced by literal name in the bundled UI and shared scripts.
+// Keep the complete licensed source available for later additions.
+for(const name of Object.keys(vendor.icons)){
+ if(!source.includes(JSON.stringify(name))&&!source.includes("'"+name+"'")) delete vendor.icons[name]
+}
 const license=readFileSync('node_modules/react/LICENSE','utf8')
 vendor.license+='\n\nReact, React DOM and Scheduler\n'+license
-const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css'].map(read).join('\n')
+const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css','ui/application.css'].map(read).join('\n')
 const style=transformSync(css,{loader:'css',minify:true,target:'es2022'}).code
 const reader=JSON.stringify(pdf).replace(/</g,'\\u003c')
 const integrity='sha256-'+createHash('sha256').update(reader).digest('base64')

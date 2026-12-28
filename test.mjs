@@ -12,7 +12,7 @@ const read=f=>readFileSync(f,'utf8')
 const html=read('standalone/ResumeMatch.html')
 const dom = new JSDOM(html)
 const src=dom.window.document.querySelector('script:not([id])').textContent
-const [r,j]=['demoResume','demoJob'].map(k=>src.split(new RegExp('const '+k+'\\s*=\\s*`'))[1].split('`')[0])
+const [r,j]=['demoResume','demoJob'].map(k=>src.split(new RegExp('(?:const |,)'+k+'\\s*=\\s*`'))[1].split('`')[0])
 const report=scan(r,j)
 function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  const location=localPython?{protocol:'http:',hostname:'127.0.0.1'}:{protocol:'file:'}

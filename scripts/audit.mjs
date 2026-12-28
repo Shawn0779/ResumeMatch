@@ -69,6 +69,7 @@ const click = async selector => {
 }
 async function check(label, selector) {
   assert.ok(doc.querySelector(selector), 'Missing view ' + label)
+  assert.equal(doc.querySelectorAll('svg.i:empty').length,0,'Missing icon in '+label)
   const results = await w.axe.run(doc, {
     runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},
     rules:{'color-contrast':{enabled:false}}
@@ -91,9 +92,17 @@ try {
   await check('Scanner','#job')
   await click('[data-act="builder"]')
   await check('Resume builder','dialog[open] .builder')
+  assert.equal(doc.querySelectorAll('.templateChoices button').length,5)
+  await click('.templateChoices button:last-child')
+  assert.equal(doc.querySelector('.paperPreview div').style.textAlign,'center')
+  assert.ok(doc.querySelector('.builderFooter .link').disabled)
   await click('dialog [data-act="close"]')
   await click('[data-act="demo"]')
   await check('Match report','.report')
+  await click('[data-act="readiness"]')
+  await check('Application checklist','dialog[open] .readiness')
+  assert.match(doc.querySelector('.readySummary').textContent,/No cover letter/)
+  await click('dialog [data-act="close"]')
   await click('.evidenceFilters button:nth-of-type(2)')
   await check('Required qualifications','.priority.Required')
   await click('#matchReport [data-act="tab"][data-value="1"]')
@@ -101,6 +110,15 @@ try {
   await check('Skill evidence','#skillEvidence')
   await click('[data-act="tool"][data-value="rewrite"]')
   await check('Resume review','#draft')
+  await click('[data-act="format"]')
+  await check('Resume format','dialog[open] .formatDialog')
+  await click('.templateChoices button:nth-child(3)')
+  await click('.formatDialog .primary')
+  w.print=()=>{}
+  await click('[data-act="printDraft"]')
+  assert.equal(doc.querySelector('#print .resumePaper div').style.color,'rgb(80, 66, 152)')
+  assert.equal(doc.querySelector('#print .resumePaper div').textContent,doc.querySelector('#draft').value.split('\n')[0])
+  w.dispatchEvent(new w.Event('afterprint'))
   await click('.feedback .toggleGroup button:last-child')
   await check('Live changes','.liveComparison')
   await click('[data-act="tool"][data-value="interview"]')

@@ -16,7 +16,7 @@ type Command = 'close' | 'upload' | 'text' | 'removeText' | 'clearJob' | 'paste'
   | 'edit' | 'track' | 'trackNoLink' | 'save' | 'editJob' | 'allJobs' | 'nav' | 'viewV' | 'restore' | 'delV'
   | 'learn' | 'atsInfo' | 'print' | 'tool' | 'refresh' | 'practice' | 'undoDraft'
   | 'copy' | 'download' | 'printDraft' | 'polish' | 'generate' | 'suggestRewrite' | 'recheck'
-  | 'targetJob' | 'reviewDraft' | 'compare' | 'findIssue' | 'fixIssue' | 'builder' | 'manualJob' | 'board'
+  | 'targetJob' | 'reviewDraft' | 'compare' | 'findIssue' | 'fixIssue' | 'builder' | 'format' | 'readiness' | 'manualJob' | 'board'
 
 type ActionProps = {
   action: Command
@@ -36,6 +36,7 @@ export function Action({action, icon, variant = 'link', value, children}: Action
 export function ExportTools({compact = false}: {compact?: boolean}) {
   const variant = compact ? 'link' : 'btn'
   return <div className="tools">
+    {compact && <Action action="format" icon="type">Format</Action>}
     <Action action="copy" icon="copy" variant={variant}>Copy</Action>
     <Action action="download" icon="file-down" variant={variant}>DOCX</Action>
     <Action action="printDraft" icon="printer" variant={variant}>Print</Action>

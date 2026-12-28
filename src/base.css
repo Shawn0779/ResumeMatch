@@ -18,10 +18,10 @@ svg.i{vertical-align:middle;flex-shrink:0;stroke-width:1.85}
 .brand{font-size:1.39rem;letter-spacing:-.055em;color:var(--ink);font-weight:735;gap:8px}
 .brand:hover{color:var(--ink)}
 nav,.actions,.row,.tools,.flinks{display:flex;align-items:center;gap:12px}
-nav{height:100%;gap:clamp(20px,2.5vw,42px)}
-nav button{color:var(--secondary);position:relative;height:100%;font-size:.94rem;font-weight:530;letter-spacing:-.012em;gap:8px;white-space:nowrap}
-nav button[aria-current]{color:var(--blue);font-weight:620}
-nav button[aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;border-radius:2px 2px 0 0;height:3px;background:var(--accent)}
+nav{gap:3px;padding:4px;border:1px solid var(--border);border-radius:26px;background:var(--inset)}
+nav button{color:var(--secondary);padding:0 clamp(10px,1.05vw,18px);min-height:40px;border-radius:22px;font-size:.92rem;font-weight:530;letter-spacing:-.012em;gap:8px;white-space:nowrap}
+nav button:hover{background:var(--hover)}
+nav button[aria-current]{color:var(--blue);font-weight:620;background:var(--raised);box-shadow:0 1px 5px #12284e1a,inset 0 0 0 1px var(--border)}
 .actions{gap:18px}
 .soft:hover,.profile:hover{background:var(--hover)}
 .profile{width:38px;height:38px;border-radius:50%;color:var(--secondary);background:var(--inset);border:1px solid var(--border)}

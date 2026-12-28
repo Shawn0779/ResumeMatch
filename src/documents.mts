@@ -1,3 +1,4 @@
+import type {Appearance} from './resume-style.mts'
 import {resumeLimitMB, resumeCharacterLimit, minTextCharacters} from './resume-text.mts'
 import {pdfText, type PdfModules} from './pdf.mts'
 import {docx, unzipWord, wordText} from './word.mts'
@@ -84,9 +85,9 @@ function saveFile(bytes: BlobPart, name: string, mime: string) {
   }
 }
 
-export function downloadDoc(text: string, name: string, notify: (message: string) => void) {
+export function downloadDoc(text: string, name: string, notify: (message: string) => void, style?: Appearance) {
   if (!text.trim()) return notify('Enter some text to download.')
-  saveFile(docx(text), 'ResumeMatch-' + name + '.docx', wordMime)
+  saveFile(docx(text,style), 'ResumeMatch-' + name + '.docx', wordMime)
 }
 
 export function downloadBackup({ver, jobs}: Workspace, date: string) {

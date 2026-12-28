@@ -475,6 +475,28 @@ async function generate(cloud: boolean): Promise<void> {
   }
 }
 
+function checkApplication(): void {
+  if (!s.report) return
+  const postingCompany = s.report.metadata.company
+  modal('Before you apply', slot => pageView.readiness(slot, {
+    resume:s.drafts.rewrite?.text ?? s.r, letter:s.drafts.letter?.text,
+    company:s.details.company ?? '', postingCompany, hasJob:!!s.j.trim(),
+    onCompany: name=>{
+      updateDetail('company',name)
+      if (s.tool === 'match') chooseTab(s.tab,false)
+      else if (s.tool === 'rewrite') renderReview()
+      const input = $('#dcompany') as HTMLInputElement | null
+      if (input) input.value = name
+    },
+    onEdit: ({target,start=0,end=start})=>{
+      if (target==='company') return
+      if (s.tool===target) dialog.close()
+      else { s.tool = target; go('studio',false) }
+      selectDraftText(start,end)
+    }
+  }))
+}
+
 function printText(title: string, body: string): void {
   const target = $('#print')
   if (target) target.innerHTML = '<h2>' + h(title) + '</h2><div>' + h(body) + '</div>'

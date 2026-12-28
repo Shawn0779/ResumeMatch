@@ -1,0 +1,117 @@
+/* Shared workspace navigation and primary actions. */
+.bar .primary,.analyze .primary,.drop .btn{border-radius:100px}
+.analyze .sample{gap:12px;flex-wrap:wrap}
+.sample .link,.scan-grid .row .link{min-height:44px}
+.studioPage .pageTop .tools button,.reviewEditor .tools .link{min-height:44px}
+.studioPage .pageTop .tools button{white-space:nowrap}
+@media(min-width:901px) and (max-width:1080px){.bar nav button svg{display:none}}
+@media(max-width:795px){
+ .bar nav button{min-height:44px;border-radius:15px;padding-inline:1px;white-space:normal}
+ .studioPage .pageTop .tools{width:100%}
+ .studioPage .pageTop .tools button{flex:1}
+}
+@media(max-width:680px){
+ .bar nav{grid-template-columns:1.16fr 1fr 1fr .85fr;gap:2px}
+ .bar nav button{flex-direction:column;font-size:clamp(.72rem,2.95vw,.84rem);gap:3px;letter-spacing:-.02em;line-height:1.15;min-height:52px;padding:5px 0}
+ .bar nav button svg{display:block}
+ .studioPage .pageTop .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .studioPage .pageTop .tools button{white-space:normal}
+ .studioPage .pageTop .tools button:first-child svg{display:block}
+ .reviewEditor .tools{gap:10px 13px}
+ .reviewEditor .tools .link{font-size:.86rem}
+}
+@media(prefers-reduced-transparency:reduce){.site{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(forced-colors:active){nav button[aria-current],.templateChoices button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
+
+/* Template picker and single-column document preview. */
+dialog.wide:has(.builder){width:min(1040px,calc(100vw - 32px))}
+dialog.wide:has(.formatDialog){width:min(790px,calc(100vw - 32px))}
+.builder>p,.formatDialog>p{margin-top:0}
+.templateChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.templateChoices button{position:relative;flex-direction:column;padding:13px 5px;background:var(--surface);border-radius:15px;border:1px solid var(--border);gap:8px}
+.templateChoices button:hover{background:var(--inset)}
+.templateChoices button[aria-pressed=true]{background:var(--tint);border-color:var(--focus);color:var(--blue);box-shadow:0 0 0 1px var(--focus)}
+.templateChoices svg{position:absolute;top:8px;right:8px}
+.templateChoices small{display:block;font-size:.78rem;margin-top:3px}
+.miniPage{display:grid;gap:3px;background:white;box-shadow:0 2px 6px #182c5221;border:1px solid #d7dde8;border-radius:4px;width:49px;text-align:left;padding:5px 6px 7px}
+.miniPage strong{line-height:1.1;font-size:16px}
+.miniPage i{background:#c0c8d3;height:2px;border-radius:1px}
+.miniPage i:nth-child(2),.miniPage i:nth-child(5){background:currentColor;width:54%;margin-top:2px}
+.miniPage[data-design=Professional] i:nth-child(2),.miniPage[data-design=Projects] i:nth-child(2){width:100%}
+.miniPage:is([data-design=Student],[data-design=Executive]) strong{text-align:center}
+.miniPage[data-design=Executive] i{margin-inline:auto;width:95%}
+.miniPage[data-design=Executive] i:nth-child(3n+2){width:55%}
+.miniPage[data-design="Skills first"] i:nth-child(3){background:repeating-linear-gradient(to right,#82b6af 0 9px,transparent 9px 12px)}
+.formatControls{display:grid;grid-template-columns:1.25fr .9fr 1.25fr 1fr;gap:12px;margin:0 0 20px}
+.formatControls label{min-width:0}
+.formatControls select{min-height:44px;padding:8px 28px 8px 11px;background-position:right 9px center}
+.builderGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.builderFields{display:grid;gap:14px}
+.builderPreview{position:sticky;top:112px;min-width:0}
+.builderPreview h3{margin:0}
+.builderPreview .row{margin-bottom:10px}
+.resumePaper{overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;letter-spacing:normal}
+.paperPreview{background:white;color:#202938;color-scheme:light;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);padding:clamp(18px,3vw,40px);overflow:auto;max-height:max(235px,calc(100dvh - 315px));min-height:230px}
+.formatDialog .paperPreview{max-height:max(250px,calc(100dvh - 515px))}
+dialog .builderFooter{position:sticky;bottom:-26px;background:var(--field);padding:14px 0 18px;margin:16px 0 -18px;border-top:1px solid var(--border)}
+.builderFooter>.row{margin:6px 0 0}
+.builderFooter small{flex:1}
+.builderFooter label{padding:6px 0}
+.builderFooter input{width:17px;height:17px;vertical-align:middle}
+.builderFooter button{min-height:44px}
+.builderFooter .link:disabled{color:var(--muted);text-decoration:none;opacity:.65}
+.togglePreview{display:none}
+dialog:has(.builder){scroll-padding-bottom:165px}
+@media(max-width:880px){.templateChoices small{display:none}}
+@media(max-width:760px){
+ dialog.wide:has(.builder,.formatDialog){width:min(100%,700px)}
+ .templateChoices{gap:6px;margin:12px 0 16px}
+ .templateChoices button{font-size:.82rem;gap:7px;padding:10px 2px}
+ .builderGrid{display:block}
+ .builderPreview{position:static}
+ .builderGrid:not(.previewing) .builderPreview,.previewing .builderFields{display:none}
+ .builderFooter .row{gap:8px}
+ .togglePreview.link{display:flex;min-height:44px;margin:0 0 6px}
+ .paperPreview,.formatDialog .paperPreview{max-height:none;padding:18px}
+}
+@media(max-width:680px){
+ dialog .builderFooter{bottom:calc(-1 * max(22px,env(safe-area-inset-bottom)));padding-bottom:max(17px,env(safe-area-inset-bottom))}
+ .formatControls{grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:10px}
+ .formatDialog .formatControls{margin-bottom:16px}
+ .templateChoices svg{top:3px;right:3px;border-radius:50%;background:var(--surface)}
+}
+@media(max-width:520px){
+ .templateChoices{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .templateChoices button{grid-column:span 2;font-size:.79rem;gap:4px;padding:8px 0;overflow-wrap:anywhere}
+ .templateChoices button:nth-child(n+4){grid-column:span 3;flex-direction:row;gap:8px}
+ .miniPage{gap:2px;width:31px;padding:3px 4px 4px}
+ .miniPage strong{font-size:12px}
+ .miniPage i{height:1px}
+ .builderFooter .row small{font-size:.79rem;line-height:1.3}
+ .builderFooter .primary{padding-inline:12px}
+ .builderFooter .primary svg{display:none}
+}
+@media(max-width:370px){
+ .templateChoices{gap:6px;grid-template-columns:1fr 1fr .72fr 1fr .72fr 1fr}
+ .templateChoices button{font-size:.75rem;letter-spacing:-.02em}
+ .builderFooter small{flex-basis:100%;text-align:center}
+ .builderFooter .row{justify-content:space-evenly}
+}
+@media(max-height:565px){
+ dialog .builderFooter,.builderPreview{position:static}
+ .paperPreview,.formatDialog .paperPreview{max-height:none}
+}
+
+/* Application checklist */
+.readySummary,.readiness li{display:flex;align-items:center;gap:12px}
+.readySummary{color:var(--blue);background:var(--tint);border-radius:16px;padding:14px}
+.readiness small{display:block;margin-top:2px;overflow-wrap:anywhere}
+.readiness ul{margin:10px 0 16px;padding:0}
+.readiness li{padding:12px 0;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.readiness li>div{flex:1;min-width:min(145px,70%);overflow-wrap:anywhere}
+.readiness li>svg{align-self:flex-start;margin-top:3px}
+.readiness .passed>svg{color:var(--good)}
+.readiness .attention>svg{color:var(--warn)}
+.readiness li button{min-height:44px;margin:0 0 0 auto}
+.readiness form{display:flex;align-items:center;gap:8px;width:100%}
+.readiness form input{margin:0}

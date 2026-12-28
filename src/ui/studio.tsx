@@ -69,6 +69,7 @@ export function Studio({tool, sample, hasJob, context, usingOriginal, memory, ch
         </div>
       </div>
       <div className="tools">
+        <Action action="readiness" icon="list-checks" variant="soft">Before you apply</Action>
         <Action action="reset" icon="plus" variant="btn">New scan</Action>
         {hasJob ? <Action action="track" icon="briefcase-business" variant="btn">Track job</Action>
           : <Action action="targetJob" icon="briefcase-business" variant="btn">Add job posting</Action>}

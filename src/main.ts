@@ -1,5 +1,13 @@
 const {WorkspaceUI, Documents, postingURL, postingInfo, linkFromText, postingKey, transferLink, resumeCharacterLimit, jobCharacterLimit, resumeLimitMB, pdfPageLimit} = BrowserApp
-const downloadDoc = (text: string, name: string) => Documents.downloadDoc(text, name, notify)
+let resumeAppearance = WorkspaceUI.loadAppearance()
+function applyAppearance(style: typeof resumeAppearance): boolean {
+  resumeAppearance = style
+  return WorkspaceUI.saveAppearance(style)
+}
+function downloadDoc(text: string, name: string): void {
+  const resume = name === 'rewrite' || name.startsWith('resume')
+  Documents.downloadDoc(text, name, notify, resume ? resumeAppearance : undefined)
+}
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null
 const h = (str: unknown) => String(str ?? '').replace(/[&<>"']/g, t => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[t] ?? t))
 const icon = (k: string, w = 18) => '<svg aria-hidden="true" class="i" width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' + (V.icons[k] || '') + '</svg>'

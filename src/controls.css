@@ -31,12 +31,12 @@ dialog .error{color:var(--bad)}
 :root[data-appearance="dark"] [data-icon="dark"],:root[data-appearance="light"] [data-icon="light"],:root[data-appearance="system"] [data-icon="system"]{display:inline-flex}
 .smallMode{width:40px;height:40px;border-radius:100%;color:var(--secondary);border:1px solid var(--border);background:var(--inset)}
 .actions{gap:13px}
-@media(min-width:1061px) and (max-width:1190px){.bar{padding:0 2.8vw;gap:14px}nav{gap:17px}.actions{gap:10px}}
+@media(min-width:1061px) and (max-width:1190px){.bar{padding:0 2.8vw;gap:14px}.actions{gap:10px}}
 @media(max-width:1060px) and (min-width:796px), (max-width:560px){
  #appearance .modeGroup{display:none}#appearance .smallMode{display:inline-flex}
  .actions{gap:8px}
 }
-@media(min-width:796px) and (max-width:950px){nav button svg{display:none}.bar{gap:10px;padding:0 2.2vw}nav{gap:15px}}
+@media(min-width:796px) and (max-width:950px){nav button svg{display:none}.bar{gap:10px;padding:0 2.2vw}}
 @media(max-width:440px){.bar{padding-left:3%;padding-right:3%}.actions{gap:6px}.bar{column-gap:3px}.fullModes .mode span{gap:5px;font-size:.88rem}}
 @media(max-width:375px){.brand{font-size:1.07rem;gap:3px}.brand svg{width:28px}.actions{gap:4px}.profile,.smallMode{width:34px;height:34px}.fullModes .mode span{flex-direction:column;height:58px;gap:2px}}
 @media(pointer:coarse){.smallMode{min-height:44px;min-width:44px}.mode span{min-height:42px;min-width:42px}}

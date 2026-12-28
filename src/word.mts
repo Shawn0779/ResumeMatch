@@ -1,3 +1,4 @@
+import {resumeLines, type Appearance} from './resume-style.mts'
 import {resumeCharacterLimit} from './resume-text.mts'
 
 const documentName = 'word/document.xml'
@@ -146,18 +147,31 @@ const contentTypes = declaration + '<Types xmlns="http://schemas.openxmlformats.
 const relationships = declaration + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
 
-function paragraph(line: string) {
+function paragraph(line: string, style?: ReturnType<typeof resumeLines>[number]) {
   const escaped = line.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;')
   const runs = escaped.split('\t').map(part => '<w:t xml:space="preserve">' + part + '</w:t>').join('<w:tab/>')
+  if (style) {
+    const {font,points,bold,rule,center,height,color} = style
+    const border = rule ? '<w:pBdr><w:bottom w:val="single" w:sz="5" w:space="2" w:color="'+color.slice(1)+'"/></w:pBdr>' : ''
+    const props = (bold ? '<w:keepNext/>' : '') + border +
+      '<w:spacing w:after="'+(rule?60:0)+'" w:line="'+Math.round(240*height)+'" w:lineRule="auto"/>' +
+      (center ? '<w:jc w:val="center"/>' : '')
+    const size = '<w:sz w:val="'+points*2+'"/>'
+    const run = '<w:rFonts w:ascii="'+font+'" w:hAnsi="'+font+'"/>' + (bold ? '<w:b/>' : '') +
+      '<w:color w:val="'+color.slice(1)+'"/>' + size
+    return '<w:p><w:pPr>'+props+'<w:rPr>'+size+'</w:rPr></w:pPr><w:r><w:rPr>'+run+'</w:rPr>'+runs+'</w:r></w:p>'
+  }
   return '<w:p><w:pPr><w:spacing w:after="80" w:line="288"/></w:pPr><w:r>' +
     '<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="23"/></w:rPr>' + runs + '</w:r></w:p>'
 }
 
-export function docx(text: string) {
-  const lines = text.replace(/\r\n?/g, '\n').replace(/[\x00-\x08\x0b-\x1f\ufffe\uffff]/g, '').split('\n')
+export function docx(text: string, style?: Appearance) {
+  const clean = text.replace(/\r\n?/g, '\n').replace(/[\x00-\x08\x0b-\x1f\ufffe\uffff]/g, '')
+  const paragraphs = style ? resumeLines(clean,style).map(row=>paragraph(row.line,row))
+    : clean.split('\n').map(line=>paragraph(line))
   const document = declaration + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
-    lines.map(paragraph).join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>' +
+    paragraphs.join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>' +
     '<w:pgMar w:top="1100" w:right="1260" w:bottom="1100" w:left="1260"/></w:sectPr></w:body></w:document>'
   return storeZip([['[Content_Types].xml', contentTypes], ['_rels/.rels', relationships], [documentName, document]])
 }

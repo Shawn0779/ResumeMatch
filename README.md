@@ -22,7 +22,9 @@
 
 | Where to go | What you can do |
 | --- | --- |
-| **Match Studio → Build a resume** | Choose Professional, Skills first or Student. Preview a single-column resume, then send it to the scanner. |
+| **Match Studio → Build a resume** | Choose Professional, Skills first, Projects, Executive or Student. Preview the layout, download a Word file or send it to the scanner. |
+| **Resume review → Format** | Set the font, size, spacing and accent color for Word and print. Uploaded resumes keep their section order. |
+| **Match Studio → Before you apply** | Check the latest draft for contact details, placeholders and company names. Jump to the text that needs an edit. |
 | **Resume review → Live changes** | Edit alongside the original and see score changes, revised lines and skills gained or lost. |
 | **Job tracker → Board** | Drag jobs between stages or use each card’s stage menu. Choose Add manually for roles without a public link. |
 | **Dashboard** | Check your interview rate, upcoming follow-ups and recent saved scans. Select a stage to see those jobs. |
@@ -64,6 +66,9 @@ The separate **ATS estimate** weighs structure (35%), work examples (40%), and c
 2. **Compare it with a role.** Paste the job description and select **Analyze match**. Leave the posting blank for a resume-only review.
 3. **Refine your draft.** Review suggested edits, compare changes with the original, and rescan. Compatible browsers also offer on-device AI polishing. Export an editable DOCX or print to PDF.
 4. **Prepare and track.** Draft a cover letter, practice answers using examples from your resume, and link a saved version to the role in **Job tracker**.
+5. **Run the final check.** Open **Before you apply** to review your resume and any cover letter. Confirm the company against the actual posting and verify dates, contact details and claims yourself.
+
+The builder’s example disappears when you type. Only your own text goes into scans and exports. Your format preference stays in this browser and applies to all resume exports, including saved versions. Line breaks and page breaks can vary by installed fonts, paper size and printer settings.
 
 <details>
 <summary><strong>Document limits and language support</strong></summary>

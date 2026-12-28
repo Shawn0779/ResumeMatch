@@ -6,6 +6,8 @@ export type ResumeFields = {
 export const layouts = {
   Professional: ['summary','experience','skills','projects','education','certifications'],
   'Skills first': ['summary','skills','certifications','experience','projects','education'],
+  Projects: ['summary','projects','skills','experience','education','certifications'],
+  Executive: ['summary','experience','education','certifications','projects','skills'],
   Student: ['summary','education','projects','experience','skills','certifications']
 } as const
 
