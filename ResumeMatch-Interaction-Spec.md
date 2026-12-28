@@ -15,7 +15,7 @@ These scores assess the implemented code against the brief. They are design judg
 | Interruptibility | 5/5 | A new grab removes the sheet from the animation loop and records the current travel distance. The reversal test grabs a closing sheet, drags it back 30 px, and settles it open. |
 | Spring behavior | 4/5 | The integrator advances position and velocity together. A test compares 60 Hz with 120 Hz and verifies a monotone return from rest. Long frames stretch the wall-clock settling time. |
 | Spatial consistency | 4/5 | The settings sheet aligns horizontally to its trigger on wide screens. It opens and closes through the same lower edge. Report sections share a continuous underline. The page change from scan to report is immediate. |
-| Materials | 4/5 | Controls, sheets and panels bend the background at their edges where supported. Text and icons stay sharp. |
+| Materials | 4/5 | Controls, sheets and panels bend the background at their edges where supported. The lifted selection also refracts the icons and text directly under its rim. |
 | Reduced motion | 5/5 | The same gestures select the same outcomes. Springs resolve immediately, hover transitions are suppressed, and state feedback remains visible. A live preference change resolves pending springs. |
 
 ## B. Interaction redesign
@@ -67,7 +67,13 @@ These scores assess the implemented code against the brief. They are design judg
 
 Click or drag to select Light, Dark or System. Both the header and sheet reflect the same setting. Dragging previews the destination and releasing applies the theme once. Arrow keys retain native radio behavior.
 
-Use separate displacement maps for round controls, capsules, strips, panels, sheets and the resizable header. The maps affect only the background. Browsers without SVG backdrop filtering keep the highlights and blur where available. Document previews and printed pages retain their own colors.
+Use separate background displacement maps for round controls, capsules, strips, panels, sheets and the resizable header. Browsers without SVG backdrop filtering keep the highlights and blur where available. Document previews and printed pages retain their own colors.
+
+### Sliding selection
+
+Lift the active pill on press, or when a horizontal drag begins on a neighboring option. Apply a local SVG filter to the strip so that the moving rim bends the actual icons and labels. A rounded bevel uses Snell’s law with a refractive index of 1.52. The middle magnifies gently. Composite two opposing highlights over the result. Move the cached maps with the spring edges and remove the filter when the selection settles. No screen capture is involved.
+
+Use the same behavior for navigation, Studio tools, report sections and appearance. Skip the optical effect with reduced motion, reduced transparency, increased contrast or forced colors. Keep selection and keyboard controls available if filters or canvas export are unavailable.
 
 ### Match Studio
 

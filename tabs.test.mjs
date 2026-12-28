@@ -4,6 +4,7 @@ import {JSDOM} from 'jsdom'
 import {readFileSync} from 'node:fs'
 import {tabSlider,slideAt} from './src/ui/tab-slider.mts'
 import {rimMap,toolbarScroll} from './src/ui/glass.mts'
+import {pillMaps} from './src/ui/pill.mts'
 import {advance} from './src/physics.mts'
 
 const boxes=[{left:4,width:100},{left:108,width:80},{left:192,width:120}]
@@ -16,7 +17,24 @@ test('the sliding selection stays inside unequal tabs and switches in the gap',(
   assert.equal(slideAt(boxes,101).width,90)
 })
 
-function fixture(t,pressed=false,spring){
+test('the held pill bends opposite edges inward and leaves the center and outside clear',()=>{
+  const w=280,h=96,field=new Uint8ClampedArray(w*h*4),light=field.slice()
+  pillMaps(field,light,w,h)
+  const pixel=(x,y)=>(y*w+x)*4
+  const center=pixel(139,47),left=pixel(1,47),right=pixel(278,47)
+  assert.equal(field[3],0)
+  assert.equal(light[3],0)
+  assert.ok(Math.abs(field[center]-128)<=1 && Math.abs(field[center+1]-128)<=1)
+  assert.equal(light[center+3],0)
+  assert.ok(field[left]>180 && field[right]<75)
+  assert.equal(field[left]+field[right],255)
+  assert.ok(field[left]>field[pixel(15,47)])
+  assert.ok(field[pixel(139,1)+1]>180 && field[pixel(139,94)+1]<75)
+  assert.ok(light[pixel(19,10)+3]>light[pixel(260,10)+3]*2)
+  assert.equal(light[pixel(19,10)+3],light[pixel(260,85)+3])
+})
+
+function fixture(t,pressed=false,spring,setup){
   const dom=new JSDOM('<nav><button>Scan</button><button>Jobs</button><button>Saved</button></nav>')
   const w=dom.window, doc=w.document, track=doc.querySelector('nav')
   const buttons=Array.from(track.children)
@@ -31,6 +49,7 @@ function fixture(t,pressed=false,spring){
     button.getBoundingClientRect=()=>({left,width})
     button.addEventListener('click',()=>clicked.push(i))
   })
+  setup?.(w,track)
   const slider=tabSlider(track,spring)
   t.after(()=>{slider.dispose();dom.window.close()})
   function pointer(type,x,y=25,id=1,primary=true){
@@ -42,6 +61,55 @@ function fixture(t,pressed=false,spring){
   function key(key){doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,key}))}
   return {pointer,click,key,buttons,clicked,track,slider,doc}
 }
+
+test('dragging moves one lens over live tab content, reuses its maps and removes it on release or reduced motion',t=>{
+  let media,encodes=0
+  const spring=(x,draw)=>({x,to:x,stop(){},set(v){this.x=v;draw()},
+    move(to,response,z,end){this.to=to;this.set(to);end?.()}})
+  const {doc,pointer,track,clicked}=fixture(t,false,spring,(w,track)=>{
+    track.insertAdjacentHTML('beforebegin','<svg><defs><filter id="rimLens"></filter></defs></svg>')
+    Object.defineProperty(track,'clientHeight',{value:46})
+    media=new w.EventTarget()
+    w.matchMedia=query=>{media.media=query;return media}
+    w.CSS={supports:()=>true}
+    w.getComputedStyle=()=>({top:'3px',bottom:'3px'})
+    w.HTMLCanvasElement.prototype.getContext=()=>({
+      createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}
+    })
+    w.HTMLCanvasElement.prototype.toDataURL=()=>{encodes++;return 'data:image/png;base64,AA=='}
+  })
+  pointer('down',54)
+  const filter=doc.querySelector('filter:not(#rimLens)')
+  assert.equal(track.style.filter,'url(#'+filter.id+')')
+  const displacement=filter.querySelector('feDisplacementMap')
+  assert.equal(displacement.getAttribute('in'),'SourceGraphic')
+  assert.ok(+displacement.getAttribute('scale')>0)
+  const images=filter.querySelectorAll('feImage')
+  assert.equal(images.length,2)
+  const center=image=>+image.getAttribute('x')+image.getAttribute('width')/2
+  assert.equal(center(images[0]),54)
+  pointer('move',148)
+  for(const image of images){
+    assert.equal(center(image),148)
+    assert.equal(+image.getAttribute('height'),46)
+  }
+  pointer('up',148)
+  assert.deepEqual(clicked,[1])
+  assert.ok(!filter.isConnected)
+  assert.equal(track.style.filter,'')
+  assert.equal(track.style.getPropertyValue('--lift'),'')
+  pointer('down',54)
+  assert.equal(track.dataset.refracting,'')
+  assert.equal(encodes,2)
+  for(const pref of ['reduced-motion','reduced-transparency','contrast','forced-colors']) assert.ok(media.media.includes(pref))
+  media.matches=true
+  media.dispatchEvent(new doc.defaultView.Event('change'))
+  pointer('move',224)
+  assert.equal(track.dataset.refracting,undefined)
+  assert.equal(doc.querySelectorAll('filter').length,1)
+  pointer('up',224)
+  assert.deepEqual(clicked,[1,2])
+})
 
 test('sliding previews, then dispatches exactly one action and ignores the compatibility click',t=>{
   const {pointer,buttons,clicked,track,click}=fixture(t)

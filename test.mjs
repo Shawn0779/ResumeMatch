@@ -309,7 +309,7 @@ test('text contrast in both color schemes, including placeholder, active control
  for(const behind of [0,255])for(const fg of colors)check(fg,k,[r,g,b].map(c=>a*c+behind*(1-a)))
  }
  console.log(index?'Dark':'Light',results.length,'foreground/background pairs, minimum ratio',Math.min(...results).toFixed(2))
- for(const [,token]of css.matchAll(/var\(--([\w-]+)/g))assert.ok(token in set||['pct','dim','blur','bar-inset','bar-height','gleam','lens','slide-x','slide-w','touch-x','orb','pill','strip','pane','sheet-lens'].includes(token),'Missing '+token)
+ for(const [,token]of css.matchAll(/var\(--([\w-]+)/g))assert.ok(token in set||['pct','dim','blur','bar-inset','bar-height','gleam','lens','slide-x','slide-w','touch-x','lift','orb','pill','strip','pane','sheet-lens'].includes(token),'Missing '+token)
  }
  assert.doesNotMatch(css,/background(?:-color)?:var\(--btnText\)/)
  assert.match(css,/\.input,select\{[^}]*background-color:var\(--field\)/)

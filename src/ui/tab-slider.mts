@@ -1,3 +1,5 @@
+import {pillOptics} from './pill.mts'
+
 // Keep the preview independent of navigation. The normal button action still
 // owns routing, unsaved drafts, asynchronous scoring and focus restoration.
 type Point = {left:number; width:number}
@@ -21,9 +23,9 @@ type Edge = {
   x:number; to:number
   stop():void
   set(x:number):void
-  move(to:number,response:number,damping:number):void
+  move(to:number,response:number,damping:number,end?:()=>void):void
 }
-export type TabSpring = (start:number,draw:()=>void)=>Edge
+export type TabSpring = (start:number,draw:()=>void,eps?:number)=>Edge
 
 // The leading edge gets to a new tab first. Limit the difference on long
 // jumps, so crossing the entire bar never stretches the lens over two labels.
@@ -33,13 +35,16 @@ function lensResponses(distance:number) {
 }
 
 function lensMotion(track:HTMLElement, spring?:TabSpring) {
+  const optics = pillOptics(track,spring)
   let start:Edge | undefined, end:Edge | undefined
+  let settingBoth = false
   function paint(x:number,width:number) {
+    optics?.position(x,width)
     track.style.setProperty('--slide-x',x+'px')
     track.style.setProperty('--slide-w',width+'px')
   }
   function frame() {
-    if (start && end) paint(start.x,Math.max(1,end.x-start.x))
+    if (!settingBoth && start && end) paint(start.x,Math.max(1,end.x-start.x))
   }
   function position({left,width}:Point,immediate=false) {
     if (!spring) { paint(left,width); return }
@@ -53,7 +58,10 @@ function lensMotion(track:HTMLElement, spring?:TabSpring) {
       // Record both new targets so a canceled drag can spring back to its origin.
       start.to = left
       end.to = right
+      // During a drag, paint both edges together once per pointer event.
+      settingBoth = true
       start.set(left)
+      settingBoth = false
       end.set(right)
     } else if (left!==start.to || right!==end.to) {
       const [a,b] = lensResponses((left+right-start.x-end.x)/2)
@@ -61,7 +69,7 @@ function lensMotion(track:HTMLElement, spring?:TabSpring) {
       end.move(right,b,.82)
     }
   }
-  return {position,stop(){start?.stop();end?.stop()}}
+  return {position,optics,stop(){start?.stop();end?.stop();optics?.clear()}}
 }
 const current = 'button[aria-current="page"],button[aria-pressed="true"]'
 export function tabSlider(track:HTMLElement, spring?:TabSpring) {
@@ -76,6 +84,7 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   let boxes: Point[] = []
 
   function restore(immediate=false) {
+    lens.optics?.release()
     gesture = undefined
     delete track.dataset.dragging
     delete track.dataset.grip
@@ -102,6 +111,7 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   }
   const observer = typeof ResizeObserver==='function' ? new ResizeObserver(()=>{
     cancel()
+    lens.optics?.clear()
     sync(true)
   }) : null
   observer?.observe(track)
@@ -137,6 +147,7 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
       preview.dataset.preview = ''
     }
     lens.position(result,true)
+    lens.optics?.start()
   }
   function cancel() {
     if (gesture) {
@@ -163,6 +174,7 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
     gesture = {id:event.pointerId,x:event.clientX,y:event.clientY,grab,dragging:false,bounds:track.getBoundingClientRect()}
     if (target===selected) {
       track.dataset.grip = ''
+      lens.optics?.start()
       track.style.setProperty('--touch-x',(event.clientX-rect.left)*100/rect.width+'%')
     }
     // Capturing on the original button preserves taps and keyboard clicks.
@@ -204,5 +216,5 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   },options)
   view.addEventListener('blur',cancel,options)
   view.addEventListener('keydown',event=>{if(event.key==='Escape')cancel()},options)
-  return {sync,dispose(){theme?.disconnect();observer?.disconnect();lens.stop();events.abort()}}
+  return {sync,dispose(){theme?.disconnect();observer?.disconnect();lens.stop();lens.optics?.dispose();events.abort()}}
 }
