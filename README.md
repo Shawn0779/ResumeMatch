@@ -18,6 +18,8 @@
 
 **Match Studio** keeps the report, resume editor, cover letter, interview practice and action plan together. Move between them without re-uploading the resume or pasting the job again.
 
+Click a tab or slide across the bar and release to switch. This also works inside Match Studio and across report sections. With a keyboard, use the arrow keys to move between tabs and Enter or Space to open one.
+
 ## Plan your job search
 
 | Where to go | What you can do |

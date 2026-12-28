@@ -1,4 +1,6 @@
 import {Fragment, type ComponentProps, type ComponentType, type ReactNode} from 'react'
+import {tabSlider} from './tab-slider.mts'
+import {glassBar} from './glass.mts'
 import {createRoot} from 'react-dom/client'
 import {createPortal, flushSync} from 'react-dom'
 import {IconPaths, type Icons} from './shared.tsx'
@@ -19,8 +21,11 @@ import {Writing} from './writing.tsx'
 // focus, report filters and pending work. Portals share the same icon context.
 export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
   const root = createRoot(element)
+  const sliders = new Map<HTMLElement,ReturnType<typeof tabSlider>>()
+  if (nav.parentElement) glassBar(nav.parentElement)
   let navigation: ReactNode = null
   let key = 0
+  let studio = false
   let body: ReactNode = null
   let dialog: ReactNode = null
   function show(view: ReactNode) {
@@ -28,9 +33,20 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
     // The existing motion and selection code measures the DOM immediately.
     flushSync(() => root.render(<IconPaths.Provider value={icons}>
       {navigation}
-      <Fragment key={key}>{body}</Fragment>
+      <Fragment key={studio ? 'studio' : key}>{body}</Fragment>
       {dialog}
     </IconPaths.Provider>))
+    for (const [track,slider] of sliders) {
+      if (track!==nav && !element.contains(track)) {
+        slider.dispose()
+        sliders.delete(track)
+      }
+    }
+    for (const track of [nav,...element.querySelectorAll<HTMLElement>('.studioTools,.tabs')]) {
+      const slider = sliders.get(track)
+      if (slider) slider.sync()
+      else sliders.set(track,tabSlider(track))
+    }
   }
   function inDialog<Props extends object>(Component: ComponentType<Props>) {
     return (slot: HTMLElement, props: Props) => {
@@ -40,17 +56,18 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons) {
   }
   return {
     begin(next: Page) {
+      studio = next==='studio'
       navigation = createPortal(<Navigation page={next}/>, nav)
       dialog = null
       key++
     },
     scan: (props: ComponentProps<typeof Scan>) => show(<Scan {...props}/>),
     match: (header: StudioProps, data: ComponentProps<typeof MatchReport>['data'], tab: number) =>
-      show(<Studio {...header}><MatchReport data={data} tab={tab}/></Studio>),
+      show(<Studio {...header}><MatchReport key={key} data={data} tab={tab}/></Studio>),
     review: (header: StudioProps, props: ComponentProps<typeof ResumeReview>) =>
-      show(<Studio {...header}><ResumeReview {...props}/></Studio>),
+      show(<Studio {...header}><ResumeReview key={key} {...props}/></Studio>),
     write: (header: StudioProps, props: ComponentProps<typeof Writing>) =>
-      show(<Studio {...header}><Writing {...props}/></Studio>),
+      show(<Studio {...header}><Writing key={key} {...props}/></Studio>),
     dashboard: (props: ComponentProps<typeof Dashboard>) => show(<Dashboard {...props}/>),
     jobs: (props: ComponentProps<typeof Tracker>) => show(<Tracker {...props}/>),
     versions: (props: ComponentProps<typeof History>) => show(<History {...props}/>),

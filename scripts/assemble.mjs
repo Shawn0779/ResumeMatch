@@ -36,15 +36,16 @@ const {directions,excerptDirection,instruction}=BrowserApp
 ${app}`
 new Function(source)
 
-const {pdf,...vendor}=JSON.parse(read('vendor.json'))
+const {pdf,license:readerLicense,...vendor}=JSON.parse(read('vendor.json'))
 // Icons are referenced by literal name in the bundled UI and shared scripts.
 // Keep the complete licensed source available for later additions.
 for(const name of Object.keys(vendor.icons)){
  if(!source.includes(JSON.stringify(name))&&!source.includes("'"+name+"'")) delete vendor.icons[name]
 }
 const license=readFileSync('node_modules/react/LICENSE','utf8')
-vendor.license+='\n\nReact, React DOM and Scheduler\n'+license
-const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css','ui/application.css'].map(read).join('\n')
+// Keep every license in the artifact, outside the startup JavaScript.
+const credits=readerLicense+'\n\nReact, React DOM and Scheduler\n'+license
+const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css','ui/application.css','ui/glass.css'].map(read).join('\n')
 const style=transformSync(css,{loader:'css',minify:true,target:'es2022'}).code
 const reader=JSON.stringify(pdf).replace(/</g,'\\u003c')
 const integrity='sha256-'+createHash('sha256').update(reader).digest('base64')
@@ -54,6 +55,7 @@ const compiled=(hosted,web=false)=>markup
  .replace('/* THEME */',()=>theme)
  .replace('/* STYLE */',()=>style)
  .replace('/* PDF */',()=>web?JSON.stringify({integrity}):reader)
+ .replace('/* CREDITS */',()=>JSON.stringify(credits).replace(/</g,'\\u003c'))
  .replace('/* SCRIPT */',()=>('(()=>{"use strict";const HOSTED='+hosted+',V='+JSON.stringify(vendor)+';\n'+source+'\n})();').replace(/<\/script/gi,'<\\/script'))
 
 mkdirSync('worker',{recursive:true})
