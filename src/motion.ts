@@ -198,34 +198,11 @@ dialog.addEventListener('click', e => {
   const r = dialog.getBoundingClientRect()
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeSheet()
 })
-let tabX: Spring | undefined
-let tabW: Spring | undefined
-let indicator: HTMLElement | undefined
-function positionTab(animate = true): void {
-  const bar = $('#indicator') as HTMLElement | null
-  const tab = $('.tabs .active') as HTMLElement | null
-  if (!bar || !tab) return
-  if (bar !== indicator) {
-    tabX?.stop()
-    tabW?.stop()
-    indicator = bar
-    const place = () => {
-      if (tabX && tabW) bar.style.transform = 'translate3d(' + tabX.x + 'px,0,0) scaleX(' + tabW.x + ')'
-    }
-    tabX = spring(tab.offsetLeft, place)
-    tabW = spring(tab.offsetWidth, place)
-    animate = false
-  }
-  const op = animate ? 'move' : 'set'
-  tabX?.[op](tab.offsetLeft)
-  tabW?.[op](tab.offsetWidth)
-}
 let resizeFrame = 0
 window.addEventListener('resize', () => {
   if (resizeFrame) return
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = 0
-    positionTab(false)
     if (dialog.open && !drag) {
       const width = dialog.offsetWidth
       dialog.style.left = innerWidth <= 680 ? '0' : Math.max(12, Math.min(innerWidth - width - 12, anchorX - width / 2)) + 'px'

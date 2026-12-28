@@ -194,7 +194,6 @@ export function MatchReport({data, tab}: {data: Props; tab: number}) {
         key={label} aria-pressed={tab === index} className={tab === index ? 'active' : ''} aria-label={label}>
         {short ? <><span>{label}</span><span className="compact">{short}</span></> : label}
       </button>)}
-      <i id="indicator" aria-hidden="true"/>
     </div>
     <div id="tabContent">
       {tab === 0 && <Evidence report={data.report} check={check}/>}

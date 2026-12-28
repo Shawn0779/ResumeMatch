@@ -86,6 +86,6 @@ export function Studio({tool, sample, hasJob, context, usingOriginal, memory, ch
     {usingOriginal && <p className="studioNotice" role="status">
       This tool is using your original resume. Finish the draft in Resume review to use your edits.
     </p>}
-    <div id="studioBody">{children}</div>
+    <div id="studioBody" key={tool}>{children}</div>
   </div>
 }

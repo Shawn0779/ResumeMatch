@@ -15,7 +15,7 @@
 .bars{flex:1;display:grid;gap:13px}.baritem{display:grid;grid-template-columns:150px 1fr 46px;align-items:center;gap:14px;font-size:.91rem;color:var(--secondary)}
 .baritem>div{height:8px;background:var(--track);border-radius:12px;overflow:hidden}.baritem>div div{height:100%;background:var(--bar);border-radius:12px}.baritem b{text-align:right;color:var(--ink)}
 .tabs{display:flex;gap:30px;overflow-x:auto;white-space:nowrap;position:relative;margin:22px 0;border-bottom:1px solid var(--border);scrollbar-width:none}
-.tabs button{padding:12px 2px 14px;color:var(--secondary);font-size:.96rem}.tabs .active{color:var(--blue)}#indicator{position:absolute;left:0;bottom:0;height:3px;width:1px;transform-origin:left;border-radius:4px;background:var(--blue);pointer-events:none}
+.tabs button{padding:12px 2px 14px;color:var(--secondary);font-size:.96rem}.tabs .active{color:var(--blue)}
 details{border-top:1px solid var(--border);margin-top:10px}.evidence>p{margin-bottom:16px}summary{display:flex;align-items:center;list-style:none;cursor:pointer;gap:14px;padding:15px 0;font-weight:550;letter-spacing:-.014em}summary::-webkit-details-marker{display:none}summary>svg{margin-left:auto}details[open] summary>svg{rotate:180deg}
 .example{background:var(--inset);border-radius:12px;padding:16px 20px;margin:0 0 18px 94px}.example b{font-size:.88rem;color:var(--secondary)}.example p{margin-top:3px}.example .unmet{color:var(--warn);font-size:.94rem;margin-top:10px}
 .tag,.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;letter-spacing:0;font-weight:555;color:var(--info);background:var(--infoBG);padding:5px 11px;font-size:.875rem;border-radius:40px;min-width:80px;white-space:nowrap}
@@ -204,7 +204,7 @@ dialog .tools{margin-top:18px}.privacyList{display:grid;gap:8px;margin-top:22px}
 .afterLine svg{margin-top:3px}
 .issue .tools{margin-top:8px;justify-content:space-between}
 .issue .tools button{min-height:36px;font-size:.87rem}
-@media(min-width:901px) and (min-height:775px){.reviewEditor{position:sticky;top:10px}}
+@media(min-width:901px) and (min-height:775px){.reviewEditor{position:sticky;top:calc(var(--bar-height) + 12px)}}
 @media(max-width:900px){
  .reviewGrid{grid-template-columns:1fr 1fr;gap:14px}
  .reviewGrid .panel{padding:16px}

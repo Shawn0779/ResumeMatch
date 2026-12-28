@@ -20,7 +20,6 @@
  .reviewEditor .tools{gap:10px 13px}
  .reviewEditor .tools .link{font-size:.86rem}
 }
-@media(prefers-reduced-transparency:reduce){.site{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(forced-colors:active){nav button[aria-current],.templateChoices button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
 
 /* Template picker and single-column document preview. */

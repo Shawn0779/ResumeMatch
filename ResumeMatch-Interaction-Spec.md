@@ -15,7 +15,7 @@ These scores assess the implemented code against the brief. They are design judg
 | Interruptibility | 5/5 | A new grab removes the sheet from the animation loop and records the current travel distance. The reversal test grabs a closing sheet, drags it back 30 px, and settles it open. |
 | Spring behavior | 4/5 | The integrator advances position and velocity together. A test compares 60 Hz with 120 Hz and verifies a monotone return from rest. Long frames stretch the wall-clock settling time. |
 | Spatial consistency | 4/5 | The settings sheet aligns horizontally to its trigger on wide screens. It opens and closes through the same lower edge. Report sections share a continuous underline. The page change from scan to report is immediate. |
-| Materials | 4/5 | The header is translucent. Sheets, editors and results use solid surfaces so underlying text cannot show through. |
+| Materials | 4/5 | The toolbar floats over a blurred backdrop with a refractive rim where supported. Sheets, editors and results use solid surfaces so underlying text cannot show through. |
 | Reduced motion | 5/5 | The same gestures select the same outcomes. Springs resolve immediately, hover transitions are suppressed, and state feedback remains visible. A live preference change resolves pending springs. |
 
 ## B. Interaction redesign
@@ -42,7 +42,7 @@ These scores assess the implemented code against the brief. They are design judg
 | Element | Properties | Response | Damping ratio | Rule |
 | --- | --- | --- | --- | --- |
 | Button press | Individual scale, immediate brightness | 0.15 s in, 0.27 s out | 1.0 | Standard buttons reach 0.966. Upload and disclosure surfaces reach 0.989. |
-| Report underline | Horizontal translation and scale X | 0.40 s | 1.0 | Retarget the current position and width, keeping both velocities. Switch the report content immediately. |
+| Sliding selection and report underline | Horizontal translation and width | 0.37 s position, 0.34 s width | CSS easing | Follow the pointer directly while dragging. Settle on release and switch content once. |
 | Sheet at rest | Vertical translation, scale, opacity | 0.30 s | 1.0 | Start from its current value. No overshoot is requested for a tap. |
 | Released sheet | Same transform | 0.30 s | 0.8 only with momentum | Allow bounce only when speed exceeds 300 px/s and points toward the chosen target. |
 | Backdrop | Fixed scrim | Instant | None | Use 31% opacity in light mode and 57% in dark mode. Keep full-screen blur off the animation path. |
@@ -51,13 +51,13 @@ These scores assess the implemented code against the brief. They are design judg
 
 **Frame policy.** The analytical damped oscillator uses `ω = 2π / response`. A single animation frame loop advances live state with a step no longer than 32 ms. The sheet reduces simulated time when a spring step would move over 32 px. This safeguard applies only to automated travel. Manual dragging tracks the input. For translation, finish below 0.1 px and 1.2 px/s. Response is a spring parameter, so it does not prescribe a fixed completion time.
 
-**Excluded from CSS keyframes.** Button compression, sheet entry, dragging, release, interruptible closing and tab-indicator travel. CSS handles colors, borders, shadows and the reduced-motion override.
+**Excluded from CSS keyframes.** Button compression, sheet entry, dragging, release, and interruptible closing. CSS handles colors, borders, shadows and the reduced-motion override.
 
 ## D. Materials and hierarchy
 
 | Surface | Material and depth | Focus |
 | --- | --- | --- |
-| Navigation | 91% white or 95% dark navy with 18 px backdrop blur and a fine bottom border | No scrim. The active section remains visible. |
+| Navigation | Floating toolbar with a translucent center, edge highlights and backdrop saturation. A solid surface replaces glass with reduced transparency or higher contrast. | No scrim. The active section remains visible. |
 | Upload and job cards | Solid white or navy with a 1 px border and a 34–42 px diffuse shadow | No scrim. Both inputs remain equally accessible. |
 | Report, editor and job rows | Solid theme surface, 17 px corners, 24 px ambient shadow | No scrim. The finding and supporting line stay together. |
 | Primary action | Solid electric blue gradient with a 20 px blue shadow | Press brightness changes immediately. No backdrop blur. |
@@ -103,3 +103,12 @@ A link dropped on the Job tracker tab or pasted in the tracker saves immediately
 | Limit dragging to the handle above job notes. | Hijack a swipe that selects a resume line or scrolls a cover letter. |
 | Reveal the selected report section immediately while the underline moves. | Make users wait for the previous tab motion to finish before viewing missing skills. |
 | Show the exact text that would be sent for cloud editing and require its own action. | Treat opening settings, releasing a sheet or running a scan as permission to upload resume text. |
+
+
+## Sliding between tabs
+
+Drag along the top navigation, Match Studio tools or report sections. After 6 CSS pixels of horizontal travel the selection tracks the pointer and adapts to each button’s width. Release to use the same action as a click. The current screen, drafts and selected state remain intact during preview. Escape, interrupted capture or dragging away cancels the gesture.
+
+Vertical swipes scroll the page. With enlarged text, an overflowing tab strip keeps native horizontal scrolling. Arrow keys, Home and End move focus, then Enter or Space activates the focused button. Reduced motion removes spring travel and the tracking highlight. Reduced transparency and higher contrast replace the translucent surface with a solid background.
+
+For manual checks, drag across multiple destinations in both directions, cancel outside the bar, and switch back to a partially edited draft. Check the sticky toolbar with a long report, both themes, narrow screens and a short landscape window.

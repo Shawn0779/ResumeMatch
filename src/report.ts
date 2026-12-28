@@ -15,15 +15,14 @@ function bindReport(): void {
     examples: localPython ? workLines(activeResume()) : null,
     onLocate: currentReview() ? locateEvidence : null
   }
-  chooseTab(s.tab, false)
+  chooseTab(s.tab)
 }
 
-function chooseTab(value: string | number, animate = true): void {
+function chooseTab(value: string | number): void {
   const index = Number(value)
   if (!reportProps || !Number.isInteger(index) || index < 0 || index > 3) return
   s.tab = index
   pageView.match(studioProps(), reportProps, index)
-  positionTab(animate)
 }
 
 function inputField(label: string, id: string, value = '', p = '', type = 'text', req = false, max = 110): string {
@@ -483,7 +482,7 @@ function checkApplication(): void {
     company:s.details.company ?? '', postingCompany, hasJob:!!s.j.trim(),
     onCompany: name=>{
       updateDetail('company',name)
-      if (s.tool === 'match') chooseTab(s.tab,false)
+      if (s.tool === 'match') chooseTab(s.tab)
       else if (s.tool === 'rewrite') renderReview()
       const input = $('#dcompany') as HTMLInputElement | null
       if (input) input.value = name

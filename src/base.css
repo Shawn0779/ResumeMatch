@@ -12,13 +12,11 @@ button:hover{color:var(--blue)}[data-press]{filter:brightness(.92)}button:disabl
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 svg.i{vertical-align:middle;flex-shrink:0;stroke-width:1.85}
 #shell{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-.site{position:relative;background:var(--head);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);z-index:3}
 .bar,footer>div{max-width:1440px;margin:0 auto;padding:0 clamp(24px,4.9vw,78px);display:flex;align-items:center;justify-content:space-between}
 .bar{height:76px;gap:24px}
 .brand{font-size:1.39rem;letter-spacing:-.055em;color:var(--ink);font-weight:735;gap:8px}
 .brand:hover{color:var(--ink)}
 nav,.actions,.row,.tools,.flinks{display:flex;align-items:center;gap:12px}
-nav{gap:3px;padding:4px;border:1px solid var(--border);border-radius:26px;background:var(--inset)}
 nav button{color:var(--secondary);padding:0 clamp(10px,1.05vw,18px);min-height:40px;border-radius:22px;font-size:.92rem;font-weight:530;letter-spacing:-.012em;gap:8px;white-space:nowrap}
 nav button:hover{background:var(--hover)}
 nav button[aria-current]{color:var(--blue);font-weight:620;background:var(--raised);box-shadow:0 1px 5px #12284e1a,inset 0 0 0 1px var(--border)}
