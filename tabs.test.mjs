@@ -167,6 +167,107 @@ test('the lens refracts the rim inward on both axes and leaves the center neutra
   assert.ok(at(80,0)[1]>230&&at(80,63)[1]<26)
 })
 
+test('appearance drag previews one choice and commits once without replacing native radios',async t=>{
+  const dom=new JSDOM('<div class="modeGroup">'+['light','dark','system'].map((value,i)=>
+    '<label class="mode"><input name="mode" type="radio" value="'+value+'" '+(i?'':'checked')+'></label>').join('')+'</div>')
+  const w=dom.window,doc=w.document,track=doc.querySelector('.modeGroup')
+  const radios=[...track.querySelectorAll('input')]
+  Object.defineProperty(track,'clientWidth',{value:120})
+  track.getBoundingClientRect=()=>({left:0,right:120,top:0,bottom:44})
+  radios.forEach(({parentElement:label},i)=>{
+    Object.defineProperties(label,{offsetLeft:{value:i*40},offsetWidth:{value:40}})
+    label.getBoundingClientRect=()=>({left:i*40,width:40})
+  })
+  const slider=tabSlider(track)
+  t.after(()=>{slider.dispose();w.close()})
+  const changes=[]
+  track.addEventListener('change',e=>{
+    doc.documentElement.dataset.appearance=e.target.value
+    changes.push(e.target.value)
+  })
+  const pointer=(event,x)=>radios[0].dispatchEvent(Object.assign(
+    new w.MouseEvent('pointer'+event,{bubbles:true,clientX:x,clientY:22}),{pointerId:1,isPrimary:true}))
+  pointer('down',20);pointer('move',102)
+  assert.equal(radios[2].parentElement.dataset.preview,'')
+  assert.equal(radios[0].checked,true)
+  pointer('cancel',102)
+  assert.deepEqual(changes,[])
+  pointer('down',20);pointer('move',60);pointer('up',60)
+  const follow=Object.assign(new w.Event('click',{bubbles:true,cancelable:true}),{detail:1})
+  assert.equal(radios[0].dispatchEvent(follow),false)
+  assert.equal(radios[1].checked,true)
+  await Promise.resolve()
+  assert.deepEqual(changes,['dark'])
+  assert.equal(doc.activeElement,radios[1])
+  assert.equal(track.style.getPropertyValue('--slide-x'),'40px')
+  const key=new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true})
+  assert.equal(radios[1].dispatchEvent(key),true)
+  radios[2].checked=true
+  doc.documentElement.dataset.appearance='system'
+  await Promise.resolve()
+  assert.equal(track.style.getPropertyValue('--slide-x'),'80px')
+})
+
+test('the built workspace shares rim maps and respects live motion and transparency changes',async t=>{
+  const dom=new JSDOM(readFileSync('index.html','utf8'),{
+    url:'https://resume.example/',runScripts:'outside-only',pretendToBeVisual:true
+  })
+  const w=dom.window,doc=w.document,style=doc.documentElement.style
+  t.after(()=>w.close())
+  const preferences=new Map()
+  Object.assign(w,{
+    structuredClone,TextEncoder,TextDecoder,Response,AbortSignal,
+    matchMedia(query){
+      if(!preferences.has(query))preferences.set(query,Object.assign(new w.EventTarget(),{matches:false}))
+      return preferences.get(query)
+    },
+    scrollTo(){},fetch:async()=>Response.json({}),
+    ResizeObserver:class {observe(){} disconnect(){}}
+  })
+  w.CSS={supports:()=>true}
+  const bar=doc.querySelector('.bar')
+  bar.style.borderTopLeftRadius='30px'
+  Object.defineProperties(bar,{offsetWidth:{value:500},offsetHeight:{value:120}})
+  const images=[]
+  w.HTMLCanvasElement.prototype.getContext=()=>({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h}),
+    putImageData(image){images.push(image)}
+  })
+  w.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/png;base64,AAAA'
+  for(const script of doc.querySelectorAll('script:not([type])'))w.eval(script.textContent)
+  const frame=()=>new Promise(resolve=>w.requestAnimationFrame(resolve))
+  await frame()
+  assert.equal(images.length,6)
+  for(const {data,width,height} of images){
+    assert.equal(data[(height/2*width+width/2)*4],128)
+    assert.ok(data[height/2*width*4]>220)
+    assert.ok(data[(height/2*width+width-1)*4]<36)
+  }
+  const filters=['lens','orb','pill','strip','pane','sheet-lens']
+  function check(active){
+    assert.equal(doc.querySelectorAll('filter').length,6)
+    for(const key of filters){
+      const url=style.getPropertyValue('--'+key)
+      if(active)assert.ok(doc.querySelector(url.slice(4,-1)+' feDisplacementMap'))
+      else assert.equal(url,'')
+    }
+  }
+  check(true)
+  bar.setAttribute('data-compact','')
+  await Promise.resolve()
+  await frame()
+  assert.equal(images.at(-1).height,70)
+  for(const pref of ['reduced-motion','reduced-transparency']){
+    const [,media]=[...preferences].find(([q])=>q.includes(pref))
+    for(const value of [true,false]){
+      media.matches=value
+      media.dispatchEvent(new w.Event('change'))
+      await frame()
+      check(!value)
+    }
+  }
+})
+
 test('each build keeps the full software credits available outside the startup script',()=>{
   const read=file=>readFileSync(file,'utf8')
   const expected=JSON.parse(read('src/vendor.json')).license+'\n\nReact, React DOM and Scheduler\n'+read('node_modules/react/LICENSE')

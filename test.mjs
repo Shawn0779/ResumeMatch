@@ -31,7 +31,7 @@ function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  if(sel==='#posting')return nodes.get('#dialogBody').querySelector(sel)||root.querySelector(sel)
  if(sel==='#draft')return root.querySelector(sel)
  if(sel.startsWith('meta[name="resumematch-local"]'))return localPython?{}:null
- if((sel==='#rc'||sel==='#resume')&&!nodes.get('#root')?.innerHTML.includes('id="resume"'))return null;if(!nodes.has(sel))nodes.set(sel,{closest(){return this},dataset:{},style:styles,classList:{add(){},remove(){},toggle(){},contains(){return false}},focus(){},select(){},value:"",setPointerCapture(id){this.captured=id},prepend(el){this.grab=el},setAttribute(){},open:false,showModal(){this.open=true},close(){this.open=false},addEventListener(){},getBoundingClientRect(){return{left:0,width:340}},offsetHeight:500,offsetWidth:500,offsetLeft:10,innerHTML:'',textContent:''});return nodes.get(sel)},
+ if((sel==='#rc'||sel==='#resume')&&!nodes.get('#root')?.innerHTML.includes('id="resume"'))return null;if(!nodes.has(sel))nodes.set(sel,{querySelector(){return null},closest(){return this},dataset:{},style:styles,classList:{add(){},remove(){},toggle(){},contains(){return false}},focus(){},select(){},value:"",setPointerCapture(id){this.captured=id},prepend(el){this.grab=el},setAttribute(){},open:false,showModal(){this.open=true},close(){this.open=false},addEventListener(){},getBoundingClientRect(){return{left:0,width:340}},offsetHeight:500,offsetWidth:500,offsetLeft:10,innerHTML:'',textContent:''});return nodes.get(sel)},
  createElement(name){
   if(name!=='a')return this.querySelector(name)
   const anchor=dom.window.document.createElement('a')
@@ -223,7 +223,9 @@ test('Light, Dark and System choices have distinct icons, accessible names and a
  for(const label of ['Light','Dark','System'])assert.ok(header.includes('aria-label="'+label+'"'))
  assert.match(header,/value="system" checked/)
  const vendor=JSON.parse(read('src/vendor.json'))
- for(const icon of ['sun','moon','monitor'])assert.ok(header.includes(vendor.icons[icon]))
+ // Compare strokes, including absolute subpaths shared by one SVG path in the build.
+ const paths=svg=>svg.replace(/<path d="([^"]+)"\/>/g,(_,d)=>d.split(/(?=M)/).map(p=>'<path d="'+p+'"/>').join(''))
+ for(const icon of ['sun','moon','monitor'])assert.ok(paths(header).includes(paths(vendor.icons[icon])))
  ui.appearanceDialog()
  assert.ok(ui.dialog.innerHTML.includes('fullModes'))
  assert.match(ui.dialog.innerHTML,/Following this device’s light appearance/)
@@ -307,7 +309,7 @@ test('text contrast in both color schemes, including placeholder, active control
  for(const behind of [0,255])for(const fg of colors)check(fg,k,[r,g,b].map(c=>a*c+behind*(1-a)))
  }
  console.log(index?'Dark':'Light',results.length,'foreground/background pairs, minimum ratio',Math.min(...results).toFixed(2))
- for(const [,token]of css.matchAll(/var\(--([\w-]+)/g))assert.ok(token in set||['pct','dim','blur','bar-inset','bar-height','gleam','lens','slide-x','slide-w','touch-x'].includes(token),'Missing '+token)
+ for(const [,token]of css.matchAll(/var\(--([\w-]+)/g))assert.ok(token in set||['pct','dim','blur','bar-inset','bar-height','gleam','lens','slide-x','slide-w','touch-x','orb','pill','strip','pane','sheet-lens'].includes(token),'Missing '+token)
  }
  assert.doesNotMatch(css,/background(?:-color)?:var\(--btnText\)/)
  assert.match(css,/\.input,select\{[^}]*background-color:var\(--field\)/)

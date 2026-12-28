@@ -22,6 +22,7 @@ import {Writing} from './writing.tsx'
 export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spring: TabSpring) {
   const root = createRoot(element)
   const sliders = new Map<HTMLElement,ReturnType<typeof tabSlider>>()
+  let sheetMode: ReturnType<typeof tabSlider> | undefined
   if (nav.parentElement) glassBar(nav.parentElement)
   let navigation: ReactNode = null
   let key = 0
@@ -55,6 +56,12 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
     }
   }
   return {
+    bindModes(container:HTMLElement, sheet=false) {
+      const modes = container.querySelector<HTMLElement>('.modeGroup')
+      if (!modes) return
+      const slider = tabSlider(modes,spring)
+      if (sheet) sheetMode = slider
+    },
     begin(next: Page) {
       studio = next==='studio'
       navigation = createPortal(<Navigation page={next}/>, nav)
@@ -79,6 +86,8 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
     saveVersion: inDialog(SaveVersion),
     version: inDialog(VersionPreview),
     closeDialog() {
+      sheetMode?.dispose()
+      sheetMode = undefined
       if (!dialog) return
       dialog = null
       show(body)

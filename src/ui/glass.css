@@ -1,4 +1,4 @@
-/* The toolbar is the only glass surface. The content extends under its rim. */
+/* Translucent controls float above the workspace. Keep ink outside the optical filters. */
 :root{
   --bar-inset:max(13px,env(safe-area-inset-top));
   --bar-height:calc(var(--bar-inset) + 68px);
@@ -25,7 +25,7 @@
       linear-gradient(transparent,var(--head) 11px,var(--head) calc(100% - 10px),transparent);
     box-shadow:var(--glass-shadow),inset 0 0 0 1px var(--glass-edge),inset 0 2px 3px var(--glint),inset 0 -3px 5px #4f74ab24;
     -webkit-backdrop-filter:saturate(165%) blur(17px);
-    backdrop-filter:saturate(165%) blur(9px) var(--lens,)
+    backdrop-filter:saturate(165%) blur(5px) var(--lens,)
   }
 }
 .bar:after{
@@ -40,16 +40,10 @@
 .bar nav{padding:0;gap:3px;border:0;background:none}
 .bar nav button{min-height:46px;border-radius:30px;color:var(--ink);font-weight:560}
 .bar nav button[aria-current]{color:var(--handle)}
-.bar nav[data-slider]:before{
-  background:linear-gradient(160deg,var(--glint),transparent 54%),var(--selected);
-  box-shadow:0 3px 9px -2px #173a7229,inset 0 1.5px 1px var(--glass-top),inset 0 -1px 3px var(--glass-edge)
-}
-.bar :is(.modeGroup,.profile,.smallMode){background:var(--well);border-color:transparent;color:var(--ink)}
-.bar .mode input:checked+span{color:var(--handle);background:var(--selected);box-shadow:0 1px 3px #0c193415,inset 0 1px var(--glass-top)}
-.bar #signIn{box-shadow:inset 0 1px 2px #ffffff6e,0 3px 9px -3px #1749ce57}
+.bar :is(.modeGroup,.profile,.smallMode){color:var(--ink)}
 .bar :is(.profile,.smallMode):hover,.bar nav button:not([aria-current]):hover{background:var(--well)}
 #shell>#root{margin-top:calc(-1 * var(--bar-height));padding-top:var(--bar-height)}
-#root.home .art{height:480px}
+#root.home .art{height:clamp(520px,80vh,860px)}
 #root.home .art:before{
   content:"";position:absolute;inset:0 0 68%;opacity:.5;
   background:radial-gradient(ellipse at 14% 0%,var(--hazeL),transparent 51%),radial-gradient(ellipse at 89% 0%,var(--hazeR),transparent 51%)
@@ -58,21 +52,111 @@
 html{scroll-padding-top:calc(var(--bar-height) + 12px)}
 
 /* A single moving selection under the labels. Wider titles expand the lens. */
-:is(#nav,.studioTools,.tabs){position:relative}
+:is(#nav,.studioTools,.tabs,.modeGroup){position:relative}
 [data-slider]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;isolation:isolate}
 [data-slider] button{position:relative;z-index:1;-webkit-touch-callout:none}
 [data-slider]:before{
   content:"";position:absolute;left:0;top:0;bottom:0;width:var(--slide-w);pointer-events:none;
   translate:var(--slide-x) 0;
   transition:scale .26s cubic-bezier(.18,.86,.26,1.18),box-shadow .22s;
-  border-radius:30px;background:var(--selected);
+  border-radius:30px;background:linear-gradient(155deg,var(--glint),transparent 54%),var(--selected);
   box-shadow:inset 0 1px 1px var(--glass-top),inset 0 0 0 1px var(--glass-edge),0 2px 6px #12284e13
 }
 .bar nav[data-slider] button[aria-current],.studioTools[data-slider] button[aria-pressed=true]{background:none;box-shadow:none}
-.studioTools[data-slider]:before{top:6px;bottom:6px;border-radius:11px;background:var(--raised)}
-.tabs[data-slider]:before{top:auto;height:3px;background:var(--blue);box-shadow:none}
+.studioTools[data-slider]:before{top:6px;bottom:6px}
+.modeGroup[data-slider]:before{top:3px;bottom:3px}
+.fullModes[data-slider]:before{top:4px;bottom:4px}
+.modeGroup[data-slider] input:checked+span{background:none;box-shadow:none;color:var(--handle)}
+.modeGroup[data-dragging] .mode span{color:var(--ink);background:none}
+.modeGroup[data-dragging] .mode[data-preview] span{color:var(--handle)}
+
+.tabs[data-slider]:before{top:4px;bottom:4px;border-radius:20px;box-shadow:inset 0 1px var(--glass-top),inset 0 -2px var(--blue)}
+/* Glass groups follow the geometry of each control. */
+@media screen{
+ .bar .modeGroup,.modeGroup.fullModes,.mode span,.studioTools.panel,.studioTools button,.toggleGroup,.toggleGroup button,
+ .btn,.soft,.primary,.danger,.privacyList button,.tabs,.sample,.flinks{border-radius:40px}
+ .studioPage .tabs{gap:3px;padding:4px;border:1px solid var(--border)}
+ .studioPage .tabs button{flex:1;min-height:44px;padding:6px 3px;outline-offset:-4px;border-radius:24px}
+ .flinks,.analyze .sample{gap:0;padding:3px 6px}
+ .flinks button,.analyze .sample .link{padding:0 12px;min-height:38px;border-radius:30px}
+ .sample>span{display:none}
+ :is(.flinks,.sample) button:hover{background:var(--well)}
+ .card,dialog[open]{border-radius:28px}
+ .drop,.field{border-radius:18px}
+ .field:not(:focus-within),.input:not(:focus),select:not(:focus){box-shadow:inset 0 2px 6px var(--well),0 1px var(--glint)}
+}
+@media(max-width:680px){
+ .studioPage .tabs button{flex:auto;font-size:clamp(.72rem,3.4vw,.88rem)}
+ dialog[open]{border-radius:28px 28px 0 0}
+ .analyze .sample .link,.flinks button{padding:0 8px;font-size:.84rem;min-height:44px}
+ .studioTools.panel{border-radius:25px}
+}
+@media screen and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  /* Light behind the panes stays in the application, away from printed pages. */
+  #root:not(.home),#shell .page{
+    background-image:radial-gradient(ellipse at 3% 180px,var(--hazeL),transparent 55%),radial-gradient(ellipse at 99% 340px,var(--hazeR),transparent 56%);
+    background-size:100vw 900px;background-repeat:no-repeat;background-position:50% 0
+  }
+  #shell .page{background-position:50% calc(-1 * var(--bar-height))}
+  #root.home .art:before{inset:0 0 4%;opacity:.9}
+  .card:not(.invalid){border-color:var(--glint)}
+  .bar .modeGroup,.modeGroup.fullModes,.bar :is(.smallMode,.profile),.round,.toggleGroup,.issueFilters,.linkDrop,
+  .studioTools.panel,.studioPage .tabs,.flinks,.analyze .sample,.card,.panel,.btn,.drop .btn,.counts button:not(.selected),
+  .templateChoices button:not([aria-pressed=true]),.privacyList .btn,.boardCard,dialog[open],.googleBtn:enabled,#saveState:not(.issue){
+    background:radial-gradient(135px 22px at var(--gleam,25%) 0,var(--glint),transparent),
+      linear-gradient(155deg,var(--glint),transparent 31% 70%,var(--well)),var(--head);
+    box-shadow:var(--glass-shadow),inset 0 1px 1px var(--glass-top),inset 0 -2px 4px var(--glass-edge),inset 1px 0 var(--glint);
+    border-color:var(--glass-edge)
+  }
+  .card,.panel:not(.record,.saved),.linkDrop,.sample,.flinks,.btn,.primary,.soft,.danger,.round,.bar :is(.smallMode,.profile),
+  .modeGroup,.toggleGroup,.issueFilters,.tabs,.googleBtn,dialog[open],#toast.show,#saveState,dialog .builderFooter,
+  .counts button,.evidenceFilters button,.templateChoices button,button.chip,.memorySwitch span,select,.drop,.field,
+  .grab,dialog>.grab+.row,[data-slider]:before,.toggleGroup button[aria-pressed=true],.issueFilters button[aria-pressed=true]{
+    -webkit-backdrop-filter:blur(14px) saturate(155%);
+    backdrop-filter:blur(3px) saturate(155%) var(--pill,)
+  }
+  .bar :is(.profile,.smallMode),.round,.bar .modeGroup:before{backdrop-filter:blur(2px) saturate(160%) var(--orb,)}
+  .card,.panel:not(.studioTools,.record,.saved){backdrop-filter:blur(3px) saturate(145%) var(--pane,)}
+  .card:not(.invalid),.drop:not(:hover,.hover),.field:not(:focus-within){
+    background-color:color-mix(in srgb,var(--field) 66%,transparent)
+  }
+  .drop:not(:hover,.hover),.field{backdrop-filter:blur(8px) var(--pane,)}
+  select{background-color:var(--head);border-radius:18px}
+  .card.invalid{border-color:var(--badLine)}
+  .studioTools.panel,.tabs,.flinks,.linkDrop,.fullModes{backdrop-filter:blur(4px) saturate(155%) var(--strip,)}
+  .modeGroup[data-slider]:before,.bar nav[data-slider]:before,.studioTools[data-slider]:before{
+    box-shadow:inset 0 1.5px 1px var(--glass-top),inset 0 -2px 3px var(--glass-edge),0 3px 8px #10274a24
+  }
+  .bar .modeGroup,.studioTools.panel,.toggleGroup,.issueFilters,.modeGroup.fullModes{background-color:var(--well)}
+  .studioTools[data-slider] button[aria-pressed=true],.tabs[data-slider] .active{color:var(--ink)}
+  .soft,.danger,.iconbox,.chip,.memorySwitch span,.evidenceFilters .link,.toggleGroup button[aria-pressed=true],.issueFilters button[aria-pressed=true]{
+    box-shadow:inset 0 1.5px 1px var(--glass-top),inset 0 -2px 3px var(--glass-edge),0 2px 4px var(--well)
+  }
+  button.primary,.analyze .primary,.bar #signIn{
+    background:radial-gradient(ellipse 48% 35% at var(--gleam,32%) 0,#ffffff52,transparent),
+      linear-gradient(125deg,#1844cded,#204ed9f7 56%,#3438c8ed);
+    box-shadow:inset 0 1.5px 1px #ffffff8c,inset 0 -3px 5px #04168363,inset 1px 0 2px #ffffff73,0 5px 14px -5px #123cdd91;
+    border-color:#284ed2a6
+  }
+  button.primary:enabled:hover:not([data-press]){filter:brightness(1.04)}
+  .linkDrop:is(:focus-within,.over){border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+  .btn:enabled:hover,.privacyList .btn:hover,.round:hover{background-color:var(--tint);color:var(--blue)}
+  dialog[open]{
+    background:radial-gradient(180px 30px at var(--gleam,22%) 0,var(--glint),transparent),
+      linear-gradient(90deg,var(--well),var(--sheet) 12px,var(--sheet) calc(100% - 12px),var(--well));
+    box-shadow:var(--dialogShadow),inset 0 1px 2px var(--glass-top),inset 0 -3px 6px var(--glass-edge);
+    backdrop-filter:blur(8px) saturate(155%) var(--sheet-lens,)
+  }
+  .grab,dialog>.grab+.row,dialog .builderFooter{background:var(--head);backdrop-filter:blur(16px) var(--strip,)}
+  .grab{border-radius:22px 22px 0 0}
+  dialog>.grab+.row{border-radius:0 0 16px 16px}
+  .accountSummary,.securityBlock,.memoryLine,.lane,.practiceEntry{background:var(--well);box-shadow:inset 0 1px 3px var(--glass-edge)}
+  #toast.show{background:color-mix(in srgb,var(--toastBG) 90%,transparent);box-shadow:inset 0 1px 2px #ffffff69,var(--glass-shadow);border-radius:28px}
+ }
+}
 /* The contact highlight travels inside the lifted lens without scaling text. */
-:is(#nav,.studioTools):is([data-grip],[data-dragging]):before{
+:is(#nav,.studioTools,.modeGroup):is([data-grip],[data-dragging]):before{
   scale:1.045 1.12;
   transition-duration:.16s;
   background:radial-gradient(ellipse 58% 82% at var(--touch-x,50%) 0%,var(--glint),transparent),
@@ -130,14 +214,13 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
  html{scroll-padding-top:12px}
 }
 @media(prefers-reduced-motion:reduce){
- :is(#nav,.studioTools):is([data-grip],[data-dragging]):before{scale:none}
+ :is(#nav,.studioTools,.modeGroup):is([data-grip],[data-dragging]):before{scale:none}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
  .bar:before{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--control)}
  .bar:after{display:none}
  .bar :is(.modeGroup,.profile,.smallMode){background:var(--inset)}
- .bar .mode input:checked+span{background:var(--raised)}
- :is(#nav,.studioTools)[data-slider]:before{background:var(--tint);box-shadow:inset 0 0 0 1px var(--outline)}
+ :is(#nav,.studioTools,.modeGroup,.tabs)[data-slider]:before{background:var(--tint);box-shadow:inset 0 0 0 1px var(--outline)}
 }
 @media(forced-colors:active){
  [data-slider]:before{outline:2px solid Highlight;outline-offset:-3px}
