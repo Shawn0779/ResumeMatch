@@ -19,11 +19,13 @@ import {Builder} from './builder.tsx'
 import {Dashboard} from './dashboard.tsx'
 import {Writing} from './writing.tsx'
 
+// Supplied by the inline engine in scripts/assemble.mjs.
+declare const scannerClaims: typeof import('../claims.mts')
 async function loadCareer() {
   const source = JSON.parse(document.getElementById('careerTools')!.textContent!)
   const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}))
   try {
-    return (await import(url) as typeof import('./career.tsx')).createTools(React)
+    return (await import(url) as typeof import('./career.tsx')).createTools(React,scannerClaims)
   } finally { URL.revokeObjectURL(url) }
 }
 let tools: ReturnType<typeof loadCareer> | undefined

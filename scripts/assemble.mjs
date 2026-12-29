@@ -44,7 +44,7 @@ const source=`function buildEngine(){
 ${engine}
 return engine
 }
-const {answerFeedback,scan,jobMeta,lines,tailored,workLines,rewriteLine,recommendations,formatChecks,found,sections,titlecase}=buildEngine()
+const {answerFeedback,scan,jobMeta,lines,tailored,workLines,rewriteLine,recommendations,formatChecks,found,sections,titlecase,claims:scannerClaims}=buildEngine()
 ${browser}
 const {directions,excerptDirection,instruction}=BrowserApp
 ${app}`

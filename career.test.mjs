@@ -5,9 +5,11 @@ import {JSDOM} from 'jsdom'
 import * as React from 'react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
-import {scan} from './src/engine.mts'
-import {pairs,rank,start,validate,transferable,followUp,totals} from './src/career.mts'
+import {scan,claims} from './src/engine.mts'
+import {transferPairs} from './src/bullet-review.mts'
+import {pairs,rank,start,validate,followUp,totals} from './src/career.mts'
 
+const transferable=(resume,job)=>transferPairs(resume,job,claims).map(({label,line})=>({label,line}))
 const resume = 'Jordan Lee\nEXPERIENCE\nTrained 14 sales associates to resolve customer requests.\nSKILLS\nSQL, Excel, Tableau'
 const posting = 'Sales Analyst at Example\nRequired qualifications\nAnalyze sales data with SQL and Excel and train the team.'
 const second = 'Product Designer at Studio\nBuild accessible Figma prototypes and run usability testing.'
@@ -88,7 +90,7 @@ test('offline tools load without a network, rank, preserve evidence, confirm rep
   const code=source('index.html')
   assert.equal(code,source('standalone/ResumeMatch.html'))
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
-  const Career=createTools(React)
+  const Career=createTools(React,claims)
   const {window}=new JSDOM('<html><body><div id="root"></div></body></html>',{pretendToBeVisual:true})
   const root=window.document.querySelector('#root')
   globalThis.window=window

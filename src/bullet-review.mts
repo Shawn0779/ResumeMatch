@@ -1,4 +1,6 @@
-import {bullet, hasContact, sections, strong, supportedText} from './claims.mts'
+// The deferred views use the scanner’s existing matchers, including its
+// compiled regular expressions. Keep the rules out of the second bundle.
+type Claims = typeof import('./claims.mts')
 
 type Line = {index:number; line:string}
 export type Finding = Line & {
@@ -15,7 +17,7 @@ const maxLines = 160
 
 // Retain source line numbers, including blank lines. Work in the same units as
 // the draft textarea. An identical sentence may appear under two employers.
-function examples(text:string) {
+function examples(text:string,{bullet,hasContact,sections,strong,supportedText}:Claims) {
   const rows:Line[] = []
   let skip = false
   for (const [index,raw] of text.split('\n').entries()) {
@@ -48,8 +50,9 @@ function similar(a:Set<string>,b:Set<string>) {
   return hits>=5 && 2*hits >= .72*(a.size+b.size)
 }
 
-export function reviewBullets(text:string) {
-  const all = examples(text)
+export function reviewBullets(text:string,claims:Claims) {
+  const {bullet,strong} = claims
+  const all = examples(text,claims)
   const rows = all.slice(0,maxLines)
   const findings:Finding[] = []
   const seen = new Map<string,Line>()
@@ -103,8 +106,9 @@ const bridges = [
 
 // A transfer suggestion must have support in both documents. The two excerpts
 // are prompts for the applicant, not proof of a credential or industry tenure.
-export function transferPairs(r:string,j:string) {
-  const rows = examples(r).slice(0,maxLines).filter(row=>row.line.length<=360)
+export function transferPairs(r:string,j:string,claims:Claims) {
+  const {bullet,supportedText,hasContact,sections} = claims
+  const rows = examples(r,claims).slice(0,maxLines).filter(row=>row.line.length<=360)
     .map(row=>({...row,positive:supportedText(bullet(row.line))}))
   const needs = j.split(/\r?\n|[•▪]|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s && s.length<=480 && !hasContact(s) && !sections.test(s))
     .map(line=>({line,positive:supportedText(line)}))
@@ -113,7 +117,4 @@ export function transferPairs(r:string,j:string) {
     const row = role && rows.find(s=>action.test(s.positive))
     return row ? [{label,index:row.index,line:row.line,need:role.line}] : []
   })
-}
-export function transferable(r:string,j:string) {
-  return transferPairs(r,j).map(({label,line})=>({label,line}))
 }

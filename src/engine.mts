@@ -235,5 +235,6 @@ function scan(resume:string,job:string,today = new Date()):ScanReport{
  return {...report,score:j?score:ats.score,ats}
 }
 
+export * as claims from './claims.mts'
 export {scan, jobMeta, formatChecks, lines, workLines, found, sections, rewriteLine}
 export {answerFeedback, tailored, recommendations, titlecase} from './writing.mts'

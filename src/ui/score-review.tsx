@@ -26,7 +26,7 @@ type SkillProps = {
 }
 type Panel = 'points'|'bullets'|'skills'
 
-export function reviewViews(React:typeof import('react')) {
+export function reviewViews(React:typeof import('react'), claims:typeof import('../claims.mts')) {
   const {useRef,useState,useLayoutEffect,useMemo} = React
   // Reviews expire with their scan. Changing a draft creates a new report,
   // so indices can never refer to skills in a different posting or profile.
@@ -64,8 +64,8 @@ export function reviewViews(React:typeof import('react')) {
     const [panel,setPanel] = useState<Panel>('points')
     const [changes,setChanges] = useState(()=>reviews.get(report) || [])
     const {score,original,metrics,skills} = reviewScore(report,kind,changes)
-    const bullets = useMemo(()=>reviewBullets(resume),[resume])
-    const pairs = useMemo(()=>transferPairs(resume,job),[resume,job])
+    const bullets = useMemo(()=>reviewBullets(resume,claims),[resume])
+    const pairs = useMemo(()=>transferPairs(resume,job,claims),[resume,job])
     const options:[Panel,string][] = [['points','Points'],['bullets','Bullets']]
     if (report.ats.hasJob && skills.length) options.push(['skills','Skills'])
     const title = kind==='match' ? 'Job match' : 'Estimated ATS score'

@@ -2,9 +2,10 @@ import type {Job, Version} from '../workspace-data.mts'
 import type {ScanReport} from '../engine.mts'
 import type {tabSlider} from './tab-slider.mts'
 import {reviewViews, type ScoreProps} from './score-review.tsx'
+import {transferPairs} from '../bullet-review.mts'
 import {pipeline} from '../pipeline.mts'
 import {wordLabel} from '../resume-text.mts'
-import {start, pairs, validate, rank, sharedGaps, transferable, limit, followUp, templates, totals,
+import {start, pairs, validate, rank, sharedGaps, limit, followUp, templates, totals,
   type Mode, type Entry, type Result, type Inputs, type LabCache, type Offer} from '../career.mts'
 
 declare const CAREER_CSS:string
@@ -34,9 +35,9 @@ const fields: [keyof Offer,string][] = [['base','Annual base pay'],['bonus','Exp
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0})
 const choices = ['jobs','resumes'] as const
 
-export function createTools(React:typeof import('react')) {
+export function createTools(React:typeof import('react'), claims:typeof import('../claims.mts')) {
   const {useState,useRef,useEffect,useLayoutEffect} = React
-  const {Modes,ScoreReview,SkillList} = reviewViews(React)
+  const {Modes,ScoreReview,SkillList} = reviewViews(React,claims)
 
   function Lab(props:ToolsProps) {
     const {cache,resume,job,sample,versions} = props
@@ -187,7 +188,7 @@ export function createTools(React:typeof import('react')) {
           const title = entry.name || (mode==='jobs' && report.metadata.title) || (mode==='jobs' ? 'Job ' : 'Resume ')+(index+1)
           const gaps = skills.filter(x=>!x.hit)
           const changes = results[index]!.corrections
-          const cues = transferable(r.text,j.text)
+          const cues = transferPairs(r.text,j.text,claims)
           const launch = ()=>props.open(r.text,j.text,!!(r.sample || j.sample))
           return <section key={index} className="labEntry">
             <div className="labTitle"><span className="iconbox">{position+1}</span>

@@ -68,8 +68,6 @@ export function sharedGaps(mode:Mode,rows:ReturnType<typeof rank>) {
     .map(gap=>({...gap,entries:gap.entries.sort((a,b)=>a-b)}))
 }
 
-export {transferable} from './bullet-review.mts'
-
 export const templates = ['Application update','Interview thank-you','Offer questions']
 export function followUp(job:Pick<Job,'title'|'company'>,name:string,kind:number) {
   const role = (job.title.trim() || '[role]') + (job.company.trim() ? ' at '+job.company.trim() : '')
