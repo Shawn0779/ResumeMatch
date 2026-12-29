@@ -1,3 +1,17 @@
+.coverage{margin:1rem 0}
+.coverage summary{font-weight:600;color:var(--blue);padding:.7rem 0;cursor:pointer}
+.coverage summary{display:flex;gap:.45rem;align-items:center}
+.coverage[open] summary svg{transform:rotate(180deg)}
+.coverage table{width:100%;max-width:35rem;font-size:.9rem;text-align:center;table-layout:fixed;border-spacing:4px;color:var(--muted)}
+.coverage th{font-weight:520;overflow-wrap:anywhere}
+.coverage th:first-child{text-align:left;width:29%}
+.coverage button{width:100%;min-height:44px;border-radius:14px;font-weight:650}
+.coverage .Strong{background:var(--goodBG);color:var(--good)}
+.coverage .Partial{background:var(--warnBG);color:var(--warn)}
+.coverage .Gap{background:var(--badBG);color:var(--bad)}
+.coverage button:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 2px currentColor}
+.coverage button[aria-pressed=true]{text-decoration:underline}
+@media(max-width:415px){.coverage table{font-size:.8rem;border-spacing:2px}}
 #matchReport .chip{white-space:normal;text-align:left;max-width:100%;overflow-wrap:anywhere}
 #matchReport button.chip{min-height:36px}
 #matchReport button.chip:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 1.5px currentColor}

@@ -13,7 +13,7 @@ export function Icon({name, size = 18}: {name: string; size?: number}) {
 }
 
 type Command = 'close' | 'upload' | 'text' | 'removeText' | 'clearJob' | 'paste' | 'backToStudio' | 'reset' | 'demo'
-  | 'edit' | 'track' | 'trackNoLink' | 'save' | 'editJob' | 'allJobs' | 'nav' | 'viewV' | 'restore' | 'delV'
+  | 'edit' | 'track' | 'trackNoLink' | 'save' | 'editJob' | 'calendar' | 'allJobs' | 'nav' | 'viewV' | 'restore' | 'delV'
   | 'learn' | 'atsInfo' | 'print' | 'tool' | 'refresh' | 'practice' | 'undoDraft'
   | 'copy' | 'download' | 'printDraft' | 'polish' | 'generate' | 'suggestRewrite' | 'recheck'
   | 'targetJob' | 'reviewDraft' | 'compare' | 'findIssue' | 'fixIssue' | 'builder' | 'format' | 'readiness' | 'manualJob' | 'board'

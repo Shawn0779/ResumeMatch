@@ -1,15 +1,25 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync, rmSync, symlinkSync, writeFileSync} from 'node:fs'
-import {join} from 'node:path'
+import {mkdirSync,mkdtempSync, rmSync, symlinkSync, writeFileSync} from 'node:fs'
+import {join,dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {checkPagesDirectory,publicFiles} from './scripts/pages-files.mjs'
 
 test('account preflight accepts only the approved static and install files and rejects symlinks', t => {
   const dir=mkdtempSync(join(tmpdir(),'resumematch-pages-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  for (const name of publicFiles) writeFileSync(join(dir,name),'')
+  for (const name of publicFiles) {
+    mkdirSync(dirname(join(dir,name)),{recursive:true})
+    writeFileSync(join(dir,name),'')
+  }
   checkPagesDirectory(dir)
+  const nested=join(dir,'resume-checker','private.json')
+  writeFileSync(nested,'{}')
+  assert.throws(()=>checkPagesDirectory(dir),/Unexpected/)
+  rmSync(nested)
+  symlinkSync(join(dir,'_headers'),nested)
+  assert.throws(()=>checkPagesDirectory(dir),/Unexpected/)
+  rmSync(nested)
   const leftover=join(dir,'unrelated.json')
   writeFileSync(leftover,'{}')
   assert.throws(()=>checkPagesDirectory(dir),/Unexpected/)
@@ -20,10 +30,10 @@ test('account preflight accepts only the approved static and install files and r
   assert.throws(()=>checkPagesDirectory(dir),/Unexpected/)
 })
 
-test('the launch page describes a single free app and publishes only the public homepage', async () => {
+test('the launch page describes a single free app and lists only the public pages', async () => {
   const {readFileSync} = await import('node:fs')
   const {JSDOM} = await import('jsdom')
-  const {account} = await import('./scripts/public-site.mjs')
+  const {account,sections} = await import('./scripts/public-site.mjs')
   const read = name => readFileSync(name,'utf8')
   const doc = new JSDOM(read('index.html')).window.document
   assert.equal(account.protocol,'https:')
@@ -41,11 +51,14 @@ test('the launch page describes a single free app and publishes only the public 
   for (const prefix of ['og:','twitter:']) {
     assert.equal(meta(prefix+'title'),doc.title)
     assert.equal(meta(prefix+'description'),meta('description'))
-    assert.equal(meta(prefix+'image'),new URL('icon-512.png',account).href)
+    assert.equal(meta(prefix+'image'),new URL('match-preview.png',account).href)
   }
+  const preview = readFileSync('match-preview.png')
+  assert.equal(preview.readUInt32BE(16),Number(meta('og:image:width')))
+  assert.equal(preview.readUInt32BE(20),Number(meta('og:image:height')))
   assert.ok(read('robots.txt').includes('Sitemap: '+new URL('sitemap.xml',account)))
   const xml = new JSDOM(read('sitemap.xml'),{contentType:'application/xml'}).window.document
-  assert.deepEqual([...xml.querySelectorAll('loc')].map(el=>el.textContent),[account.href])
+  assert.deepEqual([...xml.querySelectorAll('loc')].map(el=>el.textContent),[account.href,...sections.map(s=>new URL(s,account).href)])
   assert.match(read('404.html'),/name="robots" content="noindex"/)
 })
 

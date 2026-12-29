@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://resumematch-app.pages.dev/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/resume-checker/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/ats-resume-scanner/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/resume-builder/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/cover-letter-generator/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/resume-examples/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/interview-preparation/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/linkedin-profile/</loc></url>
+  <url><loc>https://resumematch-app.pages.dev/about/</loc></url>
 </urlset>

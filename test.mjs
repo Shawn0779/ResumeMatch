@@ -589,7 +589,7 @@ test('the footer keeps the bold credit outside the three icon-only profile links
  const footer=html.match(/<footer>[\s\S]*?<\/footer>/)[0]
  assert.match(footer,/<div class="creator">\s*<span>Made by <strong>Shawn Takhirov<\/strong><\/span>/)
  const profiles={GitHub:'https://github.com/Shawn0779',LinkedIn:'https://www.linkedin.com/in/shawntakhirov/',Instagram:'https://www.instagram.com/shawnsh00ter/'}
- const links=[...footer.matchAll(/<a ([^>]+)>([\s\S]*?)<\/a>/g)]
+ const links=[...footer.split('<span class="flinks">')[0].matchAll(/<a ([^>]+)>([\s\S]*?)<\/a>/g)]
  assert.equal(links.length,3)
  for(const [service,url] of Object.entries(profiles)){
   const link=links.find(([,attrs])=>attrs.includes('href="'+url+'"'))
@@ -1110,17 +1110,30 @@ test('React report filters requirements, reveals supporting text, and releases t
  const host=container.querySelector('#matchReport')
  const report=ui.s.report
  const incomplete=report.evidence.filter(item=>item.status!=='Strong')
- assert.equal(host.querySelectorAll('details').length,report.evidence.length)
+ const map=host.querySelector('.coverage')
+ map.querySelector('summary').click()
+ const counts=Array.from(map.querySelectorAll('button'))
+ assert.equal(counts.reduce((sum,b)=>sum+Number(b.textContent),0),report.evidence.length)
+ const gap=counts.find(b=>b.getAttribute('aria-label').startsWith('Required · Gap'))
+ assert.ok(gap)
+ gap.click()
+ await rendered(host,()=>gap.getAttribute('aria-pressed')==='true')
+ const selected=[...host.querySelectorAll('.requirement')]
+ assert.equal(selected.length,Number(gap.textContent))
+ assert.ok(selected.every(row=>row.querySelector('.Required') && row.querySelector('.Gap')))
+ gap.click()
+ await rendered(host,()=>gap.getAttribute('aria-pressed')==='false')
+ assert.equal(host.querySelectorAll('details.requirement').length,report.evidence.length)
  const filter=host.querySelector('.evidenceHeader button')
  assert.ok(filter)
  filter.click()
  await new Promise(resolve=>setImmediate(resolve))
  assert.equal(filter.getAttribute('aria-pressed'),'true')
- assert.equal(host.querySelectorAll('details').length,incomplete.length)
+ assert.equal(host.querySelectorAll('details.requirement').length,incomplete.length)
  assert.equal(host.querySelector('.tag.Strong'),null)
  filter.click()
  await new Promise(resolve=>setImmediate(resolve))
- assert.equal(host.querySelectorAll('details').length,report.evidence.length)
+ assert.equal(host.querySelectorAll('details.requirement').length,report.evidence.length)
 
  ui.chooseTab(1)
  const skill=[...host.querySelectorAll('button.chip')].find(b=>b.textContent==='Figma')
@@ -1706,7 +1719,7 @@ test('priority filters, role signals and qualification details are available in 
  preferred.click()
  await rendered(host,()=>preferred.getAttribute('aria-pressed')==='true')
  assert.equal(host.querySelectorAll('.requirement').length,1)
- assert.match(host.querySelector('summary').textContent,/Tableau/)
+ assert.match(host.querySelector('.requirement summary').textContent,/Tableau/)
  assert.equal(required.getAttribute('aria-pressed'),'false')
  ui.chooseTab(1)
  assert.match(host.textContent,/Shown in useSQL/)
@@ -1775,4 +1788,28 @@ test('live changes follow the latest draft and leave the native editor mounted',
  assert.equal(ui.main.querySelector('#draft'),editor)
  assert.match(ui.main.querySelector('.liveComparison').textContent,/Newly matched SQL/)
  assert.match(ui.main.querySelector('.liveComparison mark').textContent,/47 hours/)
+})
+
+test('the calendar controls download one chosen follow-up or every open follow-up including rows below the dashboard limit',async()=>{
+ const ui=runInFixture()
+ ui.s.jobs=Array.from({length:7},(_,n)=>({
+   title:'Support '+n,id:'job'+n,date:'2026-12-01',next:'2027-01-0'+(n+1),
+   company:'Example',notes:'Private notes',stage:n===6?'Closed':'Applied'
+ }))
+ ui.go('jobs')
+ const single=ui.main.querySelector('[data-act="calendar"][data-value="job3"]')
+ assert.ok(single)
+ assert.equal(ui.main.querySelector('[data-act="calendar"][data-value="job6"]'),null)
+ await ui.action(single.dataset.act,single.dataset.value)
+ ui.go('dashboard')
+ const all=ui.main.querySelector('[data-act="calendar"]')
+ assert.match(all.textContent,/Export all follow-ups \(6\)/)
+ await ui.action(all.dataset.act)
+ const [one,many]=ui.downloads
+ assert.match(one.type,/^text\/calendar/)
+ assert.match(one.name,/\.ics$/)
+ const text=await one.text()
+ assert.match(text,/Support 3/)
+ assert.doesNotMatch(text,/Support 0|Private notes/)
+ assert.equal((await many.text()).split('BEGIN:VEVENT').length-1,6)
 })

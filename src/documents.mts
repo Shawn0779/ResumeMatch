@@ -2,6 +2,7 @@ import type {Appearance} from './resume-style.mts'
 import {resumeLimitMB, resumeCharacterLimit, minTextCharacters} from './resume-text.mts'
 import {pdfText, type PdfModules} from './pdf.mts'
 import {docx, unzipWord, wordText} from './word.mts'
+import {calendar} from './calendar.mts'
 import type {Workspace} from './workspace-data.mts'
 
 const chunkSize = 64 * 1024
@@ -88,6 +89,13 @@ function saveFile(bytes: BlobPart, name: string, mime: string) {
 export function downloadDoc(text: string, name: string, notify: (message: string) => void, style?: Appearance) {
   if (!text.trim()) return notify('Enter some text to download.')
   saveFile(docx(text,style), 'ResumeMatch-' + name + '.docx', wordMime)
+}
+
+export function downloadCalendar(jobs: Workspace['jobs'], notify:(message:string)=>void) {
+  const text=calendar(jobs)
+  if (!text) return notify('Set a valid follow-up date on an open job first.')
+  saveFile(text,'ResumeMatch-follow-ups.ics','text/calendar;charset=utf-8')
+  notify('Import the .ics file into Apple Calendar or Google Calendar.')
 }
 
 export function downloadBackup({ver, jobs}: Workspace, date: string) {

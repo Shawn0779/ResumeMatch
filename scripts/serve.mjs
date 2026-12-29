@@ -3,10 +3,14 @@ import {readFileSync} from 'node:fs'
 import {appFiles} from './pages-files.mjs'
 const config=readFileSync(new URL('../pages/firebase.web.json',import.meta.url))
 const html=readFileSync(new URL('../pages/index.html',import.meta.url))
-const types = {png:'image/png',js:'application/javascript',webmanifest:'application/manifest+json',
+const types = {css:'text/css',png:'image/png',js:'application/javascript',webmanifest:'application/manifest+json',
  json:'application/json',txt:'text/plain',xml:'application/xml',html:'text/html; charset=utf-8'}
 const server=createServer((req,res)=>{
- const file=req.url.split('?')[0].slice(1)
+ let file=req.url.split('?')[0].slice(1)
+ if(file && appFiles.includes(file+'/index.html')){
+  res.writeHead(301,{Location:'/'+file+'/'});res.end();return
+ }
+ if(file.endsWith('/')) file+='index.html'
  if(['offline','offline.html'].includes(file)&&['GET','HEAD'].includes(req.method)){
   res.writeHead(200,{'Content-Type':types.html,'Content-Disposition':'attachment; filename="ResumeMatch.html"'})
   res.end(req.method==='HEAD'?undefined:readFileSync(new URL('../pages/offline.html',import.meta.url)));return

@@ -79,7 +79,11 @@ Run `npm run pages` to build `ResumeMatch-Cloudflare.zip`. The [allowlist](./scr
 
 ### Launch and custom domains
 
-The [public site settings](./scripts/public-site.mjs) define the account homepage used for canonical links, sharing, app metadata, the sitemap and production checks. GitHub Pages remains a guest workspace under `/ResumeMatch/`. The sitemap lists only the public homepage. Saved work has no public URL.
+The [public site settings](./scripts/public-site.mjs) define the account homepage used for canonical links, sharing, app metadata, the sitemap and production checks. GitHub Pages remains a guest workspace under `/ResumeMatch/`. The sitemap contains the homepage, six application guides, the LinkedIn editor and About. Saved work has no public URL.
+
+Edit the public pages under `src/guides/`. The build generates a directory with an index file for each entry and a shared `guides.css`. Commit the generated pages alongside the sources. Only declared directories with a single regular index file are allowed in the account package. The social preview chart is stored in `.github/match-preview.svg` and rendered at 1200 × 630 as `match-preview.png`. Keep its values aligned with the sample report.
+
+The public entry fragments open the builder, a fresh scanner or a specific sample tool. These fragments never supply resume text. Calendar export uses date-only events for open jobs. It includes job identifiers, titles, companies and dates. No account credentials, application notes or resume contents are included. See [the pilot plan](./TESTING.md) for manual checks.
 
 1. Before changing the hostname, confirm ownership and connect it to the existing Cloudflare Pages project. Keep the original addresses active. Browser storage is specific to each origin. [Export guest and device work](./README.md#move-your-work-to-another-browser) before switching.
 2. Check HTTPS and add the verified hostname to the existing Firebase project's authorized domains. Test Google sign-in, sign-out and sync with a dedicated account on the new hostname.

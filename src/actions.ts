@@ -137,6 +137,7 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
     case 'board': s.board = true; s.search = ''; s.filter = 'All'; go('jobs'); return
     case 'jobView': s.board = v === 'board'; s.filter = 'All'; bindRecords(); return
     case 'filter': s.filter = v; go('jobs', false); return
+    case 'calendar': Documents.downloadCalendar(v ? s.jobs.filter(job=>job.id===v) : s.jobs,notify); return
     case 'allJobs': s.filter = 'All'; s.search = ''; go('jobs', s.page !== 'jobs'); return
     case 'rememberScan': withCurrentScore(toggleRemember); return
     case 'signIn': showAccount(); return
@@ -183,7 +184,21 @@ async function loadHostAccount(): Promise<void> {
   } catch { notify('Account service unavailable. You can keep using the local tools.') }
 }
 
+// Only explicit public entry points. A fragment never supplies user text.
+const publicWeb = !localPython && /^https?:$/.test(location.protocol) && document.querySelector('link[rel="canonical"]')
+const guideStart = publicWeb && /^#(build|sample|letter|interview|rewrite|scan)$/.exec(location.hash)?.[1]
 if (standalone) readData()
 go('scan', false)
 if (standalone) configureAccounts()
 else loadHostAccount()
+if (publicWeb) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.flinks a')) {
+    link.href = './'+link.pathname.slice(1)+link.hash
+  }
+  if (guideStart) {
+    history.replaceState(null,'',location.pathname+location.search)
+    if (guideStart === 'build') void action('builder')
+    else if (guideStart !== 'scan') analyze({r:demoResume,j:demoJob,mode:'text',sample:true},undefined,
+      guideStart === 'letter' || guideStart === 'interview' || guideStart === 'rewrite' ? guideStart : 'match')
+  }
+}
