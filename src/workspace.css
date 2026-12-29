@@ -10,6 +10,9 @@
 .scorepanel,.overall,.ring,.ring>div{display:flex;align-items:center}
 .scorepanel{padding:28px 32px;gap:6%}.overall{gap:23px;flex:1}
 .overall p{margin:5px 0 10px}
+.overall .scoreDetails{border-radius:24px;padding:6px 12px;background:var(--inset);min-height:44px}
+.overall .scoreDetails:disabled{color:var(--muted)}
+.overall .scoreDetails:enabled:hover{background-color:var(--selected)}
 .ring{background:conic-gradient(var(--bar) 0%,var(--ringEnd) var(--pct),var(--track) var(--pct));width:137px;aspect-ratio:1;border-radius:50%;justify-content:center;flex-shrink:0}
 .ring>div{background:var(--surface);border-radius:50%;width:calc(100% - 21px);height:calc(100% - 21px);justify-content:center;gap:3px}.ring strong{letter-spacing:-.06em;font-size:2.85rem}.ring small{margin-top:17px}
 .bars{flex:1;display:grid;gap:13px}.baritem{display:grid;grid-template-columns:150px 1fr 46px;align-items:center;gap:14px;font-size:.91rem;color:var(--secondary)}

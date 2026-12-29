@@ -49,22 +49,26 @@ export function rank(results:Result[]) {
   }).sort((a,b)=>b.score-a.score || a.index-b.index)
 }
 
-// These prompts point to real lines for review. They never create a claim or
-// contribute to a match score, even if two industries share a vocabulary.
-const bridges = [
-  ['Coaching',/\b(?:mentored|trained|taught|coached|onboarded)\b/i,/\b(?:training|teach|coach|mentor|onboarding)\w*\b/i],
-  ['Customer support',/\b(?:resolved|de-escalated|assisted|helped)\b.{0,70}\b(?:customers?|patients?|clients?|guests?)\b/i,/\b(?:customer|client|patient|guest|service|support)\w*\b/i],
-  ['Coordination',/\b(?:scheduled|organized|coordinated|planned)\b/i,/\b(?:schedul\w*|coordinat\w*|logistics|project management|operations)\b/i],
-  ['Analysis',/\b(?:measured|analyzed|analysed|tracked|audited|investigated)\b/i,/\b(?:metrics|trends|reporting|analy\w*|insights)\b/i],
-  ['Communication',/\b(?:presented|explained|documented|demonstrated)\b/i,/\b(?:communications?|present\w*|stakeholders?|documentation)\b/i]
-] as const
-export function transferable(r:string,j:string) {
-  const lines = r.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length>=20 && s.length<=360)
-  return bridges.flatMap(([label,action,need])=>{
-    const line = need.test(j) && lines.find(s=>action.test(s))
-    return line ? [{label,line}] : []
-  })
+// Row numbers are the original input numbers, even after a rank change.
+export function sharedGaps(mode:Mode,rows:ReturnType<typeof rank>) {
+  const top = rows[0]
+  if (!top) return []
+  const gaps = new Map<string,{label:string; entries:number[]; required:number}>()
+  for (const row of rows) {
+    for (const {label,hit,priority} of row.skills) {
+      if (mode==='jobs' ? hit : !hit || !top.skills.some(s=>s.label===label && !s.hit)) continue
+      const gap = gaps.get(label) ?? {label,entries:[],required:0}
+      gap.entries.push(row.index+1)
+      if (priority==='Required') gap.required++
+      gaps.set(label,gap)
+    }
+  }
+  return [...gaps.values()].filter(gap=>mode==='resumes' || gap.entries.length>=2)
+    .sort((a,b)=>b.required-a.required || b.entries.length-a.entries.length)
+    .map(gap=>({...gap,entries:gap.entries.sort((a,b)=>a-b)}))
 }
+
+export {transferable} from './bullet-review.mts'
 
 export const templates = ['Application update','Interview thank-you','Offer questions']
 export function followUp(job:Pick<Job,'title'|'company'>,name:string,kind:number) {

@@ -181,7 +181,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   .coverage button,.company,.opt,.relatedMode,.tag,.chip,.soft,.danger,.iconbox,.counts .selected{
     background-image:linear-gradient(145deg,var(--glint),transparent 55%,var(--well))
   }
-  .panel .tools>.link,.contextLine .link,.dash .row .link,.evidenceFilters button,.compareOptions .link,.quickpaste{
+  .overall .scoreDetails,.panel .tools>.link,.contextLine .link,.dash .row .link,.evidenceFilters button,.compareOptions .link,.quickpaste{
     padding-inline:10px;border-radius:32px;background-color:var(--well);box-shadow:var(--inner-rim)
   }
   .panel .tools>.link:hover,.contextLine .link:hover,.dash .row .link:hover{background-color:var(--selected)}

@@ -27,6 +27,14 @@ The report, resume, cover letter, interview prep and action plan share one appli
 
 The estimated ATS score is a text-based ResumeMatch rubric. A resume-only scan counts up to 35 points for structure, 40 for distinct work examples, action verbs and results, and 25 for clarity. With a job posting, the estimate combines 70% job match with 30% resume checks. An employer's parser and ranking rules can differ. The score cannot predict an interview.
 
+### Score review
+
+Open **Review my score** from Match report or Resume review. The **Points** view uses the active scan’s category weights. It distributes rounding across categories so the gap equals 100 minus the displayed score. **Skills** appears when the scan includes a posting with identified skills. A correction recalculates skill coverage for that review. It never changes the source report or the saved application.
+
+**Bullets** checks up to 160 work examples for repetition, similar phrasing, vague openings and long lines. It retains original line numbers, including blank lines, so duplicate text can be selected unambiguously. Transfer suggestions pair an action with a related phrase in the posting. These suggestions do not affect scoring.
+
+`score-review.test.mjs` checks point totals, review isolation, source indices, comparison gaps and accessibility of the three panels in the assembled app.
+
 ### Qualification matching
 
 The browser worker and the inline fallback call the same TypeScript engine. The Python service remains optional. Matching uses English text and runs locally without a network request.
@@ -139,7 +147,7 @@ Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/
 
 - `npm run audit` runs axe-core in a simulated DOM across the scanner, resume builder, match report, application checklist, resume format, required filter, skill evidence, resume editor, live changes, mock interview, dashboard, tracker, job form, board, versions, security dialog, Match Lab, follow-up editor and offer comparison. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the gzipped public page at 205 KiB. The standalone gzip limit is 750 KiB. Keyboard, screen reader and physical device tests still matter.
 - The build includes Lucide icons referenced by literal name in the compiled scripts. Add a literal for each new icon and cover the view in the audit, which checks for empty icon markup.
-- Match Lab and the two dashboard sheets share a deferred React module in the web, standalone and Worker builds. The build embeds the module and its scoped styles as inert JSON. Opening a tool imports it through a short-lived Blob URL with the existing React runtime. Only application code enters the Blob. The lab calls the regular scan worker sequentially, retains comparisons in memory and discards them on workspace changes. No extra storage or service worker routes are needed.
+- Score review, Match Lab and the two dashboard sheets share a deferred React module in the web, standalone and Worker builds. The build embeds the module and its scoped styles as inert JSON. Opening a tool imports it through a short-lived Blob URL with the existing React runtime. Only application code enters the Blob. The lab calls the regular scan worker sequentially, retains comparisons in memory and discards them on workspace changes. No extra storage or service worker routes are needed.
 - The workspace and public guides share the palette and rim filter in `src/ui/lens.svg`. Keep optical effects outside print styles and respect reduced motion, reduced transparency, increased contrast and forced colors.
 - The offline page keeps the PDF reader in an inert JSON block after the startup script. The browser reads this block only on a PDF import. All document readers still work without a separate download.
 - `npm run pages` rebuilds the Cloudflare ZIP. Use the intended public Firebase configuration for the account edition. A checkout without those settings creates a device-only package.

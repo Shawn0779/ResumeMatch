@@ -151,7 +151,7 @@ function atsReview(text:string,report:Match,hasJob:boolean){
  const structure=8*Number(email)+7*Number(phone)+12*Number(headings)+8*Number(scannable)
  const impact=5*Math.min(3,work.length)+Math.round(12*actions/Math.max(3,work.length))+Math.round(13*Math.min(1,measured/2))
  const clarity=7*Number(passed('Length'))+6*Number(passed('Concise writing'))+6*Number(!duplicate)+6*Number(!(padding||wordy))
- return {...scoreResume(structure,impact,clarity,hasJob?report.score:null),items,hasJob}
+ return {...scoreResume(structure,impact,clarity,hasJob?report.score:null),items,hasJob,work:{count:work.length,actions,measured}}
 }
 
 function scan(resume:string,job:string,today = new Date()):ScanReport{

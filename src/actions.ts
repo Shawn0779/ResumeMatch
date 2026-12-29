@@ -59,7 +59,7 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
       return
     }
     case 'reviewDraft': reviewDraft(false, true); return
-    case 'atsInfo': atsInfo(); return
+    case 'scoreDetails': scoreDetails(); return
     case 'reviewFilter': filterReview(v); return
     case 'findIssue': handleSuggestion(v, false); return
     case 'fixIssue': handleSuggestion(v, true); return

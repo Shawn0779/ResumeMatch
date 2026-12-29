@@ -14,7 +14,7 @@ export function Icon({name, size = 18}: {name: string; size?: number}) {
 
 type Command = 'lab' | 'follow' | 'offers' | 'close' | 'upload' | 'text' | 'removeText' | 'clearJob' | 'paste' | 'backToStudio' | 'reset' | 'demo'
   | 'edit' | 'track' | 'trackNoLink' | 'save' | 'editJob' | 'calendar' | 'allJobs' | 'nav' | 'viewV' | 'restore' | 'delV'
-  | 'learn' | 'atsInfo' | 'print' | 'tool' | 'refresh' | 'practice' | 'undoDraft'
+  | 'learn' | 'scoreDetails' | 'print' | 'tool' | 'refresh' | 'practice' | 'undoDraft'
   | 'copy' | 'download' | 'printDraft' | 'polish' | 'generate' | 'suggestRewrite' | 'recheck'
   | 'targetJob' | 'reviewDraft' | 'compare' | 'findIssue' | 'fixIssue' | 'builder' | 'format' | 'readiness' | 'manualJob' | 'board'
 
@@ -74,7 +74,9 @@ export function ScoreCard({kind, title, score, metrics, original, description, p
         {original !== null && <p>{!ats && 'Draft · '}<span className={'scoreChange ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : '')}>
           {delta > 0 ? '+' : ''}{delta} from original ({original})
         </span></p>}
-        <Action action={ats ? 'atsInfo' : 'learn'} icon="info">How scoring works</Action>
+        <button type="button" className="link scoreDetails" data-act="scoreDetails" disabled={pending}>
+          <Icon name="chart-no-axes-column" size={17}/>Review my score
+        </button>
       </div>
     </div>
     <div className="bars">
