@@ -60,7 +60,7 @@ These scores assess the implemented code against the brief. They are design judg
 | Navigation | Floating toolbar with a translucent center, edge highlights and backdrop saturation. A solid surface replaces glass with reduced transparency or higher contrast. | No scrim. The active section remains visible. |
 | Upload and job cards | Refractive panes with recessed fields and a soft edge highlight | Both inputs remain equally accessible. |
 | Report, editor and job rows | Translucent panels with a quieter finish on repeated rows | The finding and supporting line stay together. |
-| Primary action | Tinted blue glass with a moving highlight | Press brightness changes immediately. |
+| Primary action | Tinted blue glass with a fixed rim | Pressing darkens the button. Hovering adds no light. |
 | Help, settings and edit sheets | A translucent rim, high-opacity reading area and 72 px shadow | One dark scrim. Reuse the open sheet when navigating settings. |
 
 ### Appearance

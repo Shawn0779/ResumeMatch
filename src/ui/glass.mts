@@ -66,14 +66,7 @@ export function glassBar(bar:HTMLElement) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = document.createElement('canvas')
   const filters = new Map<string,SVGFilterElement>()
-  let frame = 0, shine = 0
-  let lit: HTMLElement | null = null
-  function clearGleam() {
-    cancelAnimationFrame(shine)
-    shine = 0
-    lit?.style.removeProperty('--gleam')
-    lit = null
-  }
+  let frame = 0
 
   // Share one displacement texture per silhouette. Never read page pixels or
   // rasterize text. The source graphic for each filter is the live backdrop.
@@ -109,7 +102,6 @@ export function glassBar(bar:HTMLElement) {
   function update() {
     cancelAnimationFrame(frame)
     if (opaque.matches || motion.matches) {
-      clearGleam()
       for (const key of filters.keys()) root.style.removeProperty('--'+key)
       return
     }
@@ -125,31 +117,8 @@ export function glassBar(bar:HTMLElement) {
   if (supportsLens) {
     new ResizeObserver(resize).observe(bar)
     new MutationObserver(resize).observe(bar,{attributes:true,attributeFilter:['data-compact']})
+    opaque.addEventListener?.('change',update)
+    motion.addEventListener?.('change',update)
     update()
   }
-  // Delegate highlights so newly opened sheets and React views need no setup.
-  const reset = ()=>{
-    clearGleam()
-    if (supportsLens) update()
-  }
-  opaque.addEventListener?.('change',reset)
-  motion.addEventListener?.('change',reset)
-  let pointerX = 0
-  function reflect(event:PointerEvent) {
-    if (motion.matches || opaque.matches || !event.isPrimary) return
-    const next = (event.target as Element).closest<HTMLElement>('.bar,.modeGroup,.profile,.smallMode,.round,.btn,.primary,.soft,.card,.studioTools,.tabs,.toggleGroup,.issueFilters,.privacyList button,.linkDrop,dialog,.sample,.flinks')
-    if (lit!==next) { clearGleam(); lit = next }
-    if (!lit) return
-    pointerX = event.clientX
-    if (!shine) shine = requestAnimationFrame(()=>{
-      shine = 0
-      if (lit) lit.style.setProperty('--gleam',pointerX-lit.getBoundingClientRect().left+'px')
-    })
-  }
-  document.addEventListener('pointermove',reflect,{passive:true})
-  document.addEventListener('pointerdown',reflect,{passive:true})
-  document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')clearGleam()})
-  document.addEventListener('pointerleave',clearGleam)
-  document.addEventListener('pointercancel',clearGleam)
-  window.addEventListener('blur',clearGleam)
 }

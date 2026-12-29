@@ -20,7 +20,6 @@
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .bar:before{
     background:
-      radial-gradient(180px 40px at var(--gleam,23%) 0%,var(--glint),transparent),
       linear-gradient(175deg,var(--well),transparent 45%,var(--well)),
       linear-gradient(transparent,var(--head) 11px,var(--head) calc(100% - 10px),transparent);
     box-shadow:var(--glass-shadow),inset 0 0 0 1px var(--glass-edge),inset 0 2px 3px var(--glint),inset 0 -3px 5px #4f74ab24;
@@ -30,8 +29,7 @@
 }
 .bar:after{
   padding:1.4px;
-  background:radial-gradient(210px 80px at var(--gleam,24%) 0%,var(--glint),transparent),
-    linear-gradient(158deg,var(--glass-top),transparent 26% 70%,var(--glass-top)),
+  background:linear-gradient(158deg,var(--glass-top),transparent 26% 70%,var(--glass-top)),
     linear-gradient(17deg,transparent 27%,var(--glass-top) 48%,transparent 65%);
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude
@@ -106,8 +104,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   .bar .modeGroup,.modeGroup.fullModes,.bar :is(.smallMode,.profile),.round,.toggleGroup,.issueFilters,.linkDrop,
   .studioTools.panel,.studioPage .tabs,.flinks,.analyze .sample,.card,.panel,.btn,.drop .btn,.counts button:not(.selected),
   .templateChoices button:not([aria-pressed=true]),.privacyList .btn,.boardCard,dialog[open],.googleBtn:enabled,#saveState:not(.issue){
-    background:radial-gradient(135px 22px at var(--gleam,25%) 0,var(--glint),transparent),
-      linear-gradient(155deg,var(--glint),transparent 31% 70%,var(--well)),var(--head);
+    background:linear-gradient(155deg,var(--glint),transparent 31% 70%,var(--well)),var(--head);
     box-shadow:var(--glass-shadow),inset 0 1px 1px var(--glass-top),inset 0 -2px 4px var(--glass-edge),inset 1px 0 var(--glint);
     border-color:var(--glass-edge)
   }
@@ -136,17 +133,14 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
     box-shadow:inset 0 1.5px 1px var(--glass-top),inset 0 -2px 3px var(--glass-edge),0 2px 4px var(--well)
   }
   button.primary,.analyze .primary,.bar #signIn{
-    background:radial-gradient(ellipse 48% 35% at var(--gleam,32%) 0,#ffffff52,transparent),
-      linear-gradient(125deg,#1844cded,#204ed9f7 56%,#3438c8ed);
+    background:linear-gradient(125deg,#1844cded,#204ed9f7 56%,#3438c8ed);
     box-shadow:inset 0 1.5px 1px #ffffff8c,inset 0 -3px 5px #04168363,inset 1px 0 2px #ffffff73,0 5px 14px -5px #123cdd91;
     border-color:#284ed2a6
   }
-  button.primary:enabled:hover:not([data-press]){filter:brightness(1.04)}
   .linkDrop:is(:focus-within,.over){border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
   .btn:enabled:hover,.privacyList .btn:hover,.round:hover{background-color:var(--tint);color:var(--blue)}
   dialog[open]{
-    background:radial-gradient(180px 30px at var(--gleam,22%) 0,var(--glint),transparent),
-      linear-gradient(90deg,var(--well),var(--sheet) 12px,var(--sheet) calc(100% - 12px),var(--well));
+    background:linear-gradient(90deg,var(--well),var(--sheet) 12px,var(--sheet) calc(100% - 12px),var(--well));
     box-shadow:var(--dialogShadow),inset 0 1px 2px var(--glass-top),inset 0 -3px 6px var(--glass-edge);
     backdrop-filter:blur(8px) saturate(155%) var(--sheet-lens,)
   }
