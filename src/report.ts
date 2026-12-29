@@ -29,25 +29,28 @@ function inputField(label: string, id: string, value = '', p = '', type = 'text'
   return `<label>${label}<input class="input" type="${type}" id="${id}" value="${h(value)}" maxlength="${max}" placeholder="${h(p)}" ${req ? 'required' : ''}></label>`
 }
 
-// Undo is scoped to one draft, never saved with a version.
-const revisions = new WeakMap<DraftEntry, DraftEntry>()
+let editorRevision = 0
 function commitDraft(text: string, source: string): void {
   const previous = draft()
-  const next: DraftEntry = {text, source}
-  revisions.set(next, previous)
-  revisions.delete(previous)
-  s.drafts[draftTool()] = next
+  s.drafts[draftTool()] = BrowserApp.rememberEdit(previous, {text, source})
   go('studio', false)
   saveDraftChanges()
 }
 
-function undoDraft(): void {
-  const previous = revisions.get(draft())
-  if (!previous) return
-  s.drafts[draftTool()] = previous
-  go('studio', false)
+function restoreEdit(redo: boolean): void {
+  if (s.page !== 'studio' || s.tool === 'match' || dialog.open) return
+  const next = BrowserApp.stepDraft(draft(), redo)
+  if (!next) return
+  cancelScan()
+  s.drafts[draftTool()] = next
+  editorRevision++
+  if (s.tool === 'rewrite') {
+    reviewPhase = null
+    reviewDraft()
+  } else renderWriting()
   saveDraftChanges()
-  notify('Previous draft restored.')
+  $('#draft')?.focus({preventScroll:true})
+  notify(redo ? 'Edit redone.' : 'Edit undone.')
 }
 
 // The report is a view, never a fifth document stored alongside the drafts.
@@ -152,7 +155,7 @@ function renderReview(): void {
     onDraft: updateDraft,
     filter: reviewFilter,
     phase: reviewPhase || 'ready',
-    undo: revisions.has(doc),
+    ...BrowserApp.historyState(doc), revision: editorRevision,
     ai: !!(s.access.cloud || globalThis.LanguageModel)
   })
 }
@@ -285,7 +288,7 @@ function renderWriting(): void {
   pageView.write(studioProps(), {
     tool, icon: iconName, title,
     details: {title: s.details.title ?? '', company: s.details.company ?? '', name: s.details.name ?? '', detail: s.details.detail ?? ''},
-    draft: doc, undo: revisions.has(doc),
+    draft: doc, ...BrowserApp.historyState(doc), revision: editorRevision,
     ai: !!(s.access.cloud || globalThis.LanguageModel), cloud: s.access.cloud,
     onDraft: updateDraft, onDetail: updateDetail
   })
@@ -298,14 +301,17 @@ function updateDetail(key: keyof AppState['details'], value: string): void {
   saveDraftChanges()
 }
 
-function updateDraft(text: string): void {
-  cancelScan()
+function updateDraft(text: string, type: string, end: number): void {
   const previous = draft()
-  const next: DraftEntry = {text, source: 'Edited draft'}
-  // Resume edits use the textarea's own undo stack after the next keystroke.
-  if (s.tool !== 'rewrite' && revisions.has(previous)) revisions.set(next, revisions.get(previous)!)
-  s.drafts[draftTool()] = next
-  if (s.tool === 'rewrite') reviewDraft(true)
+  if (previous.text === text) return
+  cancelScan()
+  const {undo,redo} = BrowserApp.historyState(previous)
+  s.drafts[draftTool()] = BrowserApp.rememberEdit(previous, {text,source:'Edited draft'}, type, end)
+  // A new edit ends the redo branch even while the previous scan is pending.
+  if (s.tool === 'rewrite') {
+    if (redo || !undo) reviewPhase = null
+    reviewDraft(true)
+  } else if (redo || !undo) renderWriting()
   saveDraftChanges()
 }
 

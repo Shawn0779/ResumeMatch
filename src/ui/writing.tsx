@@ -1,6 +1,6 @@
 import type {Draft} from '../workspace-data.mts'
 import type {ApplicationDetails} from '../writing.mts'
-import {useEditor} from './editor.tsx'
+import {useEditor, EditControls, type EditorProps} from './editor.tsx'
 import {Action, ExportTools, Icon, PolishTools} from './shared.tsx'
 
 const descriptions = {
@@ -9,16 +9,14 @@ const descriptions = {
   improve: 'Work through the highest-impact changes first. Only add details you can verify.'
 }
 
-type Props = {
+type Props = EditorProps & {
   tool: keyof typeof descriptions
   icon: string
   title: string
   details: ApplicationDetails
   draft: Draft
-  undo: boolean
   ai: boolean
   cloud: boolean
-  onDraft: (text: string) => void
   onDetail: (key: keyof ApplicationDetails, text: string) => void
 }
 
@@ -28,8 +26,8 @@ const fields = [
   ['name', 'Your name', 'Full name']
 ] as const
 
-export function Writing({tool, icon, title, details, draft, undo, ai, cloud, onDraft, onDetail}: Props) {
-  const editor = useEditor(draft.text, onDraft)
+export function Writing({tool, icon, title, details, draft, undo, redo, revision, ai, cloud, onDraft, onDetail}: Props) {
+  const editor = useEditor(draft.text, onDraft, revision)
   return <div className="studioWrap">
     <div className="sidebar">
       <div className="panel details">
@@ -58,7 +56,7 @@ export function Writing({tool, icon, title, details, draft, undo, ai, cloud, onD
       </div>}
       <div className="row editBar">
         <span id="draftCount" className="meta">{editor.count}</span>
-        <div className="tools">{undo && <Action action="undoDraft" icon="rotate-ccw">Undo change</Action>}</div>
+        <EditControls undo={undo} redo={redo}/>
       </div>
       <textarea {...editor.input}
         placeholder="Include detailed work or project bullets on your resume to create a rewrite, or type your own here."/>

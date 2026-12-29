@@ -6,12 +6,14 @@ import * as React from 'react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import axe from 'axe-core'
-import {scan} from './src/engine.mts'
+import {scan,claims} from './src/engine.mts'
 import {combinedScore} from './src/scoring.mts'
 import {reviewScore} from './src/score-review.mts'
-import {reviewBullets,transferPairs} from './src/bullet-review.mts'
+import * as bullets from './src/bullet-review.mts'
 import {rank,sharedGaps} from './src/career.mts'
 
+const reviewBullets=text=>bullets.reviewBullets(text,claims)
+const transferPairs=(resume,job)=>bullets.transferPairs(resume,job,claims)
 const first='• Worked on quarterly sales reports for regional managers.'
 const cv=['','Alex Rivera','Experience',first,'• Trained 12 associates in handling customer requests.',first,
   '• Helped with stock checks and ordering.','Skills','Excel, SQL'].join('\n')
@@ -102,7 +104,7 @@ test('the packaged score sheet supports keyboard-accessible controls, exact-line
   const html=readFileSync('index.html','utf8')
   const source=JSON.parse(html.match(/id="careerTools">(.+?)<\/script>/)[1])
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
-  const Career=createTools(React)
+  const Career=createTools(React,claims)
   const {window}=new JSDOM('<html lang="en"><head><title>ResumeMatch</title></head><body><main><h1>Match Studio</h1><dialog open aria-labelledby="title"><h2 id="title">Score review</h2><div id="root"></div></dialog></main></body></html>',{runScripts:'outside-only',pretendToBeVisual:true})
   globalThis.window=window
   const root=window.document.getElementById('root')

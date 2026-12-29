@@ -1,7 +1,7 @@
 // Only pre-cache public files. Never write responses from a user's requests.
 const home = new URL('./', self.registration.scope)
 const prefix = 'resumematch-public:' + home.pathname + ':'
-const name = prefix + 'a43062d7c714c9d5'
+const name = prefix + '5292bcbf561f2b9d'
 const reader = new URL('./pdf-reader.json', home).href
 const integrity = 'sha256-Y4zbDfShFSW4oJXQmKFeR12UiBR2aWBFCts7D3ObLME='
 const assets = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png']

@@ -108,9 +108,29 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
       return
     }
     case 'refresh': refreshDraft(); return
-    case 'undoDraft': undoDraft(); return
+    case 'undoDraft': case 'redoDraft': restoreEdit(a === 'redoDraft'); return
     case 'practice': practice(); return
     case 'compare': withCurrentScore(compareDraft); return
+    case 'compareVersions': {
+      const names = new Map<string,number>()
+      const versions = s.ver.map(({r,j,drafts,name,date})=>{
+        const label = name+' · '+fmt(date)
+        const count = (names.get(label) || 0)+1
+        names.set(label,count)
+        return {r,j,drafts,name:count===1 ? label : label+' ('+count+')'}
+      })
+      if (s.report) {
+        const current = {r:s.r, j:s.j, drafts:s.drafts, name:'Current scan'}
+        // The first two entries are newest first. Prefer two saved snapshots
+        // when available, otherwise compare the one save to the current scan.
+        if (versions.length === 1) versions.unshift(current)
+        else versions.push(current)
+      }
+      if (versions.length>1) modal('Compare versions', slot=>pageView.compareVersions(slot,{
+        versions, scan:(r,j,done,fail)=>matchInBackground(r,j,done,null,fail), stop:cancelScan
+      }),true)
+      return
+    }
     case 'polish': reviewPolish(); return
     case 'generate': await aiOptions(); return
     case 'aiLocal': case 'aiCloud': await generate(a === 'aiCloud'); return

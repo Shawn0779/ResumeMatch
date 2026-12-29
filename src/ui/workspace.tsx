@@ -6,7 +6,7 @@ import {glassBar} from './glass.mts'
 import {createRoot} from 'react-dom/client'
 import {createPortal, flushSync} from 'react-dom'
 import {IconPaths, type Icons} from './shared.tsx'
-import {SaveVersion, VersionPreview} from './versions.tsx'
+import {SaveVersion, VersionPreview, VersionComparison} from './versions.tsx'
 import {Comparison} from './comparison.tsx'
 import {Scan} from './scan.tsx'
 import {Navigation, Studio, type Page, type StudioProps} from './studio.tsx'
@@ -19,11 +19,13 @@ import {Builder} from './builder.tsx'
 import {Dashboard} from './dashboard.tsx'
 import {Writing} from './writing.tsx'
 
+// Supplied by the inline engine in scripts/assemble.mjs.
+declare const scannerClaims: typeof import('../claims.mts')
 async function loadCareer() {
   const source = JSON.parse(document.getElementById('careerTools')!.textContent!)
   const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}))
   try {
-    return (await import(url) as typeof import('./career.tsx')).createTools(React)
+    return (await import(url) as typeof import('./career.tsx')).createTools(React,scannerClaims)
   } finally { URL.revokeObjectURL(url) }
 }
 let tools: ReturnType<typeof loadCareer> | undefined
@@ -50,6 +52,15 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
   if (nav.parentElement) glassBar(nav.parentElement)
   let navigation: ReactNode = null
   let key = 0
+  // Keep secondary layout rules inert on the scan screen. Moving the template
+  // once preserves the original cascade and works offline without a fetch.
+  function prepareWorkspace() {
+    const template = element.ownerDocument.querySelector<HTMLTemplateElement>('#workspaceStyle')
+    if (template) {
+      element.ownerDocument.getElementById('finish')?.before(template.content)
+      template.remove()
+    }
+  }
   let studio = false
   let body: ReactNode = null
   let dialog: ReactNode = null
@@ -87,6 +98,11 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
       if (sheet) sheetMode = slider
     },
     begin(next: Page) {
+      if (next !== 'scan') {
+        prepareWorkspace()
+        if (element.ownerDocument.readyState === 'loading')
+          element.ownerDocument.addEventListener('DOMContentLoaded',prepareWorkspace,{once:true})
+      }
       studio = next==='studio'
       navigation = createPortal(<Navigation page={next}/>, nav)
       dialog = null
@@ -104,6 +120,7 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
     versions: (props: ComponentProps<typeof History>) => show(<History {...props}/>),
     track: inDialog(TrackDialog),
     compare: inDialog(Comparison),
+    compareVersions: inDialog(VersionComparison),
     builder: inDialog(Builder),
     career: inDialog(Career),
     format: inDialog(FormatDialog),

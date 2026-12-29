@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {JSDOM, VirtualConsole} from 'jsdom'
 import axe from 'axe-core'
+import * as claims from '../src/claims.mts'
 import * as React from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 
@@ -91,6 +92,7 @@ try {
   assert.equal(doc.querySelector('main .hero p').textContent, subtitle)
   w.eval(axe.source)
   assert.equal(doc.querySelector('.skipLink').hash, '#root')
+  assert.ok(doc.querySelector('#workspaceStyle')?.content.querySelector('style'))
   await check('Scanner','#job')
   await click('[data-act="builder"]')
   await check('Resume builder','dialog[open] .builder')
@@ -100,6 +102,8 @@ try {
   assert.ok(doc.querySelector('.builderFooter .link').disabled)
   await click('dialog [data-act="close"]')
   await click('[data-act="demo"]')
+  assert.equal(doc.querySelector('#workspaceStyle'),null)
+  assert.ok(doc.querySelector('#finish').previousElementSibling.textContent.includes('.compareMeasures'))
   await check('Match report','.report')
   await click('.coverage summary')
   await click('.coverage button')
@@ -143,6 +147,12 @@ try {
   await check('Job board','.lane .boardCard')
   await click('nav [data-value="history"]')
   await check('Versions','nav [data-value="history"][aria-current]')
+  await click('[data-act="save"]')
+  doc.querySelector('#saveVer').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}))
+  await click('[data-act="compareVersions"]')
+  for (let i=0;i<10 && !doc.querySelector('.versionCompare .compareMeasures');i++) await new Promise(setImmediate)
+  await check('Version comparison','dialog[open] .versionCompare .compareMeasures')
+  await click('dialog [data-act="close"]')
   await click('header [data-act="profile"]')
   await click('[data-act="security"]')
   await check('Security and data','dialog[open] #backupFile')
@@ -150,7 +160,7 @@ try {
   // and its rendered markup for the optional sheets.
   const source = JSON.parse(doc.getElementById('careerTools').textContent)
   const {createTools} = await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
-  const Career = createTools(React)
+  const Career = createTools(React,claims)
   const sheet = doc.querySelector('dialog')
   for (const [mode,title] of [['lab','Match Lab'],['follow','Draft a follow-up'],['offers','Compare offers']]) {
     const props = {mode,cache:{},versions:[],jobs:[],resume:'',job:'',name:''}
