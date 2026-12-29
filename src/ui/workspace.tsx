@@ -1,3 +1,5 @@
+import * as React from 'react'
+import type {CareerProps} from './career.tsx'
 import {Fragment, type ComponentProps, type ComponentType, type ReactNode} from 'react'
 import {tabSlider, type TabSpring} from './tab-slider.mts'
 import {glassBar} from './glass.mts'
@@ -16,6 +18,28 @@ import {FormatDialog} from './resume-paper.tsx'
 import {Builder} from './builder.tsx'
 import {Dashboard} from './dashboard.tsx'
 import {Writing} from './writing.tsx'
+
+async function loadCareer() {
+  const source = JSON.parse(document.getElementById('careerTools')!.textContent!)
+  const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}))
+  try {
+    return (await import(url) as typeof import('./career.tsx')).createTools(React)
+  } finally { URL.revokeObjectURL(url) }
+}
+let tools: ReturnType<typeof loadCareer> | undefined
+function Career(props: CareerProps) {
+  const [View, setView] = React.useState<ComponentType<CareerProps> | null>()
+  React.useEffect(() => {
+    let active = true
+    tools ??= loadCareer()
+    tools.then(component => { if (active) setView(() => component) }, () => {
+      tools = undefined
+      if (active) setView(null)
+    })
+    return () => { active = false }
+  }, [])
+  return View ? <View {...props}/> : <p className="careerLoading" role="status">{View === null ? 'Could not load this tool. Close and try again.' : 'Loading…'}</p>
+}
 
 // A new key starts a fresh page. Updates within it preserve native editing history,
 // focus, report filters and pending work. Portals share the same icon context.
@@ -81,6 +105,7 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
     track: inDialog(TrackDialog),
     compare: inDialog(Comparison),
     builder: inDialog(Builder),
+    career: inDialog(Career),
     format: inDialog(FormatDialog),
     readiness: inDialog(Readiness),
     saveVersion: inDialog(SaveVersion),
@@ -95,6 +120,7 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
   }
 }
 
+export {tabSlider}
 export {claimHints} from '../comparison.mts'
 export {wordLabel, validResume, validText} from '../resume-text.mts'
 export {choices, studioName, pageTitle} from './studio.tsx'

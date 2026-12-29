@@ -18,6 +18,8 @@
 
 **Match Studio** keeps the report, resume editor, cover letter, interview practice and action plan together. Move between them without re-uploading the resume or pasting the job again.
 
+**Match Lab** ranks two to five job descriptions against one resume or several resumes against one job. Try the example, expand **Why this score?** and check the matched lines side by side. Reviewing a skill changes the lab estimate only. Open a pair in Match Studio to edit the resume or save the job.
+
 Click a tab or slide across the bar and release to switch. This also works inside Match Studio and across report sections. With a keyboard, use the arrow keys to move between tabs and Enter or Space to open one.
 
 On phones, the toolbar folds down to the four tabs as you scroll through a report. Scroll up to bring back the account and appearance controls.
@@ -36,6 +38,8 @@ The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile
 | --- | --- |
 | **Match report → Evidence map** | Select a count to filter requirements by priority and strength of evidence. Check when the same line supports several requirements. |
 | **Dashboard → Export all follow-ups** | Download an .ics file for open jobs, or export one dated job from Job tracker. Import it into Apple Calendar or Google Calendar. This is a one-time export. Changes do not sync. |
+| **Dashboard → Draft follow-up** | Start with a tracked role or unlisted application. Edit an application update, interview thank-you or offer question, then copy it. The app never sends messages. |
+| **Dashboard → Compare offers** | Compare first-year and recurring cash, benefit costs and paid days off for two offers in USD. |
 | **Match Studio → Build a resume** | Choose Professional, Skills first, Projects, Executive or Student. Preview the layout, download a Word file or send it to the scanner. |
 | **Resume review → Format** | Set the font, size, spacing and accent color for Word and print. Uploaded resumes keep their section order. |
 | **Match Studio → Before you apply** | Check the latest draft for contact details, placeholders and company names. Jump to the text that needs an edit. |
@@ -105,7 +109,7 @@ Open either public site while online, then choose **Install app** in the footer.
 
 ## Privacy and storage
 
-Original files stay on your device. Where saved text goes depends on how you use the app.
+Original files stay on your device. Match Lab comparisons live in the current tab until you clear the lab, start a new scan, change workspaces or reload. Follow-up drafts and offer amounts disappear when you close their sheet. Where saved text goes depends on how you use the app.
 
 | Mode | Where your work is saved |
 | --- | --- |

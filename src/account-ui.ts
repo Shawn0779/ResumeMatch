@@ -244,6 +244,7 @@ function queueWorkspace(): Promise<void> | undefined {
 }
 function startWorkspace(user: SignedInSession, quiet = false): void {
   if (accountState.user) { clearTimeout(accountState.user.timer); clearScan(); s.page = 'scan' }
+  s.lab = undefined
   accountState.user = user
   s.owner = user.kind + ':' + user.id
   s.jobs = user.initial.jobs

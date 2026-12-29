@@ -133,6 +133,12 @@ function closeSheet(): void {
   drag = null
   settle(D)
 }
+function positionSheet(): void {
+  const width = dialog.offsetWidth
+  const left = Math.max(12, Math.min(innerWidth - width - 12, anchorX - width / 2))
+  dialog.style.left = innerWidth <= 680 ? '0' : left + 'px'
+  dialog.style.transformOrigin = Math.min(width, Math.max(0, anchorX - (innerWidth <= 680 ? 0 : left))) + 'px 0%'
+}
 function openSheet(switching = false): void {
   const grab = document.createElement('div')
   grab.className = 'grab'
@@ -144,10 +150,7 @@ function openSheet(switching = false): void {
   if (!switching) dialog.showModal()
   else ($('#dialog [data-act="close"]') as HTMLElement | null)?.focus({preventScroll: true})
   dialog.scrollTop = 0
-  const width = dialog.offsetWidth
-  const left = Math.max(12, Math.min(innerWidth - width - 12, anchorX - width / 2))
-  dialog.style.left = innerWidth <= 680 ? '0' : left + 'px'
-  dialog.style.transformOrigin = Math.min(width, Math.max(0, anchorX - (innerWidth <= 680 ? 0 : left))) + 'px 0%'
+  positionSheet()
   D = dialog.offsetHeight + 28
   drag = null
   if (!switching) sheet.set(D)
@@ -204,8 +207,7 @@ window.addEventListener('resize', () => {
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = 0
     if (dialog.open && !drag) {
-      const width = dialog.offsetWidth
-      dialog.style.left = innerWidth <= 680 ? '0' : Math.max(12, Math.min(innerWidth - width - 12, anchorX - width / 2)) + 'px'
+      positionSheet()
       D = dialog.offsetHeight + 28
       if (sheet.to > 0) settle(D)
     }
@@ -216,6 +218,7 @@ window.addEventListener('resize', () => {
 if (typeof ResizeObserver === 'function') {
   new ResizeObserver(() => {
     if (dialog.open && !drag) {
+      positionSheet()
       const distance = dialog.offsetHeight + 28
       if (distance !== D) { D = distance; if (sheet.to > 0) settle(D) }
     }

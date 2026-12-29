@@ -126,7 +126,7 @@ export function Scan(props: Props) {
           {editing ? <Action action="backToStudio" icon="chevron-left">Back to Match Studio</Action>
             : resume || job ? <Action action="reset" icon="rotate-ccw">Start over</Action>
             : <Action action="demo" icon="circle-play">Try a sample scan</Action>}
-          <span aria-hidden="true">·</span>
+          <Action action="lab" icon="chart-no-axes-column">Match Lab</Action>
           <Action action="builder" icon="file-pen-line">Build a resume</Action>
         </div>
       </div>

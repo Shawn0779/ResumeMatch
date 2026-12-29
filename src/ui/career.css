@@ -1,0 +1,57 @@
+.career,.career fieldset,.career .labEntry{display:grid;gap:14px;min-width:0;align-content:start}
+.career{font-size:.96rem;overflow-wrap:anywhere;line-height:1.46}
+.career fieldset{margin:0;padding:0;border:none}
+.career fieldset:disabled{opacity:.7}
+.career h3{font-size:1.14rem;letter-spacing:-.025em;color:var(--ink)}
+.career h3:focus{outline:none}
+.career .row,.career p,.career .tools,.career .labModes{margin:0}
+.career .row>p{flex:1 1 255px}
+.career .labModes{max-width:460px;width:100%;justify-self:center}
+.career .labModes button{white-space:normal;font-size:.94rem;min-height:44px}
+.career .labGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.career .labEntry{gap:10px;padding:17px;border-radius:22px;background:var(--surface);border:1px solid var(--border)}
+.career .labEntry:only-child{grid-column:1/-1}
+.career legend{float:left;font-weight:670;color:var(--blue);font-size:1.05rem}
+.career label,.career .labEntry button{justify-self:start}
+.career label:not(.btn){width:100%}
+.career :is(select,.input,button,.btn){min-width:0;max-width:100%;min-height:44px;margin:0}
+.career label :is(select,.input){margin-top:5px}
+.career .tools select{flex:1 1 130px}
+.career .labUpload{position:relative;overflow:hidden}
+.labUpload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.labUpload:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.career .labTitle{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.career .labTitle strong{color:var(--blue);font-size:1.65rem;letter-spacing:-.04em}
+.career .labFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.labFoot span{color:var(--secondary);font-size:.92rem}
+.career small{display:block;color:var(--muted);font-size:.84rem}
+.career details{border-radius:14px;background:var(--inset);padding:0 14px}
+.career details[open]{padding-bottom:14px}
+.career summary{cursor:pointer;min-height:44px;padding:11px 0;color:var(--ink);font-weight:580}
+.career summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 4px 0 auto;flex:none}
+.career details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.career details p{margin-bottom:10px}
+.career details{margin:0;border:0}
+.career .labEntry .primary,.career .labEntry>.btn{margin-top:4px}
+.career .labEntry>.btn,.career .labEntry>.primary{max-width:100%}
+.career .labMetric{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr auto;align-items:center;gap:12px;padding:5px 0}
+.career meter{width:100%;accent-color:var(--blue)}
+.career .labSkill{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 0;border-top:1px solid var(--border)}
+.career input[type=checkbox]{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.career .labText{white-space:pre-wrap;max-height:260px;overflow:auto;line-height:1.65;margin-top:6px}
+.career mark{color:var(--good);background:var(--goodBG);border-radius:4px}
+@media(max-width:640px){
+ .career .labGrid{grid-template-columns:minmax(0,1fr)}
+ .career .labEntry{padding:13px}
+ .career .labModes button{font-size:.84rem}
+ .career .labMetric{grid-template-columns:1fr auto;font-size:.86rem}
+ .career meter{display:none}
+ .career .labFoot .primary{width:100%}
+}
+@media screen and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .career .labEntry{background:var(--glass-fill);box-shadow:var(--glass-rim);border-color:var(--glass-edge);
+   -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(5px) saturate(150%) var(--pane,)}
+  .career details{background:var(--well);box-shadow:var(--inner-rim)}
+ }
+}

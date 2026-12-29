@@ -23,6 +23,7 @@ export function Dashboard({jobs, versions, formatDate, name, today, current}: Pr
       <div><h1>{name ? 'Welcome back, ' + name : 'Dashboard'}</h1>
         <p>{new Date(today+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
       <div className="tools">
+        <Action action="lab" variant="btn" icon="chart-no-axes-column">Match Lab</Action>
         <Action action="builder" variant="btn" icon="file-pen-line">Build a resume</Action>
         <Action action="nav" value="scan" variant="primary" icon="wand-sparkles">{current ? 'Continue scan' : 'Open Match Studio'}</Action>
       </div>
@@ -31,6 +32,15 @@ export function Dashboard({jobs, versions, formatDate, name, today, current}: Pr
       <dl>{totals.map(([label, value, icon]) => <div key={label}>
         <dt><Icon name={icon} size={17}/>{label}</dt><dd>{value}</dd>
       </div>)}</dl>
+      <div className="row">
+        <p>{follow[0]?.next && follow[0].next <= today
+          ? 'Follow up on ' + follow[0].title + (follow[0].company ? ' at ' + follow[0].company : '') + '.'
+          : offers ? 'Weigh pay, benefits and time off before choosing an offer.' : 'Plan your next conversation.'}</p>
+        <div className="tools">
+          <Action action="follow" variant="btn" icon="messages-square">Draft follow-up</Action>
+          <Action action="offers" variant="btn" icon="award">Compare offers</Action>
+        </div>
+      </div>
       <details><summary>How the rate works<Icon name="chevron-down" size={16}/></summary>
         <p>Interviews and offers count toward your interview rate. We divide that total by all recorded applications, including closed jobs with a known application stage. Saved jobs and older closed jobs with no stage history are excluded.</p>
       </details>

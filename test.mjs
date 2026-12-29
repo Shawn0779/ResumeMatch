@@ -27,6 +27,7 @@ function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  const document={body:dom.window.document.body,oninput:null,documentElement:{dataset:{appearance:"system",theme:"light"}},
  querySelector(sel){
  if(sel==='[data-act="analyze"]'||sel==='#job'||sel==='#resume'||sel==='#file')return root.querySelector(sel)
+ if(sel==='#helpCopy'||sel==='#scoreCopy')return dom.window.document.querySelector(sel)
  if(sel==='#versionName')return nodes.get('#dialogBody').querySelector(sel)
  if(sel==='#posting')return nodes.get('#dialogBody').querySelector(sel)||root.querySelector(sel)
  if(sel==='#draft')return root.querySelector(sel)
