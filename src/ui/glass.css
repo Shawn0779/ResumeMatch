@@ -78,7 +78,9 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
  .studioPage .tabs{gap:3px;padding:4px;border:1px solid var(--border)}
  .studioPage .tabs button{flex:1;min-height:44px;padding:6px 3px;outline-offset:-4px;border-radius:24px}
  .flinks,.analyze .sample{gap:0;padding:3px 6px}
- .flinks button,.analyze .sample .link{padding:0 12px;min-height:38px;border-radius:30px}
+ .flinks a{display:inline-flex;align-items:center;color:var(--muted);font-size:.85rem;min-height:44px;text-decoration:none;font-weight:500}
+ .flinks a:hover{color:var(--blue);text-decoration:underline}
+ .flinks :is(button,a),.analyze .sample .link{padding:0 12px;min-height:38px;border-radius:30px}
  .sample>span{display:none}
  :is(.flinks,.sample) button:hover{background:var(--well)}
  .card,dialog[open]{border-radius:28px}
@@ -88,7 +90,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
 @media(max-width:680px){
  .studioPage .tabs button{flex:auto;font-size:clamp(.72rem,3.4vw,.88rem)}
  dialog[open]{border-radius:28px 28px 0 0}
- .analyze .sample .link,.flinks button{padding:0 8px;font-size:.84rem;min-height:44px}
+ .analyze .sample .link,.flinks :is(button,a){padding:0 8px;font-size:.84rem;min-height:44px}
  .studioTools.panel{border-radius:25px}
 }
 @media screen and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){

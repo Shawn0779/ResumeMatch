@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Helvetica Neue,Arial,sans-serif">
+<title>ResumeMatch sample report. Product Designer. Match score 71 out of 100. Eight of twelve skills found.</title>
+<defs>
+<linearGradient id="night" x2="1" y2=".45"><stop stop-color="#0b1939"/><stop offset=".55" stop-color="#142d69"/><stop offset="1" stop-color="#363c99"/></linearGradient>
+<linearGradient id="bar" x2="1" y2=".2"><stop stop-color="#2259eb"/><stop offset="1" stop-color="#7761df"/></linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#night)"/>
+<g stroke="#89c7ff" fill="none" stroke-opacity=".20"><path d="M-4 540 Q320 760 650 446 T1250 250"/>
+<path d="M-4 545 Q320 752 650 446 T1250 243"/>
+<path d="M-4 550 Q320 744 650 446 T1250 236"/>
+<path d="M-4 555 Q320 736 650 446 T1250 229"/>
+<path d="M-4 560 Q320 728 650 446 T1250 222"/>
+<path d="M-4 565 Q320 720 650 446 T1250 215"/>
+<path d="M-4 570 Q320 712 650 446 T1250 208"/>
+<path d="M-4 575 Q320 704 650 446 T1250 201"/>
+<path d="M-4 580 Q320 696 650 446 T1250 194"/>
+<path d="M-4 585 Q320 688 650 446 T1250 187"/>
+<path d="M-4 590 Q320 680 650 446 T1250 180"/>
+<path d="M-4 595 Q320 672 650 446 T1250 173"/>
+<path d="M-4 600 Q320 664 650 446 T1250 166"/>
+<path d="M-4 605 Q320 656 650 446 T1250 159"/>
+<path d="M-4 610 Q320 648 650 446 T1250 152"/>
+<path d="M-4 615 Q320 640 650 446 T1250 145"/>
+<path d="M-4 620 Q320 632 650 446 T1250 138"/>
+<path d="M-4 625 Q320 624 650 446 T1250 131"/>
+<path d="M-4 630 Q320 616 650 446 T1250 124"/>
+<path d="M-4 635 Q320 608 650 446 T1250 117"/>
+<path d="M-4 640 Q320 600 650 446 T1250 110"/>
+<path d="M-4 645 Q320 592 650 446 T1250 103"/>
+<path d="M-4 650 Q320 584 650 446 T1250 96"/>
+<path d="M-4 655 Q320 576 650 446 T1250 89"/>
+<path d="M-4 660 Q320 568 650 446 T1250 82"/>
+<path d="M-4 665 Q320 560 650 446 T1250 75"/>
+<path d="M-4 670 Q320 552 650 446 T1250 68"/>
+<path d="M-4 675 Q320 544 650 446 T1250 61"/></g>
+<g transform="translate(70 118) scale(1.53)" fill="none">
+<defs><linearGradient id="logo" x1="14" x2="32" y1="8" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#5384ff"/><stop offset=".6" stop-color="#2656ff"/><stop offset="1" stop-color="#1734d9"/></linearGradient></defs>
+<rect x="1.5" y="6" width="24" height="31" rx="5" transform="rotate(-9 1.5 6)" fill="#94b6ff"/><path d="M15 3h11l10 10v18a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z" fill="url(#logo)" stroke="white" stroke-width="1.6"/><path d="M25 4v6a4 4 0 0 0 4 4h6Z" fill="#a9caff"/><path d="m16.4 22.4 4.1 4.1 8.4-9" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g fill="white" font-weight="bold"><text x="145" y="165" font-size="43" letter-spacing="-1.2">ResumeMatch</text>
+<text x="66" y="291" font-size="65" letter-spacing="-2">How well do</text>
+<text x="66" y="365" font-size="65" letter-spacing="-2">you match?</text></g>
+<text fill="#d4e3ff" font-size="31" x="70" y="446">Compare your resume</text>
+<text fill="#d4e3ff" font-size="31" x="70" y="488">with a job description.</text>
+<g transform="translate(600 89)">
+<rect y="12" width="532" height="452" rx="42" opacity=".14"/>
+<rect width="532" height="452" rx="42" fill="#f9fbff"/>
+<g transform="translate(114 119)" fill="none" stroke-width="13">
+<circle r="75" stroke="#e1e8fa"/><circle r="75" stroke="url(#bar)" stroke-dasharray="334.58 136.66" stroke-linecap="round" transform="rotate(-90)"/>
+<text fill="#101c38" text-anchor="middle" y="12" font-size="58" font-weight="bold">71</text>
+<text fill="#384b69" text-anchor="middle" y="40" font-size="20">/ 100</text></g>
+<text x="224" y="78" font-size="18" font-weight="bold" letter-spacing="2" fill="#214ccb">SAMPLE MATCH</text>
+<text x="223" y="129" font-size="32" font-weight="bold" fill="#101c38">Product Designer</text>
+<text x="224" y="166" font-size="25" fill="#384b69">8 of 12 skills found</text>
+<g transform="translate(46 249)" font-size="24"><g transform="translate(0 0)">
+<text fill="#384b69">Skills</text>
+<rect x="170" y="-13" width="191" height="12" rx="6" fill="#e1e8fa"/>
+<rect x="170" y="-13" width="122.24" height="12" rx="6" fill="url(#bar)"/>
+<text x="440" text-anchor="end" font-weight="bold" fill="#101c38">64%</text></g>
+<g transform="translate(0 53)">
+<text fill="#384b69">Experience</text>
+<rect x="170" y="-13" width="191" height="12" rx="6" fill="#e1e8fa"/>
+<rect x="170" y="-13" width="127.97" height="12" rx="6" fill="url(#bar)"/>
+<text x="440" text-anchor="end" font-weight="bold" fill="#101c38">67%</text></g>
+<g transform="translate(0 106)">
+<text fill="#384b69">Keywords</text>
+<rect x="170" y="-13" width="191" height="12" rx="6" fill="#e1e8fa"/>
+<rect x="170" y="-13" width="148.98" height="12" rx="6" fill="url(#bar)"/>
+<text x="440" text-anchor="end" font-weight="bold" fill="#101c38">78%</text></g>
+<g transform="translate(0 159)">
+<text fill="#384b69">Formatting</text>
+<rect x="170" y="-13" width="191" height="12" rx="6" fill="#e1e8fa"/>
+<rect x="170" y="-13" width="191" height="12" rx="6" fill="url(#bar)"/>
+<text x="440" text-anchor="end" font-weight="bold" fill="#101c38">100%</text></g></g></g></svg>

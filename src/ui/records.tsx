@@ -65,6 +65,7 @@ function JobCard({job, recent, stages, version, formatDate}: {
     {job.notes && <p>{job.notes}</p>}
     {(job.next || version || link) && <div className="tools lower">
       {job.next && <small className="cap"><Icon name="calendar-clock" size={16}/>Follow up {formatDate(job.next)}</small>}
+      {job.next && job.stage!=='Closed' && <Action action="calendar" value={job.id} icon="calendar-days">Export to calendar</Action>}
       {version && <Action action="viewV" value={version.id} icon="file-text">View resume</Action>}
       {url && link && <a className="link" {...link}>Open posting · {simpleHost(url)}</a>}
     </div>}

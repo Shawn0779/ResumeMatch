@@ -252,6 +252,8 @@ function startWorkspace(user: SignedInSession, quiet = false): void {
   accountState.user.initial = null
   s.pref = null; s.filter = 'All'; s.search = ''; s.recent = ''
   const printEl = $('#print'); if (printEl) printEl.textContent = ''
+  // Preserve a guide's builder or sample if a remembered account resolves later.
+  if (quiet && guideStart) { paintAccount(); return }
   if (dialog.open) dialog.close()
   dialog.innerHTML = ''
   s.rememberId = ''

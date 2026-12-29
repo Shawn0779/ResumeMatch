@@ -34,6 +34,7 @@ type Focus = 'All' | 'Needs review' | 'Required' | 'Preferred'
 
 function Evidence({report: {evidence: items, seniority}, check}: {report: ScanReport; check: LocalCheck}) {
   const [focus, setFocus] = useState<Focus>('All')
+  const [cell, setCell] = useState('')
   const rows = items.map((item, index) => ({item, index}))
   const groups = {
     'All': rows,
@@ -43,7 +44,13 @@ function Evidence({report: {evidence: items, seniority}, check}: {report: ScanRe
   }
   const options = (['Needs review', 'Required', 'Preferred'] as const)
     .filter(key => groups[key].length && groups[key].length < rows.length)
-  const shown = groups[focus]
+  const priorities = ['Required','General','Preferred'] as const
+  const coverage = ['Strong','Partial','Gap'] as const
+  const lines = new Map<string,number>()
+  for (const {example} of items) if (example) lines.set(example,1+(lines.get(example) || 0))
+  const current = rows.filter(({item})=>item.priority+' · '+item.status===cell)
+  const activeCell = current.length ? cell : ''
+  const shown = activeCell ? current : groups[focus]
   const pairs = new Map(check?.state.status === 'ready'
     ? check.state.matches.map(pair => [pair.requirement, pair]) : [])
   const visible = shown.filter(({index}) => pairs.has(index)).length
@@ -61,9 +68,25 @@ function Evidence({report: {evidence: items, seniority}, check}: {report: ScanRe
         <small>Title wording only. This does not change your score.</small></div>
       {seniority.resume && <ShowInDraft line={seniority.resume.line}/>}
     </div>}
+    {rows.length>1 && <details className="coverage">
+      <summary>Evidence map <Icon name="chevron-down" size={16}/></summary>
+      <p>Choose a count to see which requirements have strong, partial or missing support. Review required gaps first.</p>
+      <table aria-label="Evidence by priority">
+        <thead><tr><th scope="col">Priority</th>{coverage.map(status=><th scope="col" key={status}>{status}</th>)}</tr></thead>
+        <tbody>{priorities.filter(key=>items.some(i=>i.priority===key)).map(key=>
+          <tr key={key}><th scope="row">{key}</th>{coverage.map(status=>{
+            const count=items.filter(i=>i.priority===key && i.status===status).length
+            const label=key+' · '+status
+            return <td key={status}>{count ? <button type="button" className={status}
+              aria-label={label+' · '+count} aria-pressed={activeCell===label}
+              onClick={()=>{setFocus('All');setCell(activeCell===label?'':label)}}>{count}</button> : 0}</td>
+          })}</tr>)}</tbody>
+      </table>
+    </details>}
+    {activeCell && <button type="button" className="link" onClick={()=>setCell('')}>{activeCell} · Clear filter</button>}
     {options.length > 0 && <div className="evidenceHeader evidenceFilters" role="group" aria-label="Filter requirements">
       {options.map(key => <button key={key} type="button" className="link" aria-pressed={focus === key}
-        onClick={() => setFocus(focus === key ? 'All' : key)}>
+        onClick={() => {setCell('');setFocus(focus === key ? 'All' : key)}}>
         {focus === key && <Icon name="check" size={15}/>}{key} ({groups[key].length})
       </button>)}
     </div>}
@@ -85,7 +108,9 @@ function Evidence({report: {evidence: items, seniority}, check}: {report: ScanRe
         </summary>
         <div className="example">
           {item.example
-            ? <><b>Closest resume line</b><p>{item.example}</p><ShowInDraft line={item.example}/></>
+            ? <><b>Closest resume line</b><p>{item.example}</p>
+              {(lines.get(item.example) || 0)>1 && <small>This line matches {lines.get(item.example)} requirements. Check that it supports each one.</small>}
+              <ShowInDraft line={item.example}/></>
             : <p>No close match found in your resume.</p>}
           {time?.dates.some(line=>line !== item.example) && <div className="relatedPair">
             <b>Related dates</b>

@@ -59,6 +59,7 @@ export function Dashboard({jobs, versions, formatDate, name, today, current}: Pr
           </button>) : <div className="dashEmpty"><span className="iconbox"><Icon name="calendar-clock"/></span>
             <h3>No follow-ups scheduled</h3><p>Set a follow-up date when you edit a job.</p>
             <Action action="allJobs">Go to Job tracker</Action></div>}
+        {follow.length>0 && <Action action="calendar" icon="calendar-days" variant="btn">Export all follow-ups ({follow.length})</Action>}
       </section>
     </div>
     <section className="panel">

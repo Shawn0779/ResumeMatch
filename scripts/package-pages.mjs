@@ -2,6 +2,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
+import {dirname} from 'node:path'
 import './assemble.mjs'
 import {accountPage} from './public-site.mjs'
 import {appFiles,publicFiles,checkPagesDirectory} from './pages-files.mjs'
@@ -24,7 +25,10 @@ writeFileSync(dir+'index.html',accountPage(readFileSync('index.html','utf8'),con
 copyFileSync('standalone/ResumeMatch.html',dir+'offline.html')
 writeFileSync(dir+'firebase.web.json',JSON.stringify(config))
 copyFileSync('_headers',dir+'_headers')
-for(const path of appFiles) copyFileSync(path,dir+path)
+for(const path of appFiles) {
+ mkdirSync(dirname(dir+path),{recursive:true})
+ copyFileSync(path,dir+path)
+}
 if(process.argv.includes('--zip')){
  const result=spawnSync('zip',['-q','-X','-',...publicFiles],{cwd:dir,maxBuffer:8e6})
  if(result.status!==0)throw Error('Install zip or upload the contents of pages directly.')

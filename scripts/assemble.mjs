@@ -1,7 +1,9 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {buildSync,transformSync} from 'esbuild'
 import {createHash} from 'node:crypto'
-import {metadata,robots,sitemap} from './public-site.mjs'
+import {account,metadata,robots,sitemap} from './public-site.mjs'
+import {resources} from '../src/guides/content.mjs'
+import {render} from '../src/guides/render.mjs'
 
 const read=file=>readFileSync('src/'+file,'utf8')
 // These scripts share their top-level names. Only shorten local identifiers.
@@ -41,6 +43,13 @@ ${app}`
 new Function(source)
 
 const {pdf,license:readerLicense,...vendor}=JSON.parse(read('vendor.json'))
+const profileEditor=bundle('guides/profile.mts','ProfileEditor')
+for(const page of resources){
+ mkdirSync(page.slug,{recursive:true})
+ writeFileSync(page.slug+'/index.html',render(page,account,theme,vendor.icons,profileEditor))
+}
+const iconLicense=readerLicense.slice(readerLicense.indexOf('\nlucide\n'),readerLicense.indexOf('\nBootstrap Icons')).trim()
+writeFileSync('guides.css','/*! '+iconLicense+' */\n'+transformSync(read('palette.css')+'\n'+read('guides/style.css'),{loader:'css',minify:true,target:'es2022'}).code)
 // Icons are referenced by literal name in the bundled UI and shared scripts.
 // Keep the complete licensed source available for later additions.
 for(const name of Object.keys(vendor.icons)){

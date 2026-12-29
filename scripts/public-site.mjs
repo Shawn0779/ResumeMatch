@@ -1,3 +1,5 @@
+import {resources} from '../src/guides/content.mjs'
+
 // Use the same preferred URL for both editions. Keep links inside the app
 // relative so GitHub Pages and existing guest workspaces stay on their origin.
 export const account = new URL('https://resumematch-app.pages.dev/')
@@ -18,7 +20,7 @@ export function accountPage(html, projectId) {
 export function metadata(markup) {
   const title = markup.match(/<title>([^<]+)<\/title>/)[1]
   const description = markup.match(/<meta name="description" content="([^"]+)"/)[1]
-  const image = new URL('icon-512.png', account)
+  const image = new URL('match-preview.png', account)
   const app = {
     '@context': 'https://schema.org', '@type': 'WebApplication',
     name: 'ResumeMatch', url: account.href, image: image.href, description,
@@ -37,20 +39,21 @@ export function metadata(markup) {
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${account}">
 <meta property="og:image" content="${image}">
-<meta property="og:image:alt" content="ResumeMatch app icon">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:alt" content="Product Designer sample match, 71 out of 100 with 8 of 12 skills found">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}">
 <script type="application/ld+json" id="app-info">${JSON.stringify(app)}</script>`
 }
 
-// Only the homepage has a public URL. Reports and saved work are private views.
+// Only static editorial pages and the empty app have public URLs.
+export const sections = resources.map(page=>page.slug+'/')
 export const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${account}</loc></url>
+${['',...sections].map(path=>'  <url><loc>'+new URL(path,account)+'</loc></url>').join('\n')}
 </urlset>
 `
 export const robots = `User-agent: *

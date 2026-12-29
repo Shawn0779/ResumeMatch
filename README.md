@@ -24,10 +24,18 @@ On phones, the toolbar folds down to the four tabs as you scroll through a repor
 
 Click or slide between **Light**, **Dark**, and **System** in the appearance control. On a phone, tap the appearance icon to open the same choices. Press and drag the selected tab or appearance option to see its glass rim bend the icons and labels as it passes. Release to select. Reduced transparency replaces the glass with solid surfaces, and reduced motion removes the moving reflections, refraction and spring animation.
 
+## Guides and tools
+
+Start with the [resume checker](https://resumematch-app.pages.dev/resume-checker/) or read the [ATS guide](https://resumematch-app.pages.dev/ats-resume-scanner/). Try the [builder](https://resumematch-app.pages.dev/resume-builder/), [resume examples](https://resumematch-app.pages.dev/resume-examples/), [cover letter](https://resumematch-app.pages.dev/cover-letter-generator/) and [interview practice](https://resumematch-app.pages.dev/interview-preparation/) without signing in.
+
+The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile/) creates a headline, About section and experience entry from your own text. Missing target skills appear only as review prompts. Copy your draft before leaving. The editor does not connect to LinkedIn or save your entries.
+
 ## Plan your job search
 
 | Where to go | What you can do |
 | --- | --- |
+| **Match report → Evidence map** | Select a count to filter requirements by priority and strength of evidence. Check when the same line supports several requirements. |
+| **Dashboard → Export all follow-ups** | Download an .ics file for open jobs, or export one dated job from Job tracker. Import it into Apple Calendar or Google Calendar. This is a one-time export. Changes do not sync. |
 | **Match Studio → Build a resume** | Choose Professional, Skills first, Projects, Executive or Student. Preview the layout, download a Word file or send it to the scanner. |
 | **Resume review → Format** | Set the font, size, spacing and accent color for Word and print. Uploaded resumes keep their section order. |
 | **Match Studio → Before you apply** | Check the latest draft for contact details, placeholders and company names. Jump to the text that needs an edit. |
@@ -37,6 +45,10 @@ Click or slide between **Light**, **Dark**, and **System** in the appearance con
 | **Interview prep → Practice** | Rehearse questions based on the job and your resume. Review feedback, practice follow-ups and add selected answers to your notes. |
 
 The interview rate counts applications that reached Interview or Offer. Closed jobs count when their previous application stage is known. A saved posting alone doesn’t count as an application.
+
+## Try it and give feedback
+
+[Share feedback or report a bug](https://resumematch-app.pages.dev/about/#feedback) using a fictional example. GitHub issues are public. Keep personal details and application files private. The [usability pilot](./TESTING.md) includes tasks, questions and device checks for volunteer sessions.
 
 ## Explore a sample report
 
