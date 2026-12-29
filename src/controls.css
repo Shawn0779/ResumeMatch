@@ -78,3 +78,27 @@ nav button.linkOver{color:var(--blue);background:var(--tint);outline:2px dashed 
 }
 @media(forced-colors:active){.mode input:checked+span{outline:2px solid Highlight}.mode input:focus-visible+span{outline:3px dotted ButtonText}.linkDrop{border-color:ButtonText}.hero h1 span{background:none;color:CanvasText}}
 @media print{html:root[data-theme],body{color-scheme:light;background:white;color:black}#print,#print *{color:#000;background:white}}
+
+#installApp[hidden]{display:none}
+.flinks{gap:8px 18px}
+@media(max-width:680px){
+  .flinks{gap:2px 14px}
+  .flinks button{min-height:44px}
+}
+.builder h3{font-size:1.17rem;letter-spacing:-.03em}
+@media(max-width:1090px){.bar nav button svg{display:none}}
+@media(max-width:485px){
+ .practiceActions button{flex:1 1 auto}
+ .analyze .sample{gap:4px 8px}
+ .sample .link{font-size:.865rem;min-height:44px;gap:5px}
+ .hero{padding-block:22px}
+ .field,.drop{margin-top:12px}
+ .drop{height:auto;min-height:184px;gap:3px}
+ .drop svg.paper{height:50px;margin-bottom:2px}
+ .drop .btn{margin-top:5px;min-height:40px}
+ .analyze{margin-top:14px;gap:5px}
+}
+@media(max-width:365px){
+ .sample .link svg{display:none}
+ .sample .link{font-size:.8rem}
+}

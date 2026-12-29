@@ -75,8 +75,10 @@ for(const name of Object.keys(vendor.icons)){
 const license=readFileSync('node_modules/react/LICENSE','utf8')
 // Keep every license in the artifact, outside the startup JavaScript.
 const credits=readerLicense+'\n\nReact, React DOM and Scheduler\n'+license
-const css=['palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css','ui/comparison.css','ui/workspace.css','ui/application.css','ui/glass.css'].map(read).join('\n')
-const style=transformSync(css,{loader:'css',minify:true,target:'es2022'}).code
+const styles=(...files)=>transformSync(files.map(read).join('\n'),{loader:'css',minify:true,target:'es2022'}).code
+const style=styles('palette.css','base.css','workspace.css','controls.css','accounts.css','ui/match-report.css')
+const workspace=styles('ui/comparison.css','ui/workspace.css')
+const finish=styles('ui/application.css','ui/glass.css')
 const reader=JSON.stringify(pdf).replace(/</g,'\\u003c')
 const integrity='sha256-'+createHash('sha256').update(reader).digest('base64')
 const markup=read('markup.html').replace('<!-- Rim filter -->',()=>lens)
@@ -84,6 +86,8 @@ const compiled=(hosted,web=false)=>markup
  .replace('<!-- Public metadata -->',()=>web?metadata(markup):'')
  .replace('/* THEME */',()=>theme)
  .replace('/* STYLE */',()=>style)
+ .replace('/* WORKSPACE */',()=>workspace)
+ .replace('/* FINISH */',()=>finish)
  .replace('/* PDF */',()=>web?JSON.stringify({integrity}):reader)
  .replace('/* CAREER */',()=>JSON.stringify(career).replace(/</g,'\\u003c'))
  .replace('/* CREDITS */',()=>JSON.stringify(credits).replace(/</g,'\\u003c'))

@@ -30,3 +30,24 @@
  .compareMeasure>div{margin-top:2px}
  .compareMeasure .scoreChange{margin-left:auto}
 }
+
+.editHistory{display:inline-flex;border-radius:24px;background:var(--inset);align-items:center}
+.editor .editHistory .link{padding:0;width:44px;min-height:44px;justify-content:center;border-radius:50%}
+.editHistory button:last-child svg{transform:scaleX(-1)}
+.editHistory button:disabled{color:var(--muted);opacity:.48}
+.editHistory button:enabled:hover{background:var(--selected)}
+@media screen and (not (prefers-reduced-transparency:reduce)) and (not (forced-colors:active)) and (not (prefers-contrast:more)){
+ .editHistory{background:linear-gradient(150deg,var(--glint),transparent),var(--well);box-shadow:var(--inner-rim)}
+ .editor .editHistory .link{background-color:transparent;box-shadow:none}
+}
+
+.versionCompare{overflow-wrap:anywhere}
+.versionCompare .gr2>*{min-width:0}
+.versionCompare select{width:100%;min-width:0;min-height:44px;text-overflow:ellipsis}
+.versionCompare label small{display:block;font-weight:400;margin-top:6px}
+.versionCompare>.gr2{margin:6px 0 16px}
+.versionCompare>.row{gap:8px 14px;margin:14px 0}
+.versionCompare>.row small{flex:1 1 130px}
+.versionCompare>.row .btn{min-height:44px;padding:8px 13px}
+@media(max-width:560px){.versionCompare .gr2{grid-template-columns:1fr}}
+.versionCompare .compareGrid>section{min-width:0}

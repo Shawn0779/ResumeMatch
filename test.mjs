@@ -1814,3 +1814,101 @@ test('the calendar controls download one chosen follow-up or every open follow-u
  assert.doesNotMatch(text,/Support 0|Private notes/)
  assert.equal((await many.text()).split('BEGIN:VEVENT').length-1,6)
 })
+
+test('draft history survives tool changes, restores live scores and stays out of snapshots',async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ await ui.action('tool','rewrite')
+ const original=ui.draft().text
+ const edited=original+'\n• Built SQL dashboards with customer support data.'
+ fillField(ui,'#draft',edited)
+ await ui.action('reviewDraft')
+ assert.equal(ui.main.querySelector('[data-act="undoDraft"]').disabled,false)
+ fillField(ui,'#draft','unfinished')
+ await ui.action('undoDraft')
+ assert.equal(ui.main.querySelector('#draft').value,edited)
+ assert.match(ui.main.querySelector('#reviewState').textContent,new RegExp(scan(edited,j).ats.score+'/100'))
+ await ui.action('tool','letter')
+ const letter=ui.draft().text
+ fillField(ui,'#draft','My new letter.')
+ await ui.action('undoDraft')
+ assert.equal(ui.draft().text,letter)
+ await ui.action('tool','rewrite')
+ await ui.action('undoDraft')
+ assert.equal(ui.draft().text,original)
+ await ui.action('redoDraft')
+ assert.equal(ui.draft().text,edited)
+ await ui.action('save')
+ submitVersion(ui,'Revised sample')
+ assert.deepEqual(Object.keys(ui.s.ver[0].drafts.rewrite).sort(),['source','text'])
+ await ui.action('tool','letter')
+ await ui.action('redoDraft')
+ assert.equal(ui.draft().text,'My new letter.')
+ await ui.action('tool','rewrite')
+ fillField(ui,'#draft',original+' new branch')
+ assert.equal(ui.main.querySelector('[data-act="redoDraft"]').disabled,true)
+ await ui.action('redoDraft')
+ assert.equal(ui.draft().text,original+' new branch')
+ ui.sample()
+ await ui.action('tool','rewrite')
+ assert.equal(ui.main.querySelector('[data-act="undoDraft"]').disabled,true)
+})
+
+test('version comparison uses one shared posting, supports swapping, and never changes the active scan',async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ const posted='Required skills\nPython and SQL. Build reporting dashboards for online orders.'
+ const revised=r+'\n• Developed Python and SQL data reporting for monthly sales.'
+ const version=(name,job,text)=>({id:name,name,r,j:job,date:'2026-01-01',drafts:{rewrite:{text,source:'Edited draft'}},score:2})
+ ui.s.ver=[version('Data',posted,revised),version('Design',j,'incomplete')]
+ const saved=structuredClone(ui.s.ver)
+ await ui.action('nav','history')
+ assert.ok(ui.main.querySelector('[data-act="compareVersions"]'))
+ await ui.action('compareVersions')
+ const modal=ui.nodes.get('#dialogBody')
+ const scores=()=>[...modal.querySelectorAll('.compareMeasure strong')].map(el=>Number(el.textContent))
+ const settle=async()=>{for(let i=0;i<4;i++)await new Promise(setImmediate)}
+ await settle()
+ assert.match(modal.textContent,/Draft incomplete, using original/)
+ assert.deepEqual(scores(),[scan(revised,posted).ats.score,scan(revised,posted).score])
+ assert.match(modal.querySelector('.skillChanges').textContent,/SQL/)
+ const select=async(index,value)=>{
+    const el=modal.querySelectorAll('select')[index]
+    el.value=String(value)
+    el.dispatchEvent(new dom.window.Event('change',{bubbles:true}))
+    await settle()
+ }
+ await select(2,1)
+ assert.deepEqual(scores(),[scan(revised,j).ats.score,scan(revised,j).score])
+ modal.querySelector('.versionCompare>.row button').click()
+ await settle()
+ assert.deepEqual(scores(),[report.ats.score,report.score])
+ await select(2,-1)
+ assert.deepEqual(scores(),[scan(r,'').ats.score])
+ await select(0,2)
+ assert.match(modal.textContent,/Both resumes have the same text/)
+ assert.deepEqual(ui.s.ver,saved)
+ assert.equal(ui.s.r,r)
+ assert.equal(ui.s.j,j)
+ assert.equal(ui.s.report.score,report.score)
+})
+
+test('a single saved version is the baseline for the current draft, even with different postings',async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ await ui.action('tool','rewrite')
+ const revised=r+'\n• Created SQL dashboards for customer support.'
+ fillField(ui,'#draft',revised)
+ ui.s.ver=[{id:'one',name:'Saved design',r,j:'Write clear reports and make customer calls.',date:'2026-01-01',drafts:{}}]
+ await ui.action('nav','history')
+ await ui.action('compareVersions')
+ const modal=ui.nodes.get('#dialogBody')
+ for(let i=0;i<4;i++) await new Promise(setImmediate)
+ const [a,b,target]=modal.querySelectorAll('select')
+ assert.match(a.selectedOptions[0].textContent,/Saved design/)
+ assert.match(b.selectedOptions[0].textContent,/Current scan/)
+ assert.match(target.selectedOptions[0].textContent,/Current scan/)
+ assert.match(modal.querySelector('.skillChanges').textContent,/Newly matched.*SQL/)
+ assert.deepEqual([...modal.querySelectorAll('.compareMeasure strong')].map(n=>Number(n.textContent)),
+   [scan(revised,j).ats.score,scan(revised,j).score])
+})

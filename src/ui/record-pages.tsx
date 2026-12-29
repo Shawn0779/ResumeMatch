@@ -15,6 +15,7 @@ export function History({location, hasScan, ...props}: ComponentProps<typeof Ver
 }) {
   return <div className="page">
     <Header title="Resume versions" description={'Saved resumes, job descriptions and drafts ' + location + '.'}>
+      {props.versions.length + Number(hasScan) > 1 && <Action action="compareVersions" icon="scale" variant="btn">Compare versions</Action>}
       {hasScan ? <Action action="save" icon="plus" variant="primary">Save current scan</Action>
         : <Action action="edit" icon="plus" variant="primary">New scan</Action>}
     </Header>

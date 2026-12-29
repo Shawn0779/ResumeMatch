@@ -46,9 +46,12 @@ The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile
 | **Resume review → Format** | Set the font, size, spacing and accent color for Word and print. Uploaded resumes keep their section order. |
 | **Match Studio → Before you apply** | Check the latest draft for contact details, placeholders and company names. Jump to the text that needs an edit. |
 | **Resume review → Live changes** | Edit alongside the original and see score changes, revised lines and skills gained or lost. |
+| **Versions → Compare versions** | Compare two saves or a save and the current scan. See how edits change scores and skill coverage for the same job without restoring either version. |
 | **Job tracker → Board** | Drag jobs between stages or use each card’s stage menu. Choose Add manually for roles without a public link. |
 | **Dashboard** | Check your interview rate, upcoming follow-ups and recent saved scans. Select a stage to see those jobs. |
 | **Interview prep → Practice** | Rehearse questions based on the job and your resume. Review feedback, practice follow-ups and add selected answers to your notes. |
+
+Each draft has its own **Undo** and **Redo** controls. Use ⌘Z and ⇧⌘Z on Mac or Ctrl+Z and Ctrl+Y on Windows. Up to 25 edits stay available during the current scan, including when you switch tools. Save a version to keep a draft for later.
 
 The interview rate counts applications that reached Interview or Offer. Closed jobs count when their previous application stage is known. A saved posting alone doesn’t count as an application.
 

@@ -1,16 +1,10 @@
-#installApp[hidden]{display:none}
-.flinks{gap:8px 18px}
-@media(max-width:680px){
-  .flinks{gap:2px 14px}
-  .flinks button{min-height:44px}
-}
 /* The overview and tracker share the same five stage colors. */
 .stageChart button,.lane{--stage:var(--outline)}
 .stageChart button:nth-child(2),.lane:nth-child(2){--stage:var(--bar)}
 .stageChart button:nth-child(3),.lane:nth-child(3){--stage:var(--ringEnd)}
 .stageChart button:nth-child(4),.lane:nth-child(4){--stage:#1aaf89}
 .stageChart button:nth-child(5),.lane:nth-child(5){--stage:var(--muted)}
-.dash .panel h2,.builder h3{font-size:1.17rem;letter-spacing:-.03em}
+.dash .panel h2{font-size:1.17rem;letter-spacing:-.03em}
 .dash .panel .link{min-height:38px}
 .dash .panel p{font-size:.92rem}
 .dash .overview{background:linear-gradient(103deg,var(--surface) 18%,var(--drop) 70%,var(--tint));padding-block:22px 14px}
@@ -62,7 +56,6 @@
 .boardHint,.laneBlank{font-size:.88rem;color:var(--muted)}
 .laneBlank{padding:28px 4px;border:1px dashed var(--control);border-radius:12px;text-align:center}
 @media(max-width:1090px){
- .bar nav button svg{display:none}
  .boardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:795px){
@@ -114,18 +107,3 @@
 #practiceSummary button{display:block;text-align:left;width:100%;margin-top:12px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
 #practiceSummary span{display:block;font-size:.9rem;color:var(--secondary);font-weight:400;margin-top:6px}
 #practiceSummary button:hover{border-color:var(--focus)}
-@media(max-width:485px){
- .practiceActions button{flex:1 1 auto}
- .analyze .sample{gap:4px 8px}
- .sample .link{font-size:.865rem;min-height:44px;gap:5px}
- .hero{padding-block:22px}
- .field,.drop{margin-top:12px}
- .drop{height:auto;min-height:184px;gap:3px}
- .drop svg.paper{height:50px;margin-bottom:2px}
- .drop .btn{margin-top:5px;min-height:40px}
- .analyze{margin-top:14px;gap:5px}
-}
-@media(max-width:365px){
- .sample .link svg{display:none}
- .sample .link{font-size:.8rem}
-}

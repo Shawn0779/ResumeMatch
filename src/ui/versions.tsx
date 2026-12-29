@@ -1,5 +1,7 @@
 import type {Version} from '../workspace-data.mts'
-import {useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
+import {Comparison} from './comparison.tsx'
+import type {ScanReport} from '../engine.mts'
 import {validResume, wordLabel} from '../resume-text.mts'
 import {Action, Icon} from './shared.tsx'
 import {choices} from './studio.tsx'
@@ -74,4 +76,81 @@ export function VersionPreview({version: v, date, onDownload}: {version: Version
       <div className="pre">{text || 'This draft is empty.'}</div>
     </details>)}
   </div>
+}
+
+type CompareProps = {
+  versions: Pick<Version,'name'|'r'|'j'|'drafts'>[]
+  scan: (resume:string, job:string, done:(result:ScanReport)=>void, fail:(error:string)=>void)=>void
+  stop: ()=>void
+}
+
+export function VersionComparison({versions,scan,stop}: CompareProps) {
+  const [[a,b],pair] = useState<[number,number]>([1,0])
+  const [target,setTarget] = useState(()=>versions.slice(0,2).findIndex(v=>v.j?.trim()))
+  const postings = new Map<string,number>()
+  versions.forEach(({j},i)=>{ if (j?.trim() && !postings.has(j)) postings.set(j,i) })
+  const job = versions[target]?.j || ''
+  function side(i:number, name:string) {
+    const v = versions[i]!
+    const draft = v.drafts?.rewrite?.text
+    const revised = draft != null && draft !== v.r
+    const use = revised && validResume(draft)
+    const text = use ? draft : v.r
+    return {text, label:name+' · '+v.name, field:<label>Version {name}
+      <select aria-label={'Version '+name} value={i} onChange={e=>{
+        const n = Number(e.target.value)
+        if (n === a || n === b) pair([b,a])
+        else pair(i === a ? [n,b] : [a,n])
+      }}>
+        {versions.map((version,index)=><option key={index} value={index}>{version.name}</option>)}
+      </select>
+      <small>{use ? 'Draft' : revised ? 'Draft incomplete, using original' : 'Original'} · {wordLabel(text)}</small>
+    </label>}
+  }
+  const left = side(a,'A'), right = side(b,'B')
+  return <div className="versionCompare">
+    <div className="gr2">{left.field}{right.field}</div>
+    <label>Score both against
+      <select value={target} onChange={e=>setTarget(Number(e.target.value))}>
+        <option value={-1}>Resume checks only</option>
+        {[...postings.values()].map(i=><option key={i} value={i}>Job · {versions[i]!.name}</option>)}
+      </select>
+    </label>
+    <div className="row">
+      <small>Both scores use the same checks. Nothing is saved.</small>
+      <button className="btn" type="button" onClick={()=>pair([b,a])}>Swap A and B</button>
+    </div>
+    <VersionResults key={a+':'+b+':'+target}
+      labels={[left.label,right.label]} a={left.text} b={right.text} job={job} scan={scan} stop={stop}/>
+  </div>
+}
+
+// One job context, two scans. Discard partial results when either selection
+// changes so no saved score or stale worker can leak into the comparison.
+function VersionResults({a,b,job,labels,scan,stop}: Omit<CompareProps,'versions'> & {
+  a:string; b:string; job:string; labels:[string,string]
+}) {
+  const [result,setResult] = useState<[ScanReport,ScanReport]>()
+  const [error,setError] = useState('')
+  useEffect(()=>{
+    let running = true
+    const fail = (message:string) => {
+      if (running) setError(message)
+      running = false
+    }
+    scan(a,job,before=>{
+      if (!running) return
+      function finish(after:ScanReport) {
+        if (running) setResult([before,after])
+        running = false
+      }
+      if (a === b) finish(before)
+      else scan(b,job,finish,fail)
+    },fail)
+    return () => {
+      if (running) { running = false; stop() }
+    }
+  },[a,b,job,scan,stop])
+  return result ? <Comparison original={a} draft={b} before={result[0]} after={result[1]} labels={labels}/>
+    : <p role="status">{error || 'Comparing resumes…'}</p>
 }

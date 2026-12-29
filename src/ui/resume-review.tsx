@@ -1,11 +1,11 @@
 import {useRef, useState} from 'react'
 import {Comparison} from './comparison.tsx'
-import {useEditor} from './editor.tsx'
+import {useEditor, EditControls, type EditorProps} from './editor.tsx'
 import {Action, ExportTools, Icon, PolishTools, ScoreCard} from './shared.tsx'
 import type {ScanReport, Suggestion} from '../engine.mts'
 
 type Filter = 'All' | Suggestion['kind']
-type Props = {
+type Props = EditorProps & {
   report: ScanReport
   before: ScanReport
   originalText: string
@@ -13,9 +13,7 @@ type Props = {
   text: string
   filter: Filter
   phase: 'ready' | 'updating' | 'invalid'
-  undo: boolean
   ai: boolean
-  onDraft: (text: string) => void
 }
 
 const filters: Filter[] = ['All', 'Add', 'Remove', 'Improve']
@@ -48,8 +46,8 @@ function Suggestions({items, filter}: {items: Suggestion[]; filter: Filter}) {
   </>
 }
 
-export function ResumeReview({report, before, originalText, original, text, phase, filter, undo, ai, onDraft}: Props) {
-  const editor = useEditor(text, onDraft)
+export function ResumeReview({report, before, originalText, original, text, phase, filter, undo, redo, revision, ai, onDraft}: Props) {
+  const editor = useEditor(text, onDraft, revision)
   const feedback = useRef<HTMLDivElement>(null)
   const [changes, setChanges] = useState(false)
   function jumpTo(target: HTMLElement | null) {
@@ -71,7 +69,7 @@ export function ResumeReview({report, before, originalText, original, text, phas
           <h2>Resume draft</h2>
           <div className="tools">
             <Action action="compare" icon="scale">Compare</Action>
-            {undo && <Action action="undoDraft" icon="rotate-ccw">Undo</Action>}
+            <EditControls undo={undo} redo={redo}/>
           </div>
         </div>
         <div className="row draftState">
