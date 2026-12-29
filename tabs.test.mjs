@@ -321,6 +321,18 @@ test('the built workspace shares rim maps and respects live motion and transpare
     }
   }
   check(true)
+  // Moving an unpressed mouse across glass must leave the surface styles alone.
+  for(const surface of [bar,doc.querySelector('.card'),doc.querySelector('button.primary')]){
+    assert.ok(surface)
+    const before=surface.getAttribute('style')
+    for(const x of [24,178]){
+      const event=new w.MouseEvent('pointermove',{bubbles:true,clientX:x,buttons:0})
+      Object.assign(event,{isPrimary:true,pointerType:'mouse',pointerId:1})
+      surface.dispatchEvent(event)
+      await frame()
+      assert.equal(surface.getAttribute('style'),before)
+    }
+  }
   bar.setAttribute('data-compact','')
   await Promise.resolve()
   await frame()

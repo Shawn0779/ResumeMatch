@@ -22,7 +22,7 @@ Click a tab or slide across the bar and release to switch. This also works insid
 
 On phones, the toolbar folds down to the four tabs as you scroll through a report. Scroll up to bring back the account and appearance controls.
 
-Click or slide between **Light**, **Dark**, and **System** in the appearance control. On a phone, tap the appearance icon to open the same choices. Press and drag the selected tab or appearance option to see its glass rim bend the icons and labels as it passes. Release to select. Reduced transparency replaces the glass with solid surfaces, and reduced motion removes the moving reflections, refraction and spring animation.
+Click or slide between **Light**, **Dark**, and **System** in the appearance control. On a phone, tap the appearance icon to open the same choices. Press and drag the selected tab or appearance option to see its glass rim bend the icons and labels as it passes. Release to select. Glass stays still as you move the pointer over it. Reduced transparency replaces the glass with solid surfaces, and reduced motion disables refraction and spring animation.
 
 ## Guides and tools
 
