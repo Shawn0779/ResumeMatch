@@ -60,6 +60,10 @@ function mobileBar(bar:HTMLElement) {
 export function glassBar(bar:HTMLElement) {
   if (typeof matchMedia!=='function') return
   mobileBar(bar)
+  glassSurfaces(bar)
+}
+
+export function glassSurfaces(bar:HTMLElement) {
   const template = document.querySelector<SVGFilterElement>('#rimLens')
   const root = document.documentElement
   const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)')

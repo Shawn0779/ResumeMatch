@@ -75,6 +75,7 @@ declare global {
   interface AppState extends EditingInputs, Pick<Workspace, 'ver' | 'jobs'> {
     page: AppPage
     editing: EditingInputs | null
+    lab?: import('./career.mts').LabCache
     report: EngineModule.ScanReport | null
     tab: number
     tool: StudioTool

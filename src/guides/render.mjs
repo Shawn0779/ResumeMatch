@@ -23,7 +23,7 @@ function project() {
   return `<section class="intro"><h1>${about.name}</h1><p>${about.intro}</p>${open('sample','Take a sample tour')}</section>
   <section class="info">
   <h2>Start with a sample</h2><p>Open the fictional Product Designer report. Check a required skill, select Show in draft and edit a line. Compare the revised score in Live changes. You can explore without signing up.</p>
-  <h2>What’s new</h2><p>Explore the application guides and LinkedIn profile editor. In Match Studio, use the evidence map to find gaps by priority. From Dashboard, export scheduled job follow-ups to your calendar.</p>
+  <h2>What’s new</h2><p>Use Match Lab to compare up to five jobs or resumes, review skill matches and see which changes could matter most. Open Dashboard to draft a follow-up, compare two offers or export follow-up dates to your calendar.</p>
   <h2 id="privacy">Privacy</h2><p>The public scanner reads your files in the browser. Guest versions and jobs stay in browser storage. Signing in with an online account lets you sync saved work through Firebase. The profile editor does not save entries or connect to LinkedIn.</p>
   <p>Exported files and calendar entries are outside ResumeMatch. Keep them private. For more information, open Privacy in Match Studio.</p>
   <h2>Using ResumeMatch</h2><p>Use material you have permission to share. Treat scores and drafts as editing suggestions. Check every detail before applying. ResumeMatch is independent of employers and LinkedIn.</p>
@@ -51,7 +51,7 @@ function editor(){
   <h2>Review tips</h2><ul id="tips"></ul></section></div>`
 }
 
-export function render(page,base,theme,icons,editorJS) {
+export function render(page,base,theme,icons,editorJS,glass) {
   const icon = name=>`<svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`
   const url = new URL(page.slug+'/',base).href
   const title = page.name+' | ResumeMatch'
@@ -86,6 +86,7 @@ export function render(page,base,theme,icons,editorJS) {
 <nav id="guides" aria-labelledby="more"><h2 id="more">Explore more</h2>
 <div>${resources.filter(p=>p!==page&&p!==about).map(p=>`<a href="../${p.slug}/">${icon(p.icon)}${p.name}${icon('chevron-right')}</a>`).join('')}</div></nav>
 </main><footer><a href="../">Match Studio</a><a href="../about/">About</a><a href="../about/#privacy">Privacy</a><a href="../about/#feedback">Feedback</a></footer>
+${glass}
 ${page===profile?'<script>'+editorJS+'</script>':''}</body></html>
 `
 }

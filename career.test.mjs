@@ -1,0 +1,152 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {JSDOM} from 'jsdom'
+import * as React from 'react'
+import {createRoot} from 'react-dom/client'
+import {flushSync} from 'react-dom'
+import {scan} from './src/engine.mts'
+import {pairs,rank,start,validate,transferable,followUp,totals} from './src/career.mts'
+
+const resume = 'Jordan Lee\nEXPERIENCE\nTrained 14 sales associates to resolve customer requests.\nSKILLS\nSQL, Excel, Tableau'
+const posting = 'Sales Analyst at Example\nRequired qualifications\nAnalyze sales data with SQL and Excel and train the team.'
+const second = 'Product Designer at Studio\nBuild accessible Figma prototypes and run usability testing.'
+function example() {
+  const data = start({text:resume},{text:posting})
+  data.jobs[1]={text:second}
+  data.resumes[1]={text:'Built and tested mobile Figma prototypes for retail sites.'}
+  return data
+}
+
+test('both modes pair exactly one common input and validate only the visible entries',()=>{
+  const data = example()
+  data.resumes[1]={text:''}
+  assert.equal(validate(data),'')
+  assert.deepEqual(pairs(data).map(x=>x.resume.text),[resume,resume])
+  data.mode='resumes'
+  assert.match(validate(data),/Resume 2 needs/)
+  data.resumes[1]={text:resume.replaceAll('\n',' ')}
+  assert.match(validate(data),/duplicates/)
+  data.resumes[1]={text:second}
+  assert.ok(pairs(data).every(pair=>pair.job.text===posting))
+  data.jobs[0]={text:posting.repeat(500)}
+  assert.match(validate(data),/22,000/)
+  data.jobs[0]={text:posting}
+  data.resumes[1]={text:'x'.repeat(40001)}
+  assert.match(validate(data),/40,000/)
+})
+
+test('ranks preserve ties and point loss uses only active metric weights',()=>{
+  const report = scan(resume,posting)
+  const other = scan(resume,second)
+  const rows = [other,report,report].map(report=>({report,corrections:[]}))
+  const ranked = rank(rows)
+  assert.deepEqual(ranked.map(r=>r.index),[1,2,0])
+  for(const row of ranked) {
+    const lost = row.breakdown.reduce((a,item)=>a+item.lost,0)
+    assert.ok(Math.abs(100-lost-row.report.score)<=.501)
+  }
+  const hit = report.reqSkills.findIndex(s=>s.hit)
+  assert.ok(hit>=0)
+  rows[1].corrections=[hit]
+  const revised = rank(rows)
+  assert.equal(revised[0].index,2)
+  const review = revised.find(row=>row.index===1)
+  assert.ok(review.score<report.score)
+  assert.equal(report.reqSkills[hit].hit,true)
+  assert.deepEqual(review.breakdown.filter(x=>x.label!=='Skills'), ranked[0].breakdown.filter(x=>x.label!=='Skills'))
+})
+
+test('transferable prompts require an example and a corresponding request',()=>{
+  assert.deepEqual(transferable(resume,'Coach and mentor new team members.'),
+    [{label:'Coaching',line:'Trained 14 sales associates to resolve customer requests.'}])
+  assert.deepEqual(transferable(resume,second),[])
+  assert.deepEqual(transferable('Coaching and leadership skills','Coach the team'),[])
+})
+
+test('offers keep recurring and one-time compensation separate, accepting cents and empty optionals',()=>{
+  const offer={base:'52000',bonus:'650.75',signing:'2400',cost:'220.05',days:'15'}
+  assert.deepEqual(totals(offer),{ongoing:50010.15,first:52410.15})
+  assert.deepEqual(totals({base:'0',bonus:'',signing:'',cost:'',days:''}),{ongoing:0,first:0})
+  for (const changes of [{base:''},{days:'367'},{days:'6.5'},{cost:'-50'},{bonus:'1e9'},{signing:'3.005'}]) {
+    assert.equal(totals({...offer,...changes}),null)
+  }
+})
+
+test('follow-ups use only the chosen role, employer and display name',()=>{
+  const job={title:'Specialist',company:'Sample Co',notes:'Private text',url:'https://example.org'}
+  for(const [kind,phrase] of ['hiring timeline','[topic]','[question]'].entries()){
+    const text=followUp(job,'Jordan',kind)
+    assert.ok(text.includes('Specialist at Sample Co') && text.includes(phrase))
+    assert.ok(text.endsWith('Jordan'))
+    assert.doesNotMatch(text,/Private text|example.org/)
+  }
+})
+
+test('offline tools load without a network, rank, preserve evidence, confirm replacements and cancel pending scans',async t=>{
+  const source=path=>JSON.parse(readFileSync(path,'utf8').match(/id="careerTools">(.+?)<\/script>/)[1])
+  const code=source('index.html')
+  assert.equal(code,source('standalone/ResumeMatch.html'))
+  const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
+  const Career=createTools(React)
+  const {window}=new JSDOM('<html><body><div id="root"></div></body></html>',{pretendToBeVisual:true})
+  const root=window.document.querySelector('#root')
+  globalThis.window=window
+  const ui=createRoot(root)
+  t.after(async()=>{
+    ui.unmount()
+    await new Promise(setImmediate)
+    window.close()
+    delete globalThis.window
+  })
+  const cache={}
+  const opened=[]
+  let stopped=0
+  const props={
+    mode:'lab',cache,resume:'',job:'',demoResume:resume+' <img src=x>',demoJob:posting,
+    versions:[],jobs:[],replacing:true,slider:()=>({sync(){},dispose(){}}),
+    compare:(r,j,done)=>done(scan(r,j)),open:(...args)=>opened.push(args),stop:()=>stopped++
+  }
+  const render=()=>flushSync(()=>ui.render(React.createElement(Career,props)))
+  const click=label=>flushSync(()=>{
+    const button=Array.from(root.querySelectorAll('button')).find(b=>b.textContent===label)
+    assert.ok(button,label)
+    button.click()
+  })
+  render()
+  click('Rank jobs')
+  assert.match(root.querySelector('[role=status]').textContent,/Resume needs/)
+  click('Try an example')
+  click('Rank jobs')
+  assert.equal(cache.results.length,2)
+  assert.ok(root.querySelector('mark'))
+  assert.equal(root.querySelector('img'),null)
+  const original=cache.results[0].report.score
+  flushSync(()=>root.querySelector('input[type=checkbox]').click())
+  assert.ok(root.textContent.includes('Original match '+original+'%'))
+  click('Reset skill review')
+  click('Open in Match Studio')
+  assert.equal(opened.length,0)
+  click('Replace and open')
+  assert.equal(opened.length,1)
+  assert.equal(opened[0][2],true)
+  click('Edit comparison')
+  click('Compare resumes')
+  click('Rank resumes')
+  assert.equal(cache.inputs.mode,'resumes')
+  click('Edit comparison')
+  click('Compare jobs')
+  let resolve
+  props.compare=(r,j,done)=>{resolve=()=>done(scan(r,j))}
+  render()
+  click('Rank jobs')
+  click('Stop comparison')
+  resolve()
+  assert.equal(stopped,1)
+  assert.equal(cache.results,undefined)
+  click('Rank jobs')
+  flushSync(()=>ui.render(null))
+  assert.equal(stopped,2)
+  resolve()
+  assert.equal(cache.results,undefined)
+})

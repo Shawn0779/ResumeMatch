@@ -82,9 +82,14 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
  .sample>span{display:none}
  :is(.flinks,.sample) button:hover{background:var(--well)}
  .card,dialog[open]{border-radius:28px}
+ .contextLine{flex-wrap:wrap;justify-content:start}
+ .contextLine #studioContext{flex:1 0 min(100%,15rem)}
+ .contextLine button{min-height:40px}
+ .contextLine .link{flex-shrink:1}
  .drop,.field{border-radius:18px}
  .field:not(:focus-within),.input:not(:focus),select:not(:focus){box-shadow:inset 0 2px 6px var(--well),0 1px var(--glint)}
 }
+@media(min-width:681px){dialog.wide:has(.career,.careerLoading){width:min(850px,calc(100vw - 32px))}}
 @media(max-width:680px){
  .studioPage .tabs button{flex:auto;font-size:clamp(.72rem,3.4vw,.88rem)}
  dialog[open]{border-radius:28px 28px 0 0}
@@ -94,18 +99,18 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
 @media screen and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){
  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   /* Light behind the panes stays in the application, away from printed pages. */
-  #root:not(.home),#shell .page{
-    background-image:radial-gradient(ellipse at 3% 180px,var(--hazeL),transparent 55%),radial-gradient(ellipse at 99% 340px,var(--hazeR),transparent 56%);
-    background-size:100vw 900px;background-repeat:no-repeat;background-position:50% 0
+  #root:not(.home){
+    background-image:radial-gradient(ellipse 68% 45% at 4% 32%,var(--hazeL),transparent),radial-gradient(ellipse 73% 48% at 98% 60%,var(--hazeR),transparent);
+    background-size:100% 1100px;background-repeat:repeat-y
   }
-  #shell .page{background-position:50% calc(-1 * var(--bar-height))}
+  #shell .page{background-color:transparent}
   #root.home .art:before{inset:0 0 4%;opacity:.9}
   .card:not(.invalid){border-color:var(--glint)}
   .bar .modeGroup,.modeGroup.fullModes,.bar :is(.smallMode,.profile),.round,.toggleGroup,.issueFilters,.linkDrop,
-  .studioTools.panel,.studioPage .tabs,.flinks,.analyze .sample,.card,.panel,.btn,.drop .btn,.counts button:not(.selected),
+  .studioTools.panel,.studioPage .tabs,.flinks,.analyze .sample,.card,.panel,.dash .overview,.btn,.drop .btn,:root[data-theme] .drop .btn,.creator .socials,.statusLine,.counts button:not(.selected),
   .templateChoices button:not([aria-pressed=true]),.privacyList .btn,.boardCard,dialog[open],.googleBtn:enabled,#saveState:not(.issue){
-    background:linear-gradient(155deg,var(--glint),transparent 31% 70%,var(--well)),var(--head);
-    box-shadow:var(--glass-shadow),inset 0 1px 1px var(--glass-top),inset 0 -2px 4px var(--glass-edge),inset 1px 0 var(--glint);
+    background:var(--glass-fill);
+    box-shadow:var(--glass-rim);
     border-color:var(--glass-edge)
   }
   .card,.panel:not(.record,.saved),.linkDrop,.sample,.flinks,.btn,.primary,.soft,.danger,.round,.bar :is(.smallMode,.profile),
@@ -140,14 +145,50 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   .linkDrop:is(:focus-within,.over){border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
   .btn:enabled:hover,.privacyList .btn:hover,.round:hover{background-color:var(--tint);color:var(--blue)}
   dialog[open]{
-    background:linear-gradient(90deg,var(--well),var(--sheet) 12px,var(--sheet) calc(100% - 12px),var(--well));
     box-shadow:var(--dialogShadow),inset 0 1px 2px var(--glass-top),inset 0 -3px 6px var(--glass-edge);
     backdrop-filter:blur(8px) saturate(155%) var(--sheet-lens,)
   }
   .grab,dialog>.grab+.row,dialog .builderFooter{background:var(--head);backdrop-filter:blur(16px) var(--strip,)}
   .grab{border-radius:22px 22px 0 0}
   dialog>.grab+.row{border-radius:0 0 16px 16px}
-  .accountSummary,.securityBlock,.memoryLine,.lane,.practiceEntry{background:var(--well);box-shadow:inset 0 1px 3px var(--glass-edge)}
+  /* A light inner rim keeps repeated rows readable without a filter per row. */
+  .accountSummary,.securityBlock,.memoryLine,.lane,.practiceEntry,.example,.compareText,.compareMeasure,.skillQuote,.excerptPreview>div,.roleLevel,.authNote,#practiceSummary,.related,.readySummary{
+    background:linear-gradient(150deg,var(--well),transparent 70%),color-mix(in srgb,var(--inset) 54%,transparent);
+    box-shadow:var(--inner-rim)
+  }
+  :is(.panel,.card,dialog) :is(.input,#draft,.authForm input.input),.stage{
+    background-color:color-mix(in srgb,var(--field) 68%,transparent);
+    border-radius:16px
+  }
+  .input:not(:focus),select:not(:focus),.field:not(:focus-within){box-shadow:var(--inner-rim)}
+  .input,.creator .socials,.statusLine,.record,.saved{
+    -webkit-backdrop-filter:blur(12px) saturate(145%);
+    backdrop-filter:blur(4px) saturate(145%) var(--pane,)
+  }
+  .creator .socials,.statusLine,.input:not(textarea){backdrop-filter:blur(5px) saturate(155%) var(--pill,)}
+  .statusLine,.creator .socials{border-radius:32px;padding:1px 4px}
+  .statusLine{min-height:42px;max-width:100%;padding-inline:15px}
+  .dashRow,.stageChart button,.panel .requirement,.panel .issue,.checkRow{
+    background:linear-gradient(115deg,var(--glint),transparent 43%),var(--well);
+    box-shadow:var(--inner-rim);padding:12px;border:0;border-radius:16px;margin-top:8px
+  }
+  .dashRow+.dashRow{border:0}
+  .dashRow:hover,.stageChart button:hover{background-color:var(--selected)}
+  .coverage button:not([aria-pressed=true],:hover),.ring,.ring>div,.baritem>div,.stageChart span,.stageChart i,.tag,.company,.opt,.relatedMode,.counts .selected,
+  .templateChoices button[aria-pressed=true],.practiceEntry button,.followQuestion,.studioIdentity h1 small{
+    box-shadow:inset 0 1px 2px var(--glass-top),inset 0 -2px 3px var(--glass-edge),0 1px var(--glint)
+  }
+  .coverage button,.company,.opt,.relatedMode,.tag,.chip,.soft,.danger,.iconbox,.counts .selected{
+    background-image:linear-gradient(145deg,var(--glint),transparent 55%,var(--well))
+  }
+  .panel .tools>.link,.contextLine .link,.dash .row .link,.evidenceFilters button,.compareOptions .link,.quickpaste{
+    padding-inline:10px;border-radius:32px;background-color:var(--well);box-shadow:var(--inner-rim)
+  }
+  .panel .tools>.link:hover,.contextLine .link:hover,.dash .row .link:hover{background-color:var(--selected)}
+  .record,.saved,.panel:not(.studioTools),.lane{border-radius:22px}
+  .boardCard,.practiceEntry,.authForm .authNote,.memoryLine{border-radius:16px}
+  dialog[open]{background:radial-gradient(ellipse at 92% 0,var(--hazeR),transparent 50%),linear-gradient(135deg,var(--head),var(--sheet) 65%,var(--head))}
+  .grab,dialog>.grab+.row{background:color-mix(in srgb,var(--sheet) 90%,transparent)}
   #toast.show{background:color-mix(in srgb,var(--toastBG) 90%,transparent);box-shadow:inset 0 1px 2px #ffffff69,var(--glass-shadow);border-radius:28px}
  }
 }

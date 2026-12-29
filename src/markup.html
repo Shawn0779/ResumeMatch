@@ -49,13 +49,25 @@
   <span class="flinks"><a href="https://resumematch-app.pages.dev/resume-checker/" target="_blank" rel="noopener noreferrer" aria-label="Guides (opens in a new tab)">Guides</a><a href="https://resumematch-app.pages.dev/linkedin-profile/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn editor (opens in a new tab)">LinkedIn editor</a><a href="https://resumematch-app.pages.dev/about/#feedback" target="_blank" rel="noopener noreferrer" aria-label="Feedback (opens in a new tab)">Feedback</a><button type="button" id="installApp" hidden>Install app</button><button data-act="learn">How scoring works</button><button data-act="privacy">Privacy</button><button data-act="help">Help</button></span></div></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"></dialog><button id="saveState" type="button" data-act="profile" aria-live="polite" hidden></button><div id="toast" role="status"></div><article id="print"></article>
-<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
-  <defs><filter id="rimLens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feImage width="100%" height="100%" preserveAspectRatio="none" result="normals"/>
-    <feDisplacementMap in="SourceGraphic" in2="normals" scale="24" xChannelSelector="R" yChannelSelector="G"/>
-  </filter></defs>
-</svg>
+<!-- Rim filter -->
 <script>/* SCRIPT */</script>
 <script type="application/json" id="pdfModules">/* PDF */</script>
+<script type="application/json" id="careerTools">/* CAREER */</script>
 <script type="application/json" id="credits">/* CREDITS */</script>
+<template id="helpCopy">
+<p><b>Match Lab.</b> Compare up to five postings or resume versions. Review individual skills, see points lost and open a pair in Match Studio. Skill corrections stay in the lab. Reloading clears the lab.</p>
+<p><b>Build a resume.</b> Choose a template, fill in your details and select Use resume. Adjust the font, spacing and accent, then use DOCX to download or Use resume to scan. Closing the form discards those entries.</p>
+<p><b>Review &amp; write.</b> Select Live changes to compare scores and revised lines while typing. Choose Resume review to edit your draft. Compare shows the original and revised scores, highlights changed lines, and lists skills gained or lost for the job. Turn off Changes only to see the full text. New cover letters, interview notes and action plans use your latest scored resume. Choose Refresh draft to update an existing document.</p>
+<p><b>Before you apply.</b> Check the latest resume and any cover letter for missing contact details, placeholders and company names. Select Format in Resume review to preview Word and print styles. Your format preference stays in this browser and applies to resume downloads, including saved versions.</p>
+<p><b>Check the evidence.</b> In Match report, use Needs review to see requirements with partial or missing support. Select a skill under Skills &amp; keywords to inspect the matching text. Choose Show in draft to edit that line.</p>
+<p><b>Dashboard.</b> Draft a follow-up for a tracked application or compare two offers. Closing either sheet clears its entries.</p>
+</template>
+<template id="scoreCopy">
+<p>ResumeMatch compares English text on a scale of 0–100. The score is a guide for editing your resume. Employers use their own screening criteria.</p>
+<p><b>45% skills.</b> Coverage of the skills and qualifications named in the posting.<br><b>30% relevant experience.</b> How closely your examples address the work and experience requested.<br><b>15% keywords.</b> Other wording you share with the posting.<br><b>10% formatting.</b> Seven checks for structure and clarity.</p>
+<p><b>How priorities count</b></p>
+<p>Within skills and experience, each required item carries 3 parts, an unmarked item 2 and a preferred item 1. For example, matching only the required skill out of one required and one preferred earns 75% for skills. Empty categories share their weight among the others.</p>
+<p>A listed skill counts toward coverage. An example of using it earns more experience credit. For a range of years we use the lower number. We count overlapping dates once and flag estimated time for review. Job titles provide context only.</p>
+<p>We compare up to 32 requirements and 150 resume excerpts. Check the quoted lines. The scanner cannot verify your dates, credentials or proficiency.</p>
+</template>
 </body></html>

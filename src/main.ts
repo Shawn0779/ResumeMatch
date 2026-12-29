@@ -117,6 +117,7 @@ function readData(): void {
   }
 }
 function clearScan(): void {
+  s.lab = undefined
   cancelScan()
   Object.assign(s, {r: '', j: '', file: '', mode: 'file', editing: null, report: null, tool: 'rewrite', tab: 0, details: {}, drafts: {}, sample: false, pref: null, rememberId: '', token: s.token + 1})
 }
@@ -212,11 +213,17 @@ function matchInBackground(
   r: string,
   j: string,
   onComplete: (result: ReturnType<typeof scan>) => void,
-  button: HTMLButtonElement | null = $('[data-act="analyze"]') as HTMLButtonElement | null
+  button: HTMLButtonElement | null = $('[data-act="analyze"]') as HTMLButtonElement | null,
+  failed: (message: string) => void = notify
 ): void {
   cancelScan()
   const token = s.token
-  if (typeof Worker === 'undefined' || !URL.createObjectURL) { onComplete(scan(r, j)); return }
+  if (typeof Worker === 'undefined' || !URL.createObjectURL) {
+    let result: ReturnType<typeof scan>
+    try { result = scan(r, j) } catch { failed('Could not compare these inputs. Try shorter sections.'); return }
+    onComplete(result)
+    return
+  }
   progress(button, s.page === 'studio' || !j.trim() ? 'Scanning…' : 'Comparing experience…')
   main.setAttribute('aria-busy', 'true')
   let worker: Worker | undefined
@@ -242,7 +249,7 @@ function matchInBackground(
   const fallback = () => {
     if (pendingScan !== task) return
     try { finish(scan(r, j)) }
-    catch { task.cancel(); notify('Could not compare these inputs. Try shorter sections.') }
+    catch { task.cancel(); failed('Could not compare these inputs. Try shorter sections.') }
   }
   try {
     const code = '"use strict";const {scan}=(' + buildEngine.toString() + ')();onmessage=e=>postMessage(scan(...e.data))'
@@ -250,7 +257,7 @@ function matchInBackground(
     worker = new Worker(url)
     worker.onmessage = e => finish(e.data)
     worker.onerror = e => { e.preventDefault(); fallback() }
-    timer = setTimeout(() => { if (pendingScan === task) { task.cancel(); notify('Comparison timed out. Try shorter sections.') } }, 15000)
+    timer = setTimeout(() => { if (pendingScan === task) { task.cancel(); failed('Comparison timed out. Try shorter sections.') } }, 15000)
     worker.postMessage([r, j])
   } catch { fallback() }
 }

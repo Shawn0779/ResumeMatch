@@ -1,5 +1,8 @@
 /* Layout and controls share this palette, including native form chrome. */
 :root{
+  --glass-fill:linear-gradient(155deg,var(--glint),transparent 31% 70%,var(--well)),var(--head);
+  --glass-rim:var(--glass-shadow),inset 0 1px 1px var(--glass-top),inset 0 -2px 4px var(--glass-edge),inset 1px 0 var(--glint);
+  --inner-rim:inset 0 1px 1px var(--glass-top),inset 0 0 0 1px var(--glass-edge),inset 0 -2px 4px var(--well),0 1px var(--glint);
  --rm-scheme:only light;
  --ink:#101c38;--secondary:#384b69;--muted:#455873;--placeholder:#4c5e79;
  --blue:#1e48ca;--accent:#264fd6;--focus:#2b58da;--btnText:#ffffff;
@@ -32,6 +35,9 @@
  --primaryFrom:#285ce5;--primaryTo:#1b45d2;--primaryHover:#193dbb;
 }
 :root[data-theme="dark"]{
+  --glass-fill:linear-gradient(148deg,var(--glint),transparent 36% 72%,#030d241a),var(--head);
+  --glass-rim:var(--glass-shadow),inset 0 1px 1px var(--glass-top),inset 0 -2px 4px var(--glass-edge),inset -1px 0 var(--glint);
+  --inner-rim:inset 0 1px 1px var(--glint),inset 0 0 0 1px var(--glass-edge),inset 0 -2px 4px #06102829,0 1px var(--well);
  --rm-scheme:only dark;
  --ink:#f2f5ff;--secondary:#ccd6ea;--muted:#b0bfd8;--placeholder:#a9b8d4;
  --blue:#a7c5ff;--accent:#99bbff;--focus:#a6caff;--btnText:#ffffff;

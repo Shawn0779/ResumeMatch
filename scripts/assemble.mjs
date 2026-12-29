@@ -25,6 +25,14 @@ function bundle(entry,globalName){
 // Keep the engine in a single serializable function for both inline and worker scans.
 const engine=bundle('engine.mts','engine')
 const browser=bundle('browser.mts','BrowserApp')
+// Keep optional tools offline without parsing their JavaScript at startup.
+// The factory receives the workspace's React runtime when a sheet first opens.
+const career=buildSync({
+ entryPoints:['src/ui/career.tsx'], bundle:true, write:false, format:'esm',
+ platform:'browser', target:'es2022', charset:'utf8', minify:true,
+ tsconfigRaw:{compilerOptions:{jsx:'react'}},
+ define:{CAREER_CSS:JSON.stringify(transformSync(read('ui/career.css'),{loader:'css',minify:true,target:'es2022'}).code)}
+}).outputFiles[0].text
 const theme=buildSync({
  entryPoints:['src/appearance.mts'], bundle:true, write:false, format:'iife',
  platform:'browser', target:'es2022', minify:true
@@ -44,9 +52,11 @@ new Function(source)
 
 const {pdf,license:readerLicense,...vendor}=JSON.parse(read('vendor.json'))
 const profileEditor=bundle('guides/profile.mts','ProfileEditor')
+const lens=read('ui/lens.svg')
+const guideGlass=lens+'<script>'+bundle('guides/glass.mts','GuideGlass')+'</script>'
 for(const page of resources){
  mkdirSync(page.slug,{recursive:true})
- writeFileSync(page.slug+'/index.html',render(page,account,theme,vendor.icons,profileEditor))
+ writeFileSync(page.slug+'/index.html',render(page,account,theme,vendor.icons,profileEditor,guideGlass))
 }
 const iconLicense=readerLicense.slice(readerLicense.indexOf('\nlucide\n'),readerLicense.indexOf('\nBootstrap Icons')).trim()
 writeFileSync('guides.css','/*! '+iconLicense+' */\n'+transformSync(read('palette.css')+'\n'+read('guides/style.css'),{loader:'css',minify:true,target:'es2022'}).code)
@@ -69,12 +79,13 @@ const css=['palette.css','base.css','workspace.css','controls.css','accounts.css
 const style=transformSync(css,{loader:'css',minify:true,target:'es2022'}).code
 const reader=JSON.stringify(pdf).replace(/</g,'\\u003c')
 const integrity='sha256-'+createHash('sha256').update(reader).digest('base64')
-const markup=read('markup.html')
+const markup=read('markup.html').replace('<!-- Rim filter -->',()=>lens)
 const compiled=(hosted,web=false)=>markup
  .replace('<!-- Public metadata -->',()=>web?metadata(markup):'')
  .replace('/* THEME */',()=>theme)
  .replace('/* STYLE */',()=>style)
  .replace('/* PDF */',()=>web?JSON.stringify({integrity}):reader)
+ .replace('/* CAREER */',()=>JSON.stringify(career).replace(/</g,'\\u003c'))
  .replace('/* CREDITS */',()=>JSON.stringify(credits).replace(/</g,'\\u003c'))
  .replace('/* SCRIPT */',()=>('(()=>{"use strict";const HOSTED='+hosted+',V='+JSON.stringify(vendor)+';\n'+source+'\n})();').replace(/<\/script/gi,'<\\/script'))
 

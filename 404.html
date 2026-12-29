@@ -8,13 +8,21 @@
 <style>
   :root {color-scheme:light dark;font:100%/1.6 system-ui,sans-serif;color:#14203b;background:#f7f9fe}
   body {margin:0;min-height:100vh;display:grid;place-items:center}
-  main {padding:2rem;max-width:28rem}
+  main {padding:clamp(1.25rem,5vw,2rem);max-width:28rem;margin:1rem;border-radius:2rem}
   strong {color:#234bd0}
   h1 {font-size:clamp(2rem,6vw,3rem);line-height:1.1;letter-spacing:-.045em}
-  a {display:inline-block;background:#234bd0;color:white;border-radius:.75rem;text-decoration:none;
+  a {display:inline-block;background:#234bd0;color:white;border-radius:2rem;text-decoration:none;
      padding:.8rem 1.2rem;font-weight:600;margin-top:.5rem}
   a:focus-visible {outline:3px solid currentColor;outline-offset:-6px}
   @media(prefers-color-scheme:dark){:root{color:#ecf1ff;background:#0b1120}strong{color:#9db6ff}}
+  @media screen and (not (prefers-reduced-transparency:reduce)) and (not (prefers-contrast:more)) and (not (forced-colors:active)){
+    body{background:radial-gradient(ellipse at 24% 38%,#4588ef35,transparent 55%),radial-gradient(ellipse at 80% 58%,#866aff35,transparent 52%)}
+    main,a{border:1px solid #9caada55;box-shadow:0 18px 48px -12px #182b5826,inset 0 1px 2px #fff9,inset 0 -3px 5px #4a659826;
+      -webkit-backdrop-filter:blur(18px) saturate(155%);backdrop-filter:blur(18px) saturate(155%)}
+    main{background:linear-gradient(140deg,#ffffffde,#ffffff88)}
+    a{background:linear-gradient(120deg,#1844cded,#3438c8f5)}
+    @media(prefers-color-scheme:dark){main{background:linear-gradient(140deg,#243351cc,#0f1c32cc)}}
+  }
 </style>
 </head>
 <body>

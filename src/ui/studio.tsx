@@ -66,6 +66,7 @@ export function Studio({tool, sample, hasJob, context, usingOriginal, memory, ch
         <div className="contextLine">
           <span id="studioContext">{context}</span>
           <Action action="edit" icon="pencil-line">Edit inputs</Action>
+          <Action action="lab" icon="chart-no-axes-column">Match Lab</Action>
         </div>
       </div>
       <div className="tools">

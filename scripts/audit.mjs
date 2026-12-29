@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {JSDOM, VirtualConsole} from 'jsdom'
 import axe from 'axe-core'
+import * as React from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
 
 const html = readFileSync('index.html', 'utf8')
 const bootEnd = html.indexOf('<script type="application/json" id="pdfModules">')
@@ -144,5 +146,16 @@ try {
   await click('header [data-act="profile"]')
   await click('[data-act="security"]')
   await check('Security and data','dialog[open] #backupFile')
+  // jsdom cannot import a browser Blob URL. Use the exact embedded module
+  // and its rendered markup for the optional sheets.
+  const source = JSON.parse(doc.getElementById('careerTools').textContent)
+  const {createTools} = await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
+  const Career = createTools(React)
+  const sheet = doc.querySelector('dialog')
+  for (const [mode,title] of [['lab','Match Lab'],['follow','Draft a follow-up'],['offers','Compare offers']]) {
+    const props = {mode,cache:{},versions:[],jobs:[],resume:'',job:'',name:''}
+    sheet.innerHTML = '<h2 id="dlgTitle">'+title+'</h2>'+renderToStaticMarkup(React.createElement(Career,props))
+    await check(title,'dialog[open] .career')
+  }
   assert.deepEqual(issues, [])
 } finally { w.close() }
