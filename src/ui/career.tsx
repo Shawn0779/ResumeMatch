@@ -1,13 +1,15 @@
 import type {Job, Version} from '../workspace-data.mts'
 import type {ScanReport} from '../engine.mts'
 import type {tabSlider} from './tab-slider.mts'
+import {reviewViews, type ScoreProps} from './score-review.tsx'
 import {pipeline} from '../pipeline.mts'
 import {wordLabel} from '../resume-text.mts'
-import {start, pairs, validate, rank, transferable, limit, followUp, templates, totals,
+import {start, pairs, validate, rank, sharedGaps, transferable, limit, followUp, templates, totals,
   type Mode, type Entry, type Result, type Inputs, type LabCache, type Offer} from '../career.mts'
 
 declare const CAREER_CSS:string
-export type CareerProps = {
+export type CareerProps = ToolsProps | ScoreProps
+type ToolsProps = {
   mode:'lab'|'follow'|'offers'
   cache:LabCache
   versions:Version[]
@@ -34,22 +36,9 @@ const choices = ['jobs','resumes'] as const
 
 export function createTools(React:typeof import('react')) {
   const {useState,useRef,useEffect,useLayoutEffect} = React
-  function Modes({mode,slider,choose}:{mode:Mode; slider:typeof tabSlider; choose:(mode:Mode)=>void}) {
-    const track = useRef<HTMLDivElement>(null)
-    const controller = useRef<ReturnType<typeof tabSlider>>(undefined)
-    useLayoutEffect(()=>{
-      const instance = controller.current = slider(track.current!)
-      return ()=>instance.dispose()
-    },[slider])
-    useLayoutEffect(()=>controller.current?.sync(),[mode])
-    return <div className="studioTools panel labModes" role="group" aria-label="Compare" ref={track}>
-      {choices.map(kind=><button key={kind} type="button" aria-pressed={kind===mode} onClick={()=>choose(kind)}>
-        Compare {kind}
-      </button>)}
-    </div>
-  }
+  const {Modes,ScoreReview,SkillList} = reviewViews(React)
 
-  function Lab(props:CareerProps) {
+  function Lab(props:ToolsProps) {
     const {cache,resume,job,sample,versions} = props
     const current = (mode:Mode)=>start({text:resume,sample},{text:job,sample},mode)
     const [data,setData] = useState(()=>cache.inputs ?? current('jobs'))
@@ -70,6 +59,8 @@ export function createTools(React:typeof import('react')) {
     const common = mode==='jobs' ? 'resumes' : 'jobs'
     const group = pairs(data)
     const visible = !!results && !reviewing
+    const ranking = results && visible ? rank(results) : []
+    const gapsAcross = sharedGaps(mode,ranking)
     useEffect(()=>{
       alive.current = true
       return ()=>{
@@ -180,7 +171,17 @@ export function createTools(React:typeof import('react')) {
           <p>Compare estimates. Open a pair in Match Studio to tailor it or track the job.</p>
           <button className="btn" onClick={()=>{setConfirm(undefined);setReviewing(true)}}>Edit comparison</button>
         </div>
-        {rank(results).map(({index,score,breakdown,skills,report},position)=>{
+        {gapsAcross.length>0 && <details className="labEntry labGaps">
+          <summary>{mode==='jobs' ? 'Skill gaps across postings' : 'Skills to check in other versions'} · {gapsAcross.length}</summary>
+          <p>{mode==='jobs' ? 'These skills are missing from at least two matches. Check required skills first.' :
+            'The highest-ranked resume lacks these matches. Check the other versions for an example you can verify.'}</p>
+          {gapsAcross.map(({label,required,entries})=><div className="row" key={label}>
+            <b>{label}</b>
+            <span>{mode==='jobs' ? 'Jobs ' : entries.length===1 ? 'Resume ' : 'Resumes '}{entries.join(', ')}
+              {required>0 && (mode==='jobs' ? ' · Required in '+required : ' · Required')}</span>
+          </div>)}
+        </details>}
+        {ranking.map(({index,score,breakdown,skills,report},position)=>{
           const {resume:r,job:j} = group[index]!
           const entry = data[mode][index]!
           const title = entry.name || (mode==='jobs' && report.metadata.title) || (mode==='jobs' ? 'Job ' : 'Resume ')+(index+1)
@@ -205,12 +206,7 @@ export function createTools(React:typeof import('react')) {
             </details>
             {!!skills.length && <details><summary>Review skill matches · {skills.length-gaps.length}/{skills.length}</summary>
               <p>Check only skills supported by the resume. Changes update this ranking’s skill score. Match Studio uses the original scan.</p>
-              {skills.map(skill=><label key={skill.i} className="labSkill">
-                <input type="checkbox" checked={skill.hit} onChange={()=>review(index,changes.includes(skill.i)
-                  ? changes.filter(i=>i!==skill.i) : [...changes,skill.i])}/>
-                <span>{skill.label} · {skill.priority}<small>{skill.evidence || 'No matching line detected.'}</small></span>
-              </label>)}
-              {!!changes.length && <button className="btn" onClick={()=>review(index,[])}>Reset skill review</button>}
+              <SkillList skills={skills} changes={changes} update={next=>review(index,next)}/>
             </details>}
             {!!cues.length && <details><summary>Transferable experience</summary>
               <p>Consider how these examples fit the new role. These prompts don’t change your score.</p>
@@ -232,7 +228,7 @@ export function createTools(React:typeof import('react')) {
         })}
       </> : <>
         <fieldset disabled={busy || !!reset}>
-          <Modes mode={mode} slider={props.slider} choose={value=>{if (value!==mode) change({...data,mode:value})}}/>
+          <Modes label="Compare" options={[['jobs','Compare jobs'],['resumes','Compare resumes']]} mode={mode} slider={props.slider} choose={value=>{if (value!==mode) change({...data,mode:value})}}/>
           <div className="row">
             <p>Rank two to five {mode}. Switch modes to reuse the first pair.</p>
             <button className="link" onClick={()=>{
@@ -272,7 +268,7 @@ export function createTools(React:typeof import('react')) {
     return <div className="labText" tabIndex={0}>{parts.map((part,i)=>i%2 ? <mark key={i}>{part}</mark> : part)}</div>
   }
 
-  function Follow({jobs,name}:CareerProps) {
+  function Follow({jobs,name}:ToolsProps) {
     const next = pipeline(jobs).follow[0]
     const active = jobs.filter(job=>job.stage!=='Closed')
     const first = next || active[0]
@@ -317,7 +313,7 @@ export function createTools(React:typeof import('react')) {
       </div>
     </>
   }
-  function Offers({jobs}:CareerProps) {
+  function Offers({jobs}:ToolsProps) {
     const roles = jobs.filter(item=>item.stage==='Offer')
     const [offers,setOffers] = useState(()=>[0,1].map(i=>({
       name:roles[i]?.company || roles[i]?.title || '',base:'',bonus:'',signing:'',cost:'',days:''
@@ -352,7 +348,7 @@ export function createTools(React:typeof import('react')) {
   return function Career(props:CareerProps) {
     return <div className="career">
       <style>{CAREER_CSS}</style>
-      {props.mode==='lab' ? <Lab {...props}/> : props.mode==='follow' ? <Follow {...props}/> : <Offers {...props}/>}
+      {props.mode==='score' ? <ScoreReview {...props}/> : props.mode==='lab' ? <Lab {...props}/> : props.mode==='follow' ? <Follow {...props}/> : <Offers {...props}/>}
     </div>
   }
 }

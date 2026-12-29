@@ -1,4 +1,4 @@
-import claimPatterns from './claim-patterns.json' with {type:'json'}
+import {bullet, hasContact, hasMetric, sections, strong, supportedText} from './claims.mts'
 import topics from './topics.json' with {type:'json'}
 /* ResumeMatch local engine. English phrase examples train a small nearest-centroid
    text classifier. The same projections support ranking and constrained editing. */
@@ -19,27 +19,6 @@ const skills=Array.from(definitions,([label,phrases])=>{
 })
 const skillTerms=[...new Set(skills.flatMap(s=>s.tokens))]
 const shortSkills=new Set(skillTerms.filter(t=>t.length<=4))
-// Keep denials scoped to a claim. A comma inside a list does not turn
-// the next skill into evidence. Both matchers use the same clause boundaries.
-const denial = new RegExp(claimPatterns.denial, 'i')
-const waiver = new RegExp(claimPatterns.waiver, 'i')
-const boundary = new RegExp(claimPatterns.boundary, 'i')
-const trailingAuxiliary = new RegExp(claimPatterns.trailingAuxiliary, 'i')
-
-function supportedText(text: string): string {
-  if (!denial.test(text)) return text
-  const supported: string[] = []
-  for (const part of text.split(boundary)) {
-    const clause = part.trim()
-    if (!clause || waiver.test(clause)) continue
-    const index = clause.search(denial)
-    const positive = index < 0 ? clause : clause.slice(0, index).trim()
-      .replace(trailingAuxiliary, '').trim()
-    if (positive) supported.push(positive)
-  }
-  return supported.join('. ')
-}
-
 function found(text:string){return matchSkills(supportedText(text))}
 function matchSkills(text:string) {
  const t = canon(text)
@@ -99,17 +78,8 @@ function embed(s:string){
    (strong.test(statement) || /^(?:used|applied|utilized|redesigned|troubleshot|administered|assessed|reconciled|audited|inspected|stocked|scheduled|taught|picked|packed|fulfilled|restocked|enforced|cleaned|cared for|installed|repaired|recorded|balanced|updated|configured|migrated|queried|modeled|screened|treated|tutored|forecasted|tallied|paid)\b/i.test(statement))
  return {s,skills,features:unit(features),evidenceRank:action ? (hasMetric(supported) ? 2 : 1) : 0}
 }
-const metric = new RegExp(claimPatterns.metric, 'i')
-const hasMetric=(s:string)=>metric.test(s.replace(/\b(?:19|20)\d\d\b/g,''))
-const bullet=(s:string)=>s.replace(/^\s*(?:[-–—•●∙▪◦*]|\d+[.)])\s*/,'').trim()
-const sections=/^(?:work |relevant |professional |employment |technical |core )?(?:skills|history|qualifications|experience|summary|education|projects|profile|certifications|achievements|interests|languages|competencies|employment|training|objective|expertise)[: ]*$/i
 const lines=(s:string)=>s.replace(/\r/g,'').split(/[\n•●▪]+/).map(bullet).filter(Boolean)
 const snippets=(s:string)=>lines(s).flatMap(t=>t.split(/(?<=[.!?;])\s+(?=[A-Z0-9])/)).flatMap(t=>t.match(/.{1,420}(?:\s+|$)|.{420}/g)||[]).map(t=>t.trim()).filter(t=>(t.length>4||shortSkills.has(canon(t)))&&!sections.test(t))
-// A year range in a title can look like an eight-digit phone number.
-const hasContact=(t:string)=>/@|(?:\d[\s\-().]*){8,}|https?:|www\./i.test(
-  t.replace(/\b(?:19|20)\d\d\s*-\s*(?:19|20)\d\d\b/g,'')
-)
-const strong = new RegExp(claimPatterns.action, 'i')
 function workLines(t:string){
  const clean=snippets(t).filter(s=>supportedText(s).length>0&&!hasContact(s)&&s.length>19&&!/^(?:skills|education|certifications|tools|languages|technologies|expertise):/i.test(s)&&!/\b(?:19|20)\d\d\s*[–—-]\s*(?:present|\d)/i.test(s))
  const key=clean.filter(s=>strong.test(s)||/\b(?:[a-z]+ed|built|led|grew|wrote|sold)\b/i.test(s)&&!/\w+, \w+, \w+,/.test(s))

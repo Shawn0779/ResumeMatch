@@ -42,10 +42,15 @@ function scoreMatch({reqSkills, keywords, evidence, checks}: MatchInputs) {
   return {metrics, score: Math.round(total / weights)}
 }
 
+export const resumeWeights = {match:0.7, readiness:0.3}
+export function combinedScore(readiness:number, match:number | null) {
+  return match === null ? readiness : Math.round(resumeWeights.match * match + resumeWeights.readiness * readiness)
+}
+
 function scoreResume(structure: number, impact: number, clarity: number, match: number | null) {
   const metrics: Metric[] = [['Structure', structure, 35], ['Experience', impact, 40], ['Clarity', clarity, 25]]
   const readiness = structure + impact + clarity
-  const score = match === null ? readiness : Math.round(0.7 * match + 0.3 * readiness)
+  const score = combinedScore(readiness,match)
   return { score, readiness, metrics }
 }
 

@@ -63,12 +63,20 @@ function draft(key: DraftTool = draftTool()): DraftEntry {
 const reviewedDrafts = new WeakMap<DraftEntry, ReturnType<typeof scan>>()
 let reviewFilter: ReviewFilter = 'All'
 
-function atsInfo(): void {
-  modal('How scoring works', '<p>This is a ResumeMatch estimate based on English resume text. Each employer uses its own screening process. There is no universal ATS passing score.</p>' +
-    '<p><b>Resume only</b> · Up to 35 points for contact details, headings and scannable text, 40 for work examples, action verbs and measured results, and 25 for length, concise phrasing and avoiding repetition.</p>' +
-    '<p><b>With a job posting</b> · 70% of the score comes from job match and 30% from those resume checks. Job match considers skills, relevant experience, keywords and formatting.</p>' +
-    '<p>Suggestions include editorial advice that may leave the score unchanged. Keep every claim accurate. This review cannot assess the visual layout of a file or predict an interview.</p>' +
-    '<div class="tools end">' + btn('close', 'Got it', null, 'primary') + '</div>')
+function scoreDetails(): void {
+  if (!s.report || s.page !== 'studio' || (s.tool==='rewrite' && !currentReview())) return
+  const report = activeReport()
+  modal('Score review', slot => pageView.career(slot, {
+    mode:'score', kind:s.tool==='rewrite' ? 'resume' : 'match', report,
+    resume:activeResume(), job:s.j,
+    slider:track=>WorkspaceUI.tabSlider(track,spring),
+    locate:currentReview() ? index=>{
+      if (currentReview()!==report) return
+      dialog.close()
+      openTool('rewrite')
+      selectDraftLine(index)
+    } : undefined
+  }), true)
 }
 
 function studioContext(): string {
@@ -188,7 +196,6 @@ function handleSuggestion(value: string | number, apply: boolean): void {
   const text = draft().text
   const rows = text.split('\n')
   const i = item.index
-  const start = i < 0 ? text.length : rows.slice(0, i).join('\n').length + (i ? 1 : 0)
   if (apply && i >= 0 && item.replacement !== null) {
     if (item.replacement) rows[i] = item.replacement
     else rows.splice(i, 1)
@@ -198,7 +205,14 @@ function handleSuggestion(value: string | number, apply: boolean): void {
     notify('Draft updated. You can undo this edit.')
     return
   }
-  selectDraftText(start, i < 0 ? start : start + (rows[i]?.length ?? 0))
+  selectDraftLine(i)
+}
+
+function selectDraftLine(i:number): void {
+  const text = ($('#draft') as HTMLTextAreaElement).value
+  const rows = text.split('\n')
+  const start = i < 0 ? text.length : rows.slice(0, i).join('\n').length + (i ? 1 : 0)
+  selectDraftText(start, start + (rows[i]?.length ?? 0))
 }
 
 function locateEvidence(line: string): void {
