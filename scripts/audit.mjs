@@ -13,9 +13,11 @@ const bootEnd = html.indexOf('<script type="application/json" id="pdfModules">')
 assert.ok(bootEnd > 0 && html.indexOf('const HOSTED=false,V=') < bootEnd)
 const bootBytes = Buffer.byteLength(html.slice(0, bootEnd))
 const compressed = gzipSync(html).length
+const tools = readFileSync('career-tools.json', 'utf8')
+assert.ok(compressed + gzipSync(tools).length <= 210 * 1024, 'Page and optional tools exceed 210 KiB compressed')
 console.log('Bytes through startup script', bootBytes, '· Full page gzip bytes', compressed)
 assert.ok(bootBytes <= 560 * 1024, 'Startup HTML and code exceed 560 KiB')
-assert.ok(compressed <= 205 * 1024, 'Compressed public page exceeds 205 KiB')
+assert.ok(compressed <= 197 * 1024, 'Compressed public page exceeds 197 KiB')
 assert.ok(gzipSync(readFileSync('standalone/ResumeMatch.html')).length <= 750 * 1024,
   'Compressed standalone page exceeds 750 KiB')
 
@@ -156,9 +158,9 @@ try {
   await click('header [data-act="profile"]')
   await click('[data-act="security"]')
   await check('Security and data','dialog[open] #backupFile')
-  // jsdom cannot import a browser Blob URL. Use the exact embedded module
+  // jsdom cannot import a browser Blob URL. Use the exact packaged module
   // and its rendered markup for the optional sheets.
-  const source = JSON.parse(doc.getElementById('careerTools').textContent)
+  const source = JSON.parse(tools)
   const {createTools} = await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
   const Career = createTools(React,claims)
   const sheet = doc.querySelector('dialog')

@@ -1,3 +1,4 @@
+import {publicModule} from '../public-module.mts'
 import * as React from 'react'
 import type {CareerProps} from './career.tsx'
 import {Fragment, type ComponentProps, type ComponentType, type ReactNode} from 'react'
@@ -22,7 +23,8 @@ import {Writing} from './writing.tsx'
 // Supplied by the inline engine in scripts/assemble.mjs.
 declare const scannerClaims: typeof import('../claims.mts')
 async function loadCareer() {
-  const source = JSON.parse(document.getElementById('careerTools')!.textContent!)
+  const source = await publicModule(document, 'careerTools')
+  if (typeof source !== 'string' || !source) throw Error('Invalid tools module.')
   const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}))
   try {
     return (await import(url) as typeof import('./career.tsx')).createTools(React,scannerClaims)
@@ -51,6 +53,7 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
   let sheetMode: ReturnType<typeof tabSlider> | undefined
   if (nav.parentElement) glassBar(nav.parentElement)
   let navigation: ReactNode = null
+  let renderedNavigation: ReactNode = null
   let key = 0
   // Keep secondary layout rules inert on the scan screen. Moving the template
   // once preserves the original cascade and works offline without a fetch.
@@ -80,9 +83,13 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
     }
     for (const track of [nav,...element.querySelectorAll<HTMLElement>('.studioTools,.tabs')]) {
       const slider = sliders.get(track)
+      // Repeated input renders keep the same nav. Avoid forcing layout on
+      // every keystroke. The slider observes size changes independently.
+      if (slider && track === nav && navigation === renderedNavigation) continue
       if (slider) slider.sync()
       else sliders.set(track,tabSlider(track,spring))
     }
+    renderedNavigation = navigation
   }
   function inDialog<Props extends object>(Component: ComponentType<Props>) {
     return (slot: HTMLElement, props: Props) => {

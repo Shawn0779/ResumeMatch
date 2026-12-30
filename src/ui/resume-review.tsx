@@ -1,6 +1,6 @@
 import {useRef, useState} from 'react'
 import {Comparison} from './comparison.tsx'
-import {useEditor, EditControls, type EditorProps} from './editor.tsx'
+import {useEditor, DraftStatus, EditControls, type EditorProps} from './editor.tsx'
 import {Action, ExportTools, Icon, PolishTools, ScoreCard} from './shared.tsx'
 import type {ScanReport, Suggestion} from '../engine.mts'
 
@@ -46,8 +46,8 @@ function Suggestions({items, filter}: {items: Suggestion[]; filter: Filter}) {
   </>
 }
 
-export function ResumeReview({report, before, originalText, original, text, phase, filter, undo, redo, revision, ai, onDraft}: Props) {
-  const editor = useEditor(text, onDraft, revision)
+export function ResumeReview({report, before, originalText, original, text, phase, filter, undo, redo, revision, checkpoint, ai, onDraft}: Props) {
+  const editor = useEditor(text, onDraft, revision, checkpoint)
   const feedback = useRef<HTMLDivElement>(null)
   const [changes, setChanges] = useState(false)
   function jumpTo(target: HTMLElement | null) {
@@ -80,6 +80,7 @@ export function ResumeReview({report, before, originalText, original, text, phas
           <span>{changes ? 'View changes' : 'View suggestions' + (pending ? '' : ' (' + ats.items.length + ')')}</span><Icon name="chevron-down" size={16}/>
         </button>
         <textarea {...editor.input} spellCheck/>
+        {editor.modified && <DraftStatus/>}
         <div className="row"><span id="draftCount" className="meta">{editor.count}</span><ExportTools compact/></div>
         <PolishTools review ai={ai}/>
         <small>Edits are rescored on your device. Your original stays intact.</small>

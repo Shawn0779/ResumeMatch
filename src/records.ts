@@ -25,7 +25,12 @@ function storeVersion(name: string): void {
   }
   if (!storeData('ver', [record, ...s.ver])) return
   s.pref = record.id
+  checkpointDrafts()
   dialog.close()
+  if (s.page === 'studio' && s.tool !== 'match') {
+    if (s.tool === 'rewrite') renderReview()
+    else renderWriting()
+  }
   if (s.page === 'history') go('history', false)
   notify(storedNotice('Saved to Versions.'))
 }

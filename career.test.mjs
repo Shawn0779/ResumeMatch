@@ -87,7 +87,7 @@ test('follow-ups use only the chosen role, employer and display name',()=>{
 
 test('offline tools load without a network, rank, preserve evidence, confirm replacements and cancel pending scans',async t=>{
   const source=path=>JSON.parse(readFileSync(path,'utf8').match(/id="careerTools">(.+?)<\/script>/)[1])
-  const code=source('index.html')
+  const code=JSON.parse(readFileSync('career-tools.json','utf8'))
   assert.equal(code,source('standalone/ResumeMatch.html'))
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
   const Career=createTools(React,claims)
@@ -151,4 +151,30 @@ test('offline tools load without a network, rank, preserve evidence, confirm rep
   assert.equal(stopped,2)
   resolve()
   assert.equal(cache.results,undefined)
+})
+
+test('web tools request only the pinned file and retry a failed download',async()=>{
+  const {publicModule}=await import('./src/public-module.mts')
+  const {createHash}=await import('node:crypto')
+  const tools=readFileSync('career-tools.json','utf8')
+  const pin='sha256-'+createHash('sha256').update(tools).digest('base64')
+  const block=readFileSync('index.html','utf8').match(/id="careerTools">(.+?)<\/script>/)[1]
+  assert.deepEqual(JSON.parse(block),{integrity:pin})
+  const doc={readyState:'complete',getElementById:id=>id==='careerTools'?{textContent:block}:null}
+  let calls=0
+  const load=async(path,options)=>{
+    assert.equal(path,'./career-tools.json')
+    assert.equal(options.integrity,pin)
+    assert.equal(options.mode,'same-origin')
+    assert.equal(options.credentials,'omit')
+    assert.equal(options.redirect,'error')
+    assert.equal(options.referrerPolicy,'no-referrer')
+    if(!calls++)return new Response('',{status:503})
+    return new Response(tools)
+  }
+  await assert.rejects(publicModule(doc,'careerTools',load),/unavailable/)
+  assert.equal(await publicModule(doc,'careerTools',load),JSON.parse(tools))
+  doc.getElementById=()=>({textContent:'{"integrity":"broken"}'})
+  await assert.rejects(publicModule(doc,'careerTools',load),/Invalid/)
+  assert.equal(calls,2)
 })

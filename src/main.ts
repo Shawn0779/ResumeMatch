@@ -116,10 +116,12 @@ function readData(): void {
     }
   }
 }
-function clearScan(): void {
+function clearScan(keepWorker = false): void {
+  if (!keepWorker) releaseWorker()
   s.lab = undefined
   cancelScan()
   Object.assign(s, {r: '', j: '', file: '', mode: 'file', editing: null, report: null, tool: 'rewrite', tab: 0, details: {}, drafts: {}, sample: false, pref: null, rememberId: '', token: s.token + 1})
+  checkpointDrafts()
 }
 // Editing inputs is reversible until a replacement scan succeeds.
 function inputs(): EditingInputs { return s.editing || s }
@@ -204,6 +206,21 @@ async function loadFile(f: File): Promise<void> {
 }
 interface PendingScan { cancel(): void }
 let pendingScan: PendingScan | null = null
+// Keep only the idle engine between successful scans. Cut references to the
+// previous inputs and callbacks before the next task can take ownership.
+let idleWorker: Worker | undefined
+let idleTimer: ReturnType<typeof setTimeout> | undefined
+function releaseWorker(): void {
+  clearTimeout(idleTimer)
+  idleWorker?.terminate()
+  idleWorker = undefined
+}
+function restWorker(worker: Worker): void {
+  worker.onmessage = worker.onerror = null
+  idleWorker = worker
+  idleTimer = setTimeout(releaseWorker, 30000)
+}
+window.addEventListener('pagehide', releaseWorker)
 let reviewTimer: ReturnType<typeof setTimeout> | undefined
 function cancelScan(): void {
   clearTimeout(reviewTimer)
@@ -241,8 +258,12 @@ function matchInBackground(
     }
   }
   pendingScan = task
-  const finish = (result: ReturnType<typeof scan>) => {
+  const finish = (result: ReturnType<typeof scan>, reuse = false) => {
     if (pendingScan !== task) return
+    if (reuse && worker) {
+      restWorker(worker)
+      worker = undefined
+    }
     task.cancel()
     if (token === s.token) onComplete(result)
   }
@@ -252,10 +273,16 @@ function matchInBackground(
     catch { task.cancel(); failed('Could not compare these inputs. Try shorter sections.') }
   }
   try {
-    const code = '"use strict";const {scan}=(' + buildEngine.toString() + ')();onmessage=e=>postMessage(scan(...e.data))'
-    url = URL.createObjectURL(new Blob([code], {type: 'text/javascript'}))
-    worker = new Worker(url)
-    worker.onmessage = e => finish(e.data)
+    if (idleWorker) {
+      clearTimeout(idleTimer)
+      worker = idleWorker
+      idleWorker = undefined
+    } else {
+      const code = '"use strict";const {scan}=(' + buildEngine.toString() + ')();onmessage=e=>postMessage(scan(...e.data))'
+      url = URL.createObjectURL(new Blob([code], {type: 'text/javascript'}))
+      worker = new Worker(url)
+    }
+    worker.onmessage = e => finish(e.data, true)
     worker.onerror = e => { e.preventDefault(); fallback() }
     timer = setTimeout(() => { if (pendingScan === task) { task.cancel(); failed('Comparison timed out. Try shorter sections.') } }, 15000)
     worker.postMessage([r, j])
@@ -293,12 +320,12 @@ interface StagedScan {
   pref?: string | null
   rememberId?: string
 }
-function analyze(staged: StagedScan, done?: () => void, tool: StudioTool = staged.j.trim() ? 'match' : 'rewrite'): void {
+function analyze(staged: StagedScan, done?: () => void, tool: StudioTool = staged.j.trim() ? 'match' : 'rewrite', baseline?: DraftMap): void {
   if (dialog.open) { sheet.stop(); drag = null; dialog.close() }
   matchInBackground(staged.r, staged.j, result => {
     const doc = staged.drafts?.rewrite
     const finish = () => {
-      clearScan()
+      clearScan(true)
       Object.assign(s, staged, {report: result, tool})
       const name = lines(s.r)[0] || ''
       s.details = {
@@ -308,6 +335,7 @@ function analyze(staged: StagedScan, done?: () => void, tool: StudioTool = stage
         detail: '',
         ...s.details
       }
+      checkpointDrafts(baseline)
       go('studio')
       done?.()
     }
@@ -323,7 +351,8 @@ function scanPosting(j: string): void {
   const {r, file, sample, details, drafts} = s
   analyze(
     {r, j, file, sample, mode: 'text', details: {name: details.name}, drafts: structuredClone(drafts)},
-    () => { if (Object.keys(drafts).some(key => key !== 'rewrite')) notify('Drafts kept. Choose Refresh draft to update a document.') }
+    () => { if (Object.keys(drafts).some(key => key !== 'rewrite')) notify('Drafts kept. Choose Refresh draft to update a document.') },
+    undefined, rememberedScan() ? drafts : draftBaseline
   )
 }
 function sample(): void { analyze({r: demoResume, j: demoJob, mode: 'text', sample: true}) }

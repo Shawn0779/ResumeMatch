@@ -3,7 +3,7 @@
 html{color-scheme:var(--rm-scheme);scroll-padding-top:6rem}
 body{margin:0 auto;max-width:73rem;padding:clamp(.75rem,2vw,1.4rem) clamp(1rem,5vw,3.5rem) 2rem;
  background:radial-gradient(ellipse 80% 34rem at 87% 6rem,var(--hazeR),transparent),radial-gradient(ellipse 68% 37rem at 8% 0,var(--hazeL),transparent),var(--rm-canvas);
- color:var(--ink);font:1.0625rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.015em;overflow-wrap:anywhere}
+ color:var(--ink);font:1.0625rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",system-ui,sans-serif;letter-spacing:-.015em;overflow-wrap:anywhere}
 a,button,summary{color:var(--blue);font:inherit;font-weight:560;cursor:pointer;text-decoration:none}
 button,a{display:inline-flex;min-height:44px;align-items:center;gap:.5rem}
 svg{flex:none}

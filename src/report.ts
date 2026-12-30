@@ -29,6 +29,32 @@ function inputField(label: string, id: string, value = '', p = '', type = 'text'
   return `<label>${label}<input class="input" type="${type}" id="${id}" value="${h(value)}" maxlength="${max}" placeholder="${h(p)}" ${req ? 'required' : ''}></label>`
 }
 
+// Drafts are replaced on edit, so shallow copies keep the last checkpoint
+// independent of the bounded undo trail without copying text on every key.
+let draftBaseline: DraftMap = {}
+let detailBaseline: AppState['details'] = {}
+function checkpointDrafts(drafts: DraftMap = s.drafts): void {
+  draftBaseline = {...drafts}
+  detailBaseline = {...s.details}
+}
+function unsavedEdits(): boolean {
+  if (s.editing && (s.editing.r !== s.r || s.editing.j !== s.j)) return true
+  if (!s.report) return !!(s.r.trim() || s.j.trim())
+  if (rememberedScan()) return false
+  return (Object.keys(s.drafts) as DraftTool[]).some(key => s.drafts[key]?.text !== draftBaseline[key]?.text)
+    || (Object.keys(s.details) as (keyof AppState['details'])[]).some(key => s.details[key] !== detailBaseline[key])
+}
+function checkpointText(): string | undefined {
+  return rememberedScan() ? undefined : draftBaseline[draftTool()]?.text
+}
+function revertDraft(): void {
+  const original = draftBaseline[draftTool()]
+  if (dialog.open || s.page !== 'studio' || s.tool === 'match' || !original || rememberedScan() || draft().text === original.text) return
+  commitDraft(original.text, original.source)
+  $('#draft')?.focus({preventScroll:true})
+  notify('Draft restored. Use Undo to return to your edits.')
+}
+
 let editorRevision = 0
 function commitDraft(text: string, source: string): void {
   const previous = draft()
@@ -59,7 +85,7 @@ function draft(key: DraftTool = draftTool()): DraftEntry {
   const existing = s.drafts[key]
   if (existing) return existing
   const text = key === 'rewrite' ? s.r : writingDraft(key)
-  return s.drafts[key] = {text, source: key === 'rewrite' ? 'Original' : 'Local draft'}
+  return draftBaseline[key] = s.drafts[key] = {text, source: key === 'rewrite' ? 'Original' : 'Local draft'}
 }
 
 // Keep draft reviews in memory, separate from the source scan and saved records.
@@ -152,7 +178,7 @@ function renderReview(): void {
     originalText: s.r,
     original: doc.text === s.r ? null : s.report!.ats.score,
     text: doc.text,
-    onDraft: updateDraft,
+    checkpoint: checkpointText(), onDraft: updateDraft,
     filter: reviewFilter,
     phase: reviewPhase || 'ready',
     ...BrowserApp.historyState(doc), revision: editorRevision,
@@ -290,7 +316,7 @@ function renderWriting(): void {
     details: {title: s.details.title ?? '', company: s.details.company ?? '', name: s.details.name ?? '', detail: s.details.detail ?? ''},
     draft: doc, ...BrowserApp.historyState(doc), revision: editorRevision,
     ai: !!(s.access.cloud || globalThis.LanguageModel), cloud: s.access.cloud,
-    onDraft: updateDraft, onDetail: updateDetail
+    checkpoint: checkpointText(), onDraft: updateDraft, onDetail: updateDetail
   })
 }
 

@@ -38,10 +38,13 @@ const hosted = await home.text();
 const standalone = await readFile(resolve(projectRoot, "standalone/ResumeMatch.html"), "utf8");
 const web = await readFile(resolve(projectRoot, "index.html"), "utf8");
 const reader = await readFile(resolve(projectRoot, "pdf-reader.json"), "utf8");
-const integrity = "sha256-" + createHash("sha256").update(reader).digest("base64");
+const tools = await readFile(resolve(projectRoot, "career-tools.json"), "utf8");
+const digest = data => "sha256-" + createHash("sha256").update(data).digest("base64");
+const integrity = digest(reader);
 assert.ok(web.includes(metadata(web)) && web.includes(JSON.stringify({integrity})),
   "Public page must identify the site and pin the PDF reader.");
-assert.ok(web.replace(metadata(web), "").replace(JSON.stringify({integrity}), () => reader) === standalone,
+assert.ok(web.replace(metadata(web), "").replace(JSON.stringify({integrity}), () => reader)
+  .replace(JSON.stringify({integrity: digest(tools)}), () => tools) === standalone,
   "Public and portable app code differ. Rebuild both editions.");
 assert.ok(standalone.includes("const HOSTED=false,V="), "Standalone build must use local mode");
 assert.ok(hosted === standalone.replace("const HOSTED=false,V=", "const HOSTED=true,V="),

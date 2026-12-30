@@ -16,7 +16,7 @@ dialog .authForm>*{margin-top:0}
 .secretField input.input{padding-right:48px}
 #showSecret{position:absolute;right:2px;bottom:2px;width:44px;height:44px;border-radius:10px;color:var(--secondary)}
 #showSecret:hover{color:var(--blue)}
-.googleBtn{font-family:Arial,sans-serif;font-size:1rem;font-weight:500;gap:12px;min-height:48px;border:1px solid var(--control);border-radius:12px;background:var(--surface);color:var(--ink)}
+.googleBtn{font-size:1rem;font-weight:500;gap:12px;min-height:48px;border:1px solid var(--control);border-radius:12px;background:var(--surface);color:var(--ink)}
 .googleBtn:enabled:hover{background:var(--inset);color:var(--ink)}
 .googleBtn:disabled{background:var(--inset);color:var(--secondary);border-color:var(--border)}
 #googleHint{margin:7px 0 0;text-align:center;color:var(--muted);line-height:1.45}

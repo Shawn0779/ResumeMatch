@@ -138,10 +138,19 @@ async function qa(){
  await input.setInputFiles(process.env.TESTPDF)
  await page.waitForFunction(()=>document.querySelector('.fname')?.textContent.endsWith('pdf'),null,{timeout:7000})
  }
- await page.reload();await page.setViewportSize({width:390,height:844})
+ await click('backToStudio')
+ await page.reload()
+ for(const [width,height] of [[320,568],[375,667],[390,844],[768,1024],[1280,720]]){
+  await page.setViewportSize({width,height})
+  assert.ok(await page.locator('main [data-act=analyze]').evaluate(button=>
+   button.getBoundingClientRect().bottom+scrollY<=innerHeight &&
+   document.documentElement.scrollWidth<=innerWidth
+  ),'Scan action fits on '+width+'×'+height)
+ }
+ await page.setViewportSize({width:390,height:844})
  assert.ok(await page.locator('button.drop').evaluate(button=>{
   const box=button.getBoundingClientRect()
-  return [...button.children].every(child=>{
+  return [...button.children].filter(child=>child.getClientRects().length).every(child=>{
    const bounds=child.getBoundingClientRect()
    return bounds.top>=box.top+6 && bounds.bottom<=box.bottom-6
   })
@@ -165,6 +174,9 @@ async function qa(){
  await shot('mobile-report')
  for(const width of [320,375,390,768,960]){
   await page.setViewportSize({width,height:844})
+  assert.ok(await page.locator('.overall .ring strong,.overall .ring small').evaluateAll(items=>
+   items.length===2 && items.every(item=>item.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(item).lineHeight)))
+  ),'Score digits stay together at '+width+'px')
   assert.ok(await page.locator('.studioTools, .tabs, nav, .pageTop').evaluateAll(items=>items.every(x=>x.scrollWidth<=x.clientWidth+1)),String(width))
  }
  await tool('Resume review')
@@ -185,10 +197,18 @@ async function qa(){
  await page.locator('nav [data-value=jobs]').click()
  await page.locator('nav [data-value=scan]').click()
  assert.equal(await page.locator('#draft').inputValue(),'This custom opening should survive navigation.')
+ await click('revertDraft')
+ assert.notEqual(await page.locator('#draft').inputValue(),'This custom opening should survive navigation.')
+ await click('undoDraft')
+ assert.equal(await page.locator('#draft').inputValue(),'This custom opening should survive navigation.')
+ await page.getByRole('button',{name:'More',exact:true}).click()
  await click('edit')
  await page.locator('#job').fill('A different job that should be discarded.')
  await click('backToStudio')
  assert.equal(await page.locator('#draft').inputValue(),'This custom opening should survive navigation.')
+ await page.getByRole('button',{name:'More',exact:true}).click()
+ await click('reset')
+ await click('yes')
  await page.reload()
  await click('appearance')
  await checkCloseRing()

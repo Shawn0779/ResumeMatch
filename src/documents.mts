@@ -1,3 +1,4 @@
+import {publicModule} from './public-module.mts'
 import type {Appearance} from './resume-style.mts'
 import {resumeLimitMB, resumeCharacterLimit, minTextCharacters} from './resume-text.mts'
 import {pdfText, type PdfModules} from './pdf.mts'
@@ -25,20 +26,8 @@ async function plainText(file: File) {
 // The portable edition embeds both modules. Public builds pin a static reader
 // by digest. Neither the file name nor its contents go into the request.
 export async function embeddedPdf(doc: Document, load = fetch): Promise<PdfModules> {
-  if (doc.readyState === 'loading') {
-    await new Promise<void>(resolve => doc.addEventListener('DOMContentLoaded', () => resolve(), {once: true}))
-  }
   try {
-    const payload = JSON.parse(doc.getElementById('pdfModules')?.textContent || 'null')
-    let modules: unknown = payload
-    if (typeof payload?.integrity === 'string' && /^sha256-[A-Za-z0-9+/]{43}=$/.test(payload.integrity)) {
-      const response = await load('./pdf-reader.json', {
-        integrity: payload.integrity, mode: 'same-origin', credentials: 'omit', redirect: 'error',
-        referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(30000)
-      })
-      if (!response.ok) throw Error()
-      modules = await response.json()
-    }
+    const modules = await publicModule(doc, 'pdfModules', load)
     if (Array.isArray(modules) && modules.length === 2 && modules.every(part => typeof part === 'string' && part)) {
       return [modules[0], modules[1]]
     }

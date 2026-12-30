@@ -51,6 +51,10 @@ The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile
 | **Dashboard** | Check your interview rate, upcoming follow-ups and recent saved scans. Select a stage to see those jobs. |
 | **Interview prep → Practice** | Rehearse questions based on the job and your resume. Review feedback, practice follow-ups and add selected answers to your notes. |
 
+On phones, use **More** in Match Studio for Edit inputs, Match Lab, Before you apply and New scan.
+
+**Revert draft** returns to the text you started with or last saved, even after a long editing session. Undo brings your edits back. Save a version before closing the tab to keep your work. With **Remember this scan** enabled, your edits save automatically.
+
 Each draft has its own **Undo** and **Redo** controls. Use ⌘Z and ⇧⌘Z on Mac or Ctrl+Z and Ctrl+Y on Windows. Up to 25 edits stay available during the current scan, including when you switch tools. Save a version to keep a draft for later.
 
 The interview rate counts applications that reached Interview or Offer. Closed jobs count when their previous application stage is known. A saved posting alone doesn’t count as an application.
@@ -61,7 +65,7 @@ The interview rate counts applications that reached Interview or Offer. Closed j
 
 ## Explore a sample report
 
-Select **Try a sample scan** to see how a fictional candidate matches a Product Designer role. The sample scores **71/100** and covers **8 of 12 skills**.
+Select **Try a sample** to see how a fictional candidate matches a Product Designer role. The sample scores **71/100** and covers **8 of 12 skills**.
 
 In **Match report → Evidence**, select **Required**. The posting asks for three years of product design experience. The resume states four. The report also flags a gap in A/B testing. Switch to **Preferred** to see why SQL carries less weight.
 
