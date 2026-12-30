@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
 import * as React from 'react'
-import {createRoot} from 'react-dom/client'
+import {mountFixture} from './scripts/react-fixture.mjs'
 import {flushSync} from 'react-dom'
 import {scan,claims} from './src/engine.mts'
 import {transferPairs} from './src/bullet-review.mts'
@@ -93,14 +93,7 @@ test('offline tools load without a network, rank, preserve evidence, confirm rep
   const Career=createTools(React,claims)
   const {window}=new JSDOM('<html><body><div id="root"></div></body></html>',{pretendToBeVisual:true})
   const root=window.document.querySelector('#root')
-  globalThis.window=window
-  const ui=createRoot(root)
-  t.after(async()=>{
-    ui.unmount()
-    await new Promise(setImmediate)
-    window.close()
-    delete globalThis.window
-  })
+  const ui=mountFixture(t,root)
   const cache={}
   const opened=[]
   let stopped=0
@@ -177,4 +170,40 @@ test('web tools request only the pinned file and retry a failed download',async(
   doc.getElementById=()=>({textContent:'{"integrity":"broken"}'})
   await assert.rejects(publicModule(doc,'careerTools',load),/Invalid/)
   assert.equal(calls,2)
+})
+
+test('follow-ups cover every active date, support undo and compose for the selected role',async t=>{
+  const code=JSON.parse(readFileSync('career-tools.json','utf8'))
+  const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
+  const Career=createTools(React,claims)
+  const {window}=new JSDOM('<div id="root"></div>',{pretendToBeVisual:true})
+  const root=window.document.querySelector('#root')
+  const ui=mountFixture(t,root)
+  let jobs=Array.from({length:8},(_,i)=>({id:'j'+i,title:'Design '+i,company:'Test '+i,
+    stage:i===7?'Closed':i===6?'Interview':'Applied',next:'2027-01-0'+(i+1)}))
+  const props={mode:'schedule',jobs,today:()=>'2027-01-02',formatDate:d=>d,
+    change:(job,next)=>jobs=jobs.map(j=>j===job?{...j,next}:j)}
+  const render=props=>flushSync(()=>ui.render(React.createElement(Career,props)))
+  render(props)
+  const rows=()=>root.querySelectorAll('details')
+  assert.equal(rows().length,7)
+  assert.match(root.textContent,/2 due · 5 upcoming/)
+  assert.match(rows()[0].textContent,/Overdue/)
+  assert.match(rows()[1].textContent,/Today/)
+  const selected=rows()[6].querySelector('[data-act=follow]').dataset.value
+  assert.equal(selected,'j6')
+  const form=rows()[6].querySelector('form')
+  form.querySelector('input').value='2026-12-31'
+  flushSync(()=>form.requestSubmit())
+  assert.match(rows()[0].textContent,/Design 6/)
+  flushSync(()=>rows()[0].querySelector('.primary').click())
+  assert.equal(rows().length,6)
+  assert.equal(jobs[6].next,'')
+  flushSync(()=>root.querySelector('.dateUpdate button').click())
+  assert.equal(jobs[6].next,'2026-12-31')
+  assert.equal(rows().length,7)
+  render({mode:'follow',jobs:props.jobs,name:'Jamie',selected})
+  assert.equal(root.querySelector('select').value,'j6')
+  assert.match(root.querySelector('textarea').value,/Design 6/)
+  assert.doesNotMatch(root.querySelector('textarea').value,/Test 0/)
 })

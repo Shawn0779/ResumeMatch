@@ -2,7 +2,7 @@ import {publicModule} from './public-module.mts'
 import type {Appearance} from './resume-style.mts'
 import {resumeLimitMB, resumeCharacterLimit, minTextCharacters} from './resume-text.mts'
 import {pdfText, type PdfModules} from './pdf.mts'
-import {docx, unzipWord, wordText} from './word.mts'
+import {applicationZip, docx, unzipWord, wordText} from './word.mts'
 import {calendar} from './calendar.mts'
 import type {Workspace} from './workspace-data.mts'
 
@@ -78,6 +78,10 @@ function saveFile(bytes: BlobPart, name: string, mime: string) {
 export function downloadDoc(text: string, name: string, notify: (message: string) => void, style?: Appearance) {
   if (!text.trim()) return notify('Enter some text to download.')
   saveFile(docx(text,style), 'ResumeMatch-' + name + '.docx', wordMime)
+}
+
+export function downloadApplication(resume: string, letter: string, style: Appearance) {
+  saveFile(applicationZip(resume, letter, style), 'ResumeMatch-Application.zip', 'application/zip')
 }
 
 export function downloadCalendar(jobs: Workspace['jobs'], notify:(message:string)=>void) {

@@ -152,7 +152,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   .grab{border-radius:22px 22px 0 0}
   dialog>.grab+.row{border-radius:0 0 16px 16px}
   /* A light inner rim keeps repeated rows readable without a filter per row. */
-  .accountSummary,.securityBlock,.memoryLine,.lane,.practiceEntry,.example,.compareText,.compareMeasure,.skillQuote,.excerptPreview>div,.roleLevel,.authNote,#practiceSummary,.related,.readySummary{
+  .accountSummary,.securityBlock,.memoryLine,.lane,.practiceEntry,.example,.compareText,.compareMeasure,.skillQuote,.excerptPreview>div,.roleLevel,#practiceSummary,.related,.readySummary{
     background:linear-gradient(150deg,var(--well),transparent 70%),color-mix(in srgb,var(--inset) 54%,transparent);
     box-shadow:var(--inner-rim)
   }
@@ -186,7 +186,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   }
   .panel .tools>.link:hover,.contextLine .link:hover,.dash .row .link:hover{background-color:var(--selected)}
   .record,.saved,.panel:not(.studioTools),.lane{border-radius:22px}
-  .boardCard,.practiceEntry,.authForm .authNote,.memoryLine{border-radius:16px}
+  .boardCard,.practiceEntry,.memoryLine{border-radius:16px}
   dialog[open]{background:radial-gradient(ellipse at 92% 0,var(--hazeR),transparent 50%),linear-gradient(135deg,var(--head),var(--sheet) 65%,var(--head))}
   .grab,dialog>.grab+.row{background:color-mix(in srgb,var(--sheet) 90%,transparent)}
   #toast.show{background:color-mix(in srgb,var(--toastBG) 90%,transparent);box-shadow:inset 0 1px 2px #ffffff69,var(--glass-shadow);border-radius:28px}

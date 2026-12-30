@@ -524,7 +524,7 @@ function checkApplication(): void {
   if (!s.report) return
   const postingCompany = s.report.metadata.company
   modal('Before you apply', slot => pageView.readiness(slot, {
-    resume:s.drafts.rewrite?.text ?? s.r, letter:s.drafts.letter?.text,
+    resume:s.drafts.rewrite?.text ?? s.r, letter:s.drafts.letter?.text, onDownload:downloadApplication,
     company:s.details.company ?? '', postingCompany, hasJob:!!s.j.trim(),
     onCompany: name=>{
       updateDetail('company',name)

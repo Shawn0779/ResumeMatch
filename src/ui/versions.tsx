@@ -4,6 +4,7 @@ import {Comparison} from './comparison.tsx'
 import type {ScanReport} from '../engine.mts'
 import {validResume, wordLabel} from '../resume-text.mts'
 import {Action, Icon} from './shared.tsx'
+import {ApplicationDownload, type DownloadPair} from './application-download.tsx'
 import {choices} from './studio.tsx'
 
 function revision(v: Version) {
@@ -46,7 +47,7 @@ export function SaveVersion({name, location, onSave}: {
 
 type Download = (text: string, filename: string) => void
 
-export function VersionPreview({version: v, date, onDownload}: {version: Version; date: string; onDownload: Download}) {
+export function VersionPreview({version: v, date, onDownload, onPair}: {version: Version; date: string; onDownload: Download; onPair: DownloadPair}) {
   const draft = revision(v)
   const docs: [string, string][] = [[draft === null ? 'Resume' : 'Original resume', v.r]]
   if (draft !== null) {
@@ -71,6 +72,8 @@ export function VersionPreview({version: v, date, onDownload}: {version: Version
       </button>
       <Action action="restore" icon="history" variant="primary" value={v.id}>Restore version</Action>
     </div>
+    <ApplicationDownload resume={draft ?? v.r} original={draft===null ? undefined : v.r}
+      letter={v.drafts.letter?.text} onDownload={onPair}/>
     {docs.map(([title, text], i) => <details key={title} open={i === 0}>
       <summary>{title}<Icon name="chevron-down"/></summary>
       <div className="pre">{text || 'This draft is empty.'}</div>

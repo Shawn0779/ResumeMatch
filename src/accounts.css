@@ -7,9 +7,33 @@
 .identityLine{display:flex;gap:13px;align-items:center;overflow-wrap:anywhere}
 .identityLine strong,.identityLine small{display:block}
 .identityLine .iconbox{height:45px;width:45px;border-radius:50%}
-dialog form.authForm{display:flex;flex-direction:column;gap:0}
+/* Keep every sign-in option in view. Let the content scroll at larger text sizes. */
+@media screen{
+ html:has(#dialog[open] .authForm){scrollbar-gutter:auto}
+ #dialog[open]:has(.authForm){
+  --auth-gap:clamp(4px,5dvh - 28px,20px);
+  inset:0 0 auto auto!important;height:100vh;height:100dvh;max-height:none;border-radius:0;
+  padding-block:env(safe-area-inset-top) max(6px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:safe center;overflow:auto
+ }
+ #dialog:has(.authForm)>*{flex:none}
+}
+@media(max-height:700px){
+ #dialog:has(.authForm)>.grab{display:none}
+ #dialog:has(.authForm)>.row{top:0;margin-bottom:0}
+ .authForm .authLine:has(#forgot){margin-top:0}
+ .authForm .authLine:has(#forgot)+.secretField input{margin-top:0}
+}
+dialog form.authForm,.authFields{display:flex;flex-direction:column;gap:0}
+@media(min-width:560px) and (max-height:565px){
+ #dialog[open]:has(.authFields){width:min(100%,840px);padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+ #dialog:has(.authForm)>.row{padding-block:6px}
+ dialog form.authForm{display:grid;grid-template-columns:1fr 1fr;column-gap:4%;align-items:center}
+ dialog .authForm .authDivider{display:none}
+ .authFields{grid-area:1/2/6/3;min-width:0}
+}
 dialog .authForm>*{margin-top:0}
-.authForm .authCaption{margin:0 0 20px;color:var(--secondary);line-height:1.48}
+.authForm .authCaption{margin:0 0 var(--auth-gap);color:var(--secondary);line-height:1.4}
 .authForm label{font-size:.94rem;font-weight:600}
 .authForm input.input{height:48px;margin:7px 0 0;padding:12px 14px;background:var(--field);border-radius:12px;color:var(--ink)}
 .authForm .secretField{position:relative}
@@ -20,24 +44,21 @@ dialog .authForm>*{margin-top:0}
 .googleBtn:enabled:hover{background:var(--inset);color:var(--ink)}
 .googleBtn:disabled{background:var(--inset);color:var(--secondary);border-color:var(--border)}
 #googleHint{margin:7px 0 0;text-align:center;color:var(--muted);line-height:1.45}
-.authForm .authDivider{display:flex;align-items:center;gap:14px;margin:17px 0;font-size:.88rem;color:var(--muted)}
+.authForm .authDivider{display:flex;align-items:center;gap:14px;margin:var(--auth-gap) 0;font-size:.88rem;color:var(--muted)}
 .authDivider::before,.authDivider::after{content:"";flex:1;height:1px;background:var(--border)}
-.authForm .authLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
-.authForm .stayIn{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:460;color:var(--secondary);font-size:.91rem;min-height:44px;margin-top:6px}
+.authForm .authLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:var(--auth-gap)}
+.authForm .stayIn{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:460;color:var(--secondary);font-size:.91rem;min-height:44px;margin-top:var(--auth-gap)}
 .stayIn input{margin:0;height:18px;width:18px;flex-shrink:0}
 .authMessage:empty{display:none}
 .authForm .authMessage:not(:empty){color:var(--info);background:var(--infoBG);font-size:.93rem;line-height:1.48;border-radius:10px;padding:11px 14px;margin-top:8px}
 .authForm .authMessage.bad{color:var(--bad);background:var(--badBG)}
-.authForm .authSubmit{margin-top:12px;min-height:48px;font-size:1rem;border-radius:12px}
+.authForm .authSubmit{margin-top:var(--auth-gap);min-height:48px;font-size:1rem;border-radius:12px}
 .authSubmit:disabled{background:var(--primaryHover)}
-.authForm .authSwitch{text-align:center;margin-top:18px;color:var(--secondary);font-size:.94rem}
+.authForm .authSwitch{display:flex;justify-content:center;align-items:center;gap:5px;text-align:center;margin-top:var(--auth-gap);color:var(--secondary);font-size:.94rem}
 .authForm .authSwitch .link{font-size:inherit;font-weight:610}
-.authForm .authNote{display:flex;align-items:flex-start;gap:9px;padding:13px 14px;background:var(--inset);border-radius:12px;margin-top:18px;color:var(--secondary)}
-.authNote .i{margin-top:3px}
-.authNote small{color:inherit;line-height:1.45}
-.authForm .authBottom{display:flex;justify-content:space-around;gap:12px;flex-wrap:wrap;margin-top:15px}
-.authBottom .link,.authForm #resendMail{min-height:32px}
-.authBottom .link{font-weight:500}
+.authForm .authBottom{display:flex;justify-content:space-around;gap:10px;border-top:1px solid var(--border);padding-top:var(--auth-gap)}
+.authForm .link{min-height:44px}
+.authBottom .link{font-weight:500;flex:1}
 @media(max-width:1290px){
  .bar{gap:16px;padding-inline:3vw}.actions{gap:10px}
 }
@@ -79,6 +100,18 @@ dialog .authForm>*{margin-top:0}
 .authForm .passHelp.met{color:var(--good)}
 .authForm #capsNotice,.authForm #rememberHint{color:var(--warn);background:var(--warnBG);padding:8px 12px;border-radius:10px}
 .authForm #rememberHint{margin:0 0 5px}
+@media(max-height:600px){
+ .authForm #rememberHint{margin:0;padding:0;background:none}
+ .authForm .authDivider{margin:2px 0}
+ .authForm .stayIn,.authForm .authSwitch{margin-top:0}
+ .authForm .authCaption{font-size:.94rem}
+ .authForm input.input{margin-top:4px}
+}
+@media(max-height:350px){
+ .authFields .input#authEmail,.authFields .authSubmit{margin-top:0}
+ .authForm .authFields :is(.input,.authSubmit){min-height:44px;height:44px}
+ .authFields #showSecret{bottom:0}
+}
 .authForm .passHelp:empty{display:none}
 .identityText{flex:1;min-width:0;line-height:1.38}
 .identityText strong{text-align:start;unicode-bidi:plaintext}

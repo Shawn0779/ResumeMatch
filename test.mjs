@@ -47,7 +47,7 @@ function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  }
  const window={document,location,scrollTo(){},addEventListener(name,handler){events['window-'+name]=handler}}
  const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)}
- const inject=';globalThis.__rmtest={s,main,dialog,go,sample,accountState,startWorkspace,showAccount,profilePanel,leaveWorkspace,refreshWorkspace,logoutAccount,queueWorkspace,previewBackup,saveRestoredRecords,validFirebaseConfig,appearanceDialog,savePosting,chooseTab,action,draft,entry,readData,storeData,restore,sheet,closeSheet,settle,parseFile:file=>Documents.parseFile(file),about,polishText,draftSections,prepared};'
+ const inject=';globalThis.__rmtest={s,main,dialog,changeFollowUp,go,sample,accountState,startWorkspace,showAccount,profilePanel,leaveWorkspace,refreshWorkspace,logoutAccount,queueWorkspace,previewBackup,saveRestoredRecords,validFirebaseConfig,appearanceDialog,savePosting,chooseTab,action,draft,entry,readData,storeData,restore,sheet,closeSheet,settle,parseFile:file=>Documents.parseFile(file),about,polishText,draftSections,prepared};'
  const code=src.replace(/\}\)\(\);\s*$/,()=>inject+'})();')
  Function('DOMParser','navigator','document','window','location','matchMedia','innerWidth','localStorage','setTimeout','clearTimeout','requestAnimationFrame','performance',code)(dom.window.DOMParser,{clipboard},document,window,location,()=>({matches:reduce,addEventListener(){}}),1100,storage,()=>{},()=>{},f=>{callback=f;return 1},{now:()=>time})
  const result=globalThis.__rmtest;result.downloads=downloads;result.storage=data;result.nodes=nodes;result.events=events;result.frame=next;delete globalThis.__rmtest
@@ -310,7 +310,7 @@ test('text contrast in both color schemes, including placeholder, active control
  for(const behind of [0,255])for(const fg of colors)check(fg,k,[r,g,b].map(c=>a*c+behind*(1-a)))
  }
  console.log(index?'Dark':'Light',results.length,'foreground/background pairs, minimum ratio',Math.min(...results).toFixed(2))
- for(const [,token]of css.matchAll(/var\(--([\w-]+)/g))assert.ok(token in set||['pct','dim','blur','bar-inset','bar-height','lens','slide-x','slide-w','touch-x','lift','orb','pill','strip','pane','sheet-lens'].includes(token),'Missing '+token)
+ for(const [,token]of css.matchAll(/var\(--([\w-]+)/g))assert.ok(token in set||['pct','dim','blur','bar-inset','bar-height','lens','slide-x','slide-w','touch-x','lift','orb','pill','strip','pane','sheet-lens','auth-gap'].includes(token),'Missing '+token)
  }
  assert.doesNotMatch(css,/background(?:-color)?:var\(--btnText\)/)
  assert.match(css,/\.input,select\{[^}]*background-color:var\(--field\)/)
@@ -1991,4 +1991,78 @@ test('failed saves keep the previous draft checkpoint and exit warning',async()=
  await ui.action('revertDraft')
  assert.equal(ui.draft().text,initial)
  assert.equal(warnsOnExit(ui),false)
+})
+
+test('closing a follow-up preserves the application and a stale undo cannot overwrite another change',()=>{
+ const ui=runInFixture()
+ const job={id:'a',date:'2026-12-20',stage:'Interview',title:'QA intern',company:'Test',next:'2027-01-03',notes:'Private',ver:'v'}
+ const closed={...job,id:'b',stage:'Closed'}
+ ui.s.jobs=[job,closed]
+ ui.go('dashboard')
+ assert.match(ui.main.querySelector('[data-act=schedule]').textContent,/Manage all \(1\)/)
+ assert.equal(ui.changeFollowUp(closed,''),undefined)
+ const [updated]=ui.changeFollowUp(job,'2027-01-06')
+ assert.equal(ui.changeFollowUp(job,''),undefined)
+ assert.deepEqual(updated,{...job,next:'2027-01-06'})
+ const [done]=ui.changeFollowUp(updated,'')
+ assert.equal(ui.main.querySelector('[data-act=schedule]'),null)
+ assert.deepEqual(done,{...job,next:''})
+ ui.readData()
+ assert.deepEqual(ui.s.jobs,[done,closed])
+ ui.go('jobs')
+ ui.storage.set=()=>{throw Error('quota')}
+ assert.equal(ui.changeFollowUp(ui.s.jobs[0],job.next),undefined)
+ assert.equal(ui.s.jobs[0].next,'')
+})
+
+test('application ZIP includes only the chosen resume and cover letter from the correct snapshot',async()=>{
+ const ui=runInFixture()
+ const slot=ui.nodes.get('#dialogBody')
+ ui.sample()
+ await ui.action('readiness')
+ assert.equal(slot.querySelector('.applicationDownload'),null)
+ ui.dialog.close()
+ await ui.action('tool','rewrite')
+ const edited=r+'\nMaintained a reporting tool for 25 users.'
+ fillField(ui,'#draft',edited)
+ await ui.action('tool','letter')
+ const letter='Dear Northstar team,\nI built a reporting tool for 25 users.\nJordan Lee'
+ fillField(ui,'#draft',letter)
+ ui.s.drafts.interview={text:'private answer',source:'Edited draft'}
+ await ui.action('readiness')
+ const download=()=>slot.querySelector('.applicationDownload button').click()
+ download()
+ ui.dialog.close()
+ await ui.action('save')
+ submitVersion(ui,'Snapshot')
+ fillField(ui,'#draft','This unsaved change is private.')
+ ui.go('history')
+ await ui.action('viewV',ui.s.ver[0].id)
+ download()
+ const select=slot.querySelector('.applicationDownload select')
+ select.value='original'
+ select.dispatchEvent(new dom.window.Event('change',{bubbles:true}))
+ download()
+ assert.equal(ui.downloads.length,3)
+ for(const [index,file] of ui.downloads.entries()){
+   assert.equal(file.name,'ResumeMatch-Application.zip')
+   assert.equal(file.type,'application/zip')
+   const bytes=Buffer.from(await file.arrayBuffer())
+   const names=[]
+   let offset=0
+   while(bytes.readUInt32LE(offset)===0x04034b50){
+     const length=bytes.readUInt32LE(offset+18)
+     const end=offset+30+bytes.readUInt16LE(offset+26)
+     const name=bytes.toString('utf8',offset+30,end)
+     names.push(name)
+     const start=end+bytes.readUInt16LE(offset+28)
+     const doc=new File([bytes.subarray(start,start+length)],name)
+     assert.equal(await ui.parseFile(doc),name==='Cover Letter.docx'?letter:index===2?r:edited)
+     offset=start+length
+   }
+   assert.equal(bytes.readUInt32LE(offset),0x02014b50)
+   assert.deepEqual(names,['Resume.docx','Cover Letter.docx'])
+   assert.equal(bytes.readUInt16LE(bytes.length-12),2)
+   assert.doesNotMatch(bytes.toString(),/private answer|unsaved change|Required qualifications/)
+ }
 })

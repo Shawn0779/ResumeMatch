@@ -38,7 +38,7 @@ function storeVersion(name: string): void {
 function viewVersion(id: string): void {
   const version = s.ver.find(e => e.id === id)
   if (!version) return
-  modal(h(version.name), slot => pageView.version(slot, {version, date: fmt(version.date), onDownload: downloadDoc}), true)
+  modal(h(version.name), slot => pageView.version(slot, {version, date: fmt(version.date), onDownload: downloadDoc, onPair: downloadApplication}), true)
 }
 
 function restore(id: string): void {
@@ -72,6 +72,15 @@ function bindRecords(): void {
     ...shared, jobs: s.jobs, stages, board: !!s.board, onMove: changeStage, filter: s.filter, recent: s.recent ?? '', search: s.search,
     onSearch: value => { s.search = value }, onSave: saveLink(false)
   })
+}
+
+function changeFollowUp(job: SavedJob, next: string): SavedJob[] | undefined {
+  // A stale sheet or undo must never overwrite a newer record.
+  if (!s.jobs.includes(job) || job.stage === 'Closed') return
+  const jobs = s.jobs.map(row => row === job ? {...row, next} : row)
+  if (!storeData('jobs', jobs)) return
+  bindRecords()
+  return jobs
 }
 
 function changeStage(id: string, stage: string): void {

@@ -12,7 +12,7 @@ export function Icon({name, size = 18}: {name: string; size?: number}) {
     dangerouslySetInnerHTML={{__html: path ?? ''}}/>
 }
 
-type Command = 'lab' | 'follow' | 'offers' | 'close' | 'upload' | 'text' | 'removeText' | 'clearJob' | 'paste' | 'backToStudio' | 'reset' | 'demo'
+type Command = 'schedule' | 'lab' | 'follow' | 'offers' | 'close' | 'upload' | 'text' | 'removeText' | 'clearJob' | 'paste' | 'backToStudio' | 'reset' | 'demo'
   | 'edit' | 'track' | 'trackNoLink' | 'save' | 'editJob' | 'calendar' | 'allJobs' | 'nav' | 'viewV' | 'compareVersions' | 'restore' | 'delV'
   | 'learn' | 'scoreDetails' | 'print' | 'tool' | 'refresh' | 'practice' | 'undoDraft'
   | 'copy' | 'download' | 'printDraft' | 'polish' | 'generate' | 'suggestRewrite' | 'recheck'
