@@ -45,7 +45,7 @@ function runInFixture(reduce=true,localPython=false,clipboard=undefined){
   return anchor
  },querySelectorAll(){return []},addEventListener(name,handler){events[name]=handler}
  }
- const window={document,location,scrollTo(){},addEventListener(){}}
+ const window={document,location,scrollTo(){},addEventListener(name,handler){events['window-'+name]=handler}}
  const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)}
  const inject=';globalThis.__rmtest={s,main,dialog,go,sample,accountState,startWorkspace,showAccount,profilePanel,leaveWorkspace,refreshWorkspace,logoutAccount,queueWorkspace,previewBackup,saveRestoredRecords,validFirebaseConfig,appearanceDialog,savePosting,chooseTab,action,draft,entry,readData,storeData,restore,sheet,closeSheet,settle,parseFile:file=>Documents.parseFile(file),about,polishText,draftSections,prepared};'
  const code=src.replace(/\}\)\(\);\s*$/,()=>inject+'})();')
@@ -741,12 +741,19 @@ test('the browser worker matches the local engine and discards stale scan result
   const draft=ui.draft()
   ui.action('recheck')
   ui.nodes.get('#dialog [data-act="yes"]').onclick()
-  assert.equal(jobs.length,3)
+  assert.equal(jobs.length,2,'An immediate rescan reuses the idle engine')
   ui.about('profile')
-  assert.ok(jobs[2].dead)
-  jobs[2].onmessage({data:{score:0}})
+  assert.ok(jobs[1].dead)
+  jobs[1].onmessage({data:{score:0}})
   assert.equal(ui.s.report.score,report.score)
   assert.equal(ui.draft(),draft)
+  ui.sample()
+  assert.equal(jobs.length,3,'Cancelled engines are never reused')
+  jobs[2].onmessage({data:result})
+  assert.equal(jobs[2].onmessage,null)
+  assert.equal(jobs[2].onerror,null)
+  ui.events['window-pagehide']()
+  assert.ok(jobs[2].dead)
  }finally{
   if(original)globalThis.Worker=original;else delete globalThis.Worker
   URL.createObjectURL=makeURL;URL.revokeObjectURL=revoke
@@ -1911,4 +1918,77 @@ test('a single saved version is the baseline for the current draft, even with di
  assert.match(modal.querySelector('.skillChanges').textContent,/Newly matched.*SQL/)
  assert.deepEqual([...modal.querySelectorAll('.compareMeasure strong')].map(n=>Number(n.textContent)),
    [scan(revised,j).ats.score,scan(revised,j).score])
+})
+
+function warnsOnExit(ui) {
+ const event=new dom.window.Event('beforeunload',{cancelable:true})
+ ui.events['window-beforeunload'](event)
+ return event.defaultPrevented
+}
+
+test('unsaved edits use independent reversible checkpoints and never silently persist',async()=>{
+ const ui=runInFixture()
+ assert.equal(warnsOnExit(ui),false)
+ ui.sample()
+ await ui.action('tool','rewrite')
+ assert.equal(warnsOnExit(ui),false)
+ const original=ui.draft().text
+ const saved=original+'\nImproved accessibility with usability tests.'
+ fillField(ui,'#draft',saved)
+ assert.equal(warnsOnExit(ui),true)
+ assert.match(ui.main.textContent,/Unsaved edits/)
+ await ui.action('tool','letter')
+ const letter=ui.draft().text
+ assert.equal(warnsOnExit(ui),true)
+ assert.equal(ui.main.querySelector('[data-act=revertDraft]'),null)
+ fillField(ui,'#draft','An unsaved note')
+ await ui.action('revertDraft')
+ assert.equal(ui.draft().text,letter)
+ assert.equal(warnsOnExit(ui),true)
+ assert.equal(ui.s.ver.length,0)
+ assert.ok(![...ui.storage.values()].join('').includes('unsaved note'))
+ await ui.action('tool','rewrite')
+ await ui.action('save')
+ submitVersion(ui,'A named checkpoint')
+ assert.equal(warnsOnExit(ui),false)
+ assert.equal(ui.main.querySelector('[data-act=revertDraft]'),null)
+ for(let i=0;i<30;i++)fillField(ui,'#draft','Revision '+i)
+ await ui.action('revertDraft')
+ assert.equal(ui.draft().text,saved)
+ assert.equal(warnsOnExit(ui),false)
+ await ui.action('undoDraft')
+ assert.equal(ui.draft().text,'Revision 29')
+ assert.equal(warnsOnExit(ui),true)
+ await ui.action('redoDraft')
+ assert.equal(warnsOnExit(ui),false)
+ await ui.action('tool','letter')
+ fillField(ui,'#ddetail','I enjoy helping customers.')
+ assert.equal(warnsOnExit(ui),true)
+ fillField(ui,'#ddetail','')
+ assert.equal(warnsOnExit(ui),false)
+ await ui.action('reset')
+ ui.nodes.get('#dialog [data-act="yes"]').onclick()
+ assert.equal(warnsOnExit(ui),false)
+ await ui.action('text')
+ fillField(ui,'#resume','My new resume')
+ assert.equal(warnsOnExit(ui),true)
+ fillField(ui,'#resume','')
+ assert.equal(warnsOnExit(ui),false)
+})
+
+test('failed saves keep the previous draft checkpoint and exit warning',async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ await ui.action('tool','letter')
+ const initial=ui.draft().text
+ fillField(ui,'#draft','This revision is not saved')
+ ui.storage.set=()=>{throw Error('quota')}
+ await ui.action('save')
+ submitVersion(ui,'Failed save')
+ assert.equal(warnsOnExit(ui),true)
+ assert.equal(ui.s.ver.length,0)
+ ui.dialog.close()
+ await ui.action('revertDraft')
+ assert.equal(ui.draft().text,initial)
+ assert.equal(warnsOnExit(ui),false)
 })

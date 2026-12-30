@@ -1,5 +1,5 @@
 import {wordLabel, resumeCharacterLimit, jobCharacterLimit, resumeLimitMB} from '../resume-text.mts'
-import {memo, useRef, useState} from 'react'
+import {memo, useMemo, useRef, useState} from 'react'
 import {Action, Icon} from './shared.tsx'
 
 const Waves = memo(function Waves() {
@@ -42,6 +42,7 @@ type Props = {
 }
 
 function ResumeInput({resume, paste, filename, errors, onText, onFile}: Props) {
+  const words = useMemo(() => wordLabel(resume), [resume])
   const picker = useRef<HTMLInputElement>(null)
   const [hover, setHover] = useState(false)
   return <section className={'card resume' + (errors.r ? ' invalid' : '')}
@@ -73,11 +74,11 @@ function ResumeInput({resume, paste, filename, errors, onText, onFile}: Props) {
       <div className="count">
         {filename && <span className="fname">{filename}</span>}
         <Action action="removeText">Clear</Action>
-        <span id="rc">{wordLabel(resume)}</span>
+        <span id="rc">{words}</span>
       </div>
     </div> : <button className={'drop' + (hover ? ' hover' : '')} type="button"
-      aria-label="Upload your resume" aria-describedby="rError" onClick={() => picker.current?.click()}>
-      {paper}<b>Drag &amp; drop your resume here</b><small>PDF, DOCX or TXT · Up to {resumeLimitMB} MB</small>
+      aria-label="Upload your resume" aria-describedby="fileHint rError" onClick={() => picker.current?.click()}>
+      {paper}<b>Drag &amp; drop your resume here</b><small id="fileHint">PDF, DOCX or TXT · Up to {resumeLimitMB} MB</small>
       <span className="btn">Browse files</span>
     </button>}
     <p className="error" role="alert" id="rError">{errors.r}</p>
@@ -97,7 +98,7 @@ function JobInput({job, errors, onText}: Props) {
     <div className="field">
       <textarea id="job" spellCheck={false} autoCorrect="off" aria-label="Job description" maxLength={jobCharacterLimit}
         aria-describedby="jobHint jError" aria-invalid={!!errors.j} value={job}
-        placeholder="Paste a job posting to see how your experience matches the requirements."
+        placeholder="Paste the job posting here to compare skills."
         onInput={event => onText('j', event.currentTarget.value)}/>
       <div className="count" id="jc">{job.length.toLocaleString('en-US')} / {jobCharacterLimit.toLocaleString('en-US')}</div>
     </div>
@@ -111,10 +112,10 @@ export function Scan(props: Props) {
     <Waves/>
     <div className="hero">{editing ? <>
       <h1>Edit <span>inputs</span></h1>
-      <p>Your current results and drafts stay available until you start a new scan.</p>
+      <p>Your drafts stay available until you scan again.</p>
     </> : <>
       <h1>How well do you <span>match?</span></h1>
-      <p>Compare your resume with a job description, spot missing skills and refine your draft.</p>
+      <p>Spot gaps and improve your resume.</p>
     </>}</div>
     <div className="content">
       <div className="scan-grid"><ResumeInput {...props}/><JobInput {...props}/></div>
@@ -125,7 +126,7 @@ export function Scan(props: Props) {
         <div className="sample">
           {editing ? <Action action="backToStudio" icon="chevron-left">Back to Match Studio</Action>
             : resume || job ? <Action action="reset" icon="rotate-ccw">Start over</Action>
-            : <Action action="demo" icon="circle-play">Try a sample scan</Action>}
+            : <Action action="demo" icon="circle-play">Try a sample</Action>}
           <Action action="lab" icon="chart-no-axes-column">Match Lab</Action>
           <Action action="builder" icon="file-pen-line">Build a resume</Action>
         </div>

@@ -1,6 +1,6 @@
 import type {Draft} from '../workspace-data.mts'
 import type {ApplicationDetails} from '../writing.mts'
-import {useEditor, EditControls, type EditorProps} from './editor.tsx'
+import {useEditor, DraftStatus, EditControls, type EditorProps} from './editor.tsx'
 import {Action, ExportTools, Icon, PolishTools} from './shared.tsx'
 
 const descriptions = {
@@ -26,8 +26,8 @@ const fields = [
   ['name', 'Your name', 'Full name']
 ] as const
 
-export function Writing({tool, icon, title, details, draft, undo, redo, revision, ai, cloud, onDraft, onDetail}: Props) {
-  const editor = useEditor(draft.text, onDraft, revision)
+export function Writing({tool, icon, title, details, draft, undo, redo, revision, checkpoint, ai, cloud, onDraft, onDetail}: Props) {
+  const editor = useEditor(draft.text, onDraft, revision, checkpoint)
   return <div className="studioWrap">
     <div className="sidebar">
       <div className="panel details">
@@ -60,6 +60,7 @@ export function Writing({tool, icon, title, details, draft, undo, redo, revision
       </div>
       <textarea {...editor.input}
         placeholder="Include detailed work or project bullets on your resume to create a rewrite, or type your own here."/>
+      {editor.modified && <DraftStatus/>}
       <div className="row"><ExportTools/><PolishTools ai={ai}/></div>
       <p className="footnote">Polish draft uses editing rules on your device. {cloud && 'Cloud AI is optional and sends only text you review. '}Check the details before submitting.</p>
       <div className="tools"><Action action="tool" value="rewrite" icon="file-pen-line">Review resume</Action></div>

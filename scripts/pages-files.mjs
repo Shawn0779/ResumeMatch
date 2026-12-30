@@ -3,7 +3,7 @@ import {sections} from './public-site.mjs'
 
 export const appFiles = [
   'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png',
-  'pdf-reader.json', 'robots.txt', 'sitemap.xml', '404.html', 'guides.css', 'match-preview.png',
+  'pdf-reader.json', 'career-tools.json', 'robots.txt', 'sitemap.xml', '404.html', 'guides.css', 'match-preview.png',
   ...sections.map(path=>path+'index.html')
 ]
 export const publicFiles = ['index.html', 'offline.html', '_headers', 'firebase.web.json', ...appFiles]

@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-html{scrollbar-gutter:stable;font:100%/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}body,h1,h2,h3,h4,p{margin:0}body{overflow-x:hidden}
+html{scrollbar-gutter:stable;font:100%/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased}body,h1,h2,h3,h4,p{margin:0}body{overflow-x:hidden}
 /* File viewers can override the document canvas. Paint inside the app too. */
 html:root,body,#shell,#shell > #root,#shell > footer,#shell .page{
  color-scheme:var(--rm-scheme);
@@ -26,9 +26,9 @@ nav button[aria-current]{color:var(--blue);font-weight:620;background:var(--rais
 #root{flex:1;position:relative;isolation:isolate}
 .home{background-image:linear-gradient(180deg,var(--headTop) 0,var(--headEnd) 68%,var(--rm-canvas) 100%);overflow:hidden}
 .hero{position:relative;z-index:1;text-align:center;padding:clamp(48px,7.1vh,84px) 18px clamp(32px,4.7vh,54px)}
-h1{font-size:clamp(2.55rem,3.85vw,3.65rem);font-weight:730;letter-spacing:-.058em;line-height:1.12;color:var(--ink)}
+h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",system-ui,sans-serif;text-wrap:balance;overflow-wrap:anywhere;font-size:clamp(2.55rem,3.85vw,3.65rem);font-weight:730;letter-spacing:-.058em;line-height:1.12;color:var(--ink)}
 .hero h1 span{background:linear-gradient(105deg,var(--titleA) 7%,var(--titleB) 60%,var(--titleC));background-clip:text;-webkit-background-clip:text;color:transparent}
-.hero p{color:var(--secondary);margin:15px auto 0;letter-spacing:-.012em;font-size:clamp(1rem,1.28vw,1.18rem);line-height:1.55}
+.hero p{text-wrap:balance;color:var(--secondary);margin:15px auto 0;letter-spacing:-.012em;font-size:clamp(1rem,1.28vw,1.18rem);line-height:1.55}
 .art{pointer-events:none;position:absolute;z-index:-1;left:0;right:0;top:0;height:430px;overflow:hidden;background:radial-gradient(ellipse at 5% 45%,var(--hazeL),transparent 41%),radial-gradient(ellipse at 96% 51%,var(--hazeR),transparent 43%),linear-gradient(180deg,var(--glow),transparent 68%)}
 .art:after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 63%,var(--fade))}
 .wave{opacity:var(--waveOpacity);width:100%;height:100%;position:absolute;inset:0}
@@ -45,7 +45,7 @@ h3{font-size:1.1rem;letter-spacing:-.024em}
 .link{font-size:.9rem;font-weight:560;color:var(--blue);gap:6px}
 .link:hover{text-decoration:underline}
 .field,.drop{height:clamp(238px,29vh,298px);margin-top:21px;position:relative}
-.drop{border:1.7px dashed var(--outline);border-radius:15px;background:var(--drop);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;padding:12px 6px;gap:3px;transition:background-color .2s,border-color .2s}
+.drop{height:auto;min-height:clamp(238px,29vh,298px);border:1.7px dashed var(--outline);border-radius:15px;background:var(--drop);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;padding:12px 6px;gap:3px;transition:background-color .2s,border-color .2s}
 .drop:hover,.drop.hover{border-color:var(--blue);background:var(--tint)}
 .drop svg.paper{width:99px;height:84px;overflow:visible;margin-bottom:7px}
 
@@ -86,7 +86,7 @@ footer>div{flex-wrap:wrap;gap:0 20px}
 [hidden]{display:none!important}
 body:has(dialog[open]){overflow:hidden}
 @media(min-width:1600px){.content,.page{width:min(1160px,86vw)}}
-@media(max-height:800px) and (min-width:801px){.hero{padding-top:40px;padding-bottom:29px}.field,.drop{height:236px;margin-top:16px}.card{padding:21px}.analyze{margin-top:24px;gap:14px}.statusLine{margin:24px auto}.bar{height:68px}.hero p{margin-top:11px}.art{height:364px}.drop svg.paper{height:75px}}
+@media(max-height:800px) and (min-width:801px){.hero{padding-top:40px;padding-bottom:29px}.field{height:236px}.drop{min-height:236px}.field,.drop{margin-top:16px}.card{padding:21px}.analyze{margin-top:24px;gap:14px}.statusLine{margin:24px auto}.bar{height:68px}.hero p{margin-top:11px}.art{height:364px}.drop svg.paper{height:75px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 button.drop{width:100%;font-weight:inherit}

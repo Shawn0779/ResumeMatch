@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import {useState, type ReactNode} from 'react'
 import {Action, Icon} from './shared.tsx'
 
 export const studioName = 'Match Studio'
@@ -58,11 +58,18 @@ export type StudioProps = {
 }
 
 export function Studio({tool, sample, hasJob, context, usingOriginal, memory, children}: StudioProps & {children: ReactNode}) {
+  const [expanded, setExpanded] = useState(false)
   const layout = tool === 'match' ? 'report' : tool === 'rewrite' ? 'reviewPage' : 'writingPage'
   return <div className={'page studioPage ' + layout}>
     <div className="pageTop row">
       <div className="studioIdentity">
-        <h1>{studioName}{sample && <small>Sample</small>}</h1>
+        <div className="studioTitle">
+          <h1>{studioName}{sample && <small>Sample</small>}</h1>
+          <button type="button" className="btn moreActions" aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Less' : 'More'}<Icon name="chevron-down" size={15}/>
+          </button>
+        </div>
         <div className="contextLine">
           <span id="studioContext">{context}</span>
           <Action action="edit" icon="pencil-line">Edit inputs</Action>

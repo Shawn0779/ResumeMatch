@@ -89,16 +89,5 @@ nav button.linkOver{color:var(--blue);background:var(--tint);outline:2px dashed 
 @media(max-width:1090px){.bar nav button svg{display:none}}
 @media(max-width:485px){
  .practiceActions button{flex:1 1 auto}
- .analyze .sample{gap:4px 8px}
- .sample .link{font-size:.865rem;min-height:44px;gap:5px}
- .hero{padding-block:22px}
- .field,.drop{margin-top:12px}
- .drop{height:auto;min-height:184px;gap:3px}
- .drop svg.paper{height:50px;margin-bottom:2px}
- .drop .btn{margin-top:5px;min-height:40px}
- .analyze{margin-top:14px;gap:5px}
-}
-@media(max-width:365px){
- .sample .link svg{display:none}
- .sample .link{font-size:.8rem}
+ .sample .link{gap:5px}
 }

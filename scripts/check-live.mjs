@@ -51,7 +51,7 @@ async function sameAssets(site) {
     const res = await get(new URL(path.replace(/index\.html$/,''),site))
     if (path.endsWith('/index.html') && !res.headers.get('content-type')?.includes('text/html')) return false
     if (path.endsWith('.css') && !res.headers.get('content-type')?.includes('text/css')) return false
-    if (path === 'pdf-reader.json' && !/application\/json/i.test(res.headers.get('content-type') || '')) return false
+    if (path.endsWith('.json') && !/application\/json/i.test(res.headers.get('content-type') || '')) return false
     if (path === 'sw.js' && !/javascript/i.test(res.headers.get('content-type') || '')) return false
     return expected.equals(Buffer.from(await res.arrayBuffer()))
   }))

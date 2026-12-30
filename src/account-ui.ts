@@ -188,6 +188,7 @@ function toggleRemember(): void {
   const versions = s.ver.map(row => row.remember ? {...row, remember: false} : row)
   if (current) {
     s.rememberId = ''
+    checkpointDrafts()
     storeData('ver', versions)
     notify('Automatic saving stopped. The last copy is in Versions.')
   } else {
@@ -243,6 +244,7 @@ function queueWorkspace(): Promise<void> | undefined {
   return account.writing
 }
 function startWorkspace(user: SignedInSession, quiet = false): void {
+  releaseWorker()
   if (accountState.user) { clearTimeout(accountState.user.timer); clearScan(); s.page = 'scan' }
   s.lab = undefined
   accountState.user = user
@@ -281,6 +283,10 @@ async function logoutAccount(discard = false): Promise<void> {
   if (current.scheduled) queueWorkspace()
   if (current.writing) await current.writing
   if (current !== accountState.user) return
+  if (!discard && !current.dirty && unsavedEdits()) {
+    confirmBox('Discard unsaved edits?', 'Cancel and save a version to keep your drafts before signing out.', () => { void logoutAccount(true) }, 'Discard and sign out')
+    return
+  }
   if (current.dirty && !discard) {
     confirmBox('Leave without saving?', 'Your latest changes have not been saved. Export your data from the account menu first to keep a copy.', () => { void logoutAccount(true) }, 'Discard and sign out')
     return
@@ -316,7 +322,7 @@ async function refreshWorkspace(force = false): Promise<void> {
     // Keep an open, remembered draft aligned with the newly accepted copy.
     if (s.rememberId) {
       const saved = rememberedScan()
-      if (saved) { s.details = {...saved.details}; s.drafts = structuredClone(saved.drafts) }
+      if (saved) { s.details = {...saved.details}; s.drafts = structuredClone(saved.drafts); checkpointDrafts() }
       else s.rememberId = ''
     }
     account.dirty = false; account.error = null; showSaveState()
@@ -611,7 +617,7 @@ document.addEventListener('visibilitychange', () => {
   if (accountState.user?.scheduled) queueWorkspace()
 })
 window.addEventListener('beforeunload', e => {
-  if (accountState.user?.dirty || accountState.user?.scheduled) { e.preventDefault(); e.returnValue = '' }
+  if (accountState.user?.dirty || accountState.user?.scheduled || unsavedEdits()) { e.preventDefault(); e.returnValue = '' }
 })
 window.addEventListener('storage', e => {
   const user = accountState.user

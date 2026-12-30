@@ -108,6 +108,7 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
       return
     }
     case 'refresh': refreshDraft(); return
+    case 'revertDraft': revertDraft(); return
     case 'undoDraft': case 'redoDraft': restoreEdit(a === 'redoDraft'); return
     case 'practice': practice(); return
     case 'compare': withCurrentScore(compareDraft); return

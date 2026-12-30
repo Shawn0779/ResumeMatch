@@ -73,9 +73,9 @@ test('offline shell caches only public files and ignores account and unrelated r
     await task
   }
   assert.deepEqual(deleted,['resumematch-public:/ResumeMatch/:old'])
-  assert.deepEqual(Array.from(requests,r=>r.url),['','manifest.webmanifest','icon-192.png','icon-512.png','pdf-reader.json'].map(x=>scope+x))
+  assert.deepEqual(Array.from(requests,r=>r.url),['','manifest.webmanifest','icon-192.png','icon-512.png','pdf-reader.json','career-tools.json'].map(x=>scope+x))
   assert.ok(requests.every(r=>r.credentials==='omit'))
-  const {integrity}=requests.at(-1)
+  const {integrity}=requests.at(-2)
   assert.match(integrity,/^sha256-/)
   const get=(url,method='GET',mode='navigate',integrity='')=>{
     let reply
@@ -83,6 +83,11 @@ test('offline shell caches only public files and ignores account and unrelated r
     return reply
   }
   assert.equal(await get(scope+'index.html'),scope)
+  const tools=scope+'career-tools.json'
+  const toolsPin=requests.at(-1).integrity
+  assert.match(toolsPin,/^sha256-/)
+  assert.equal(await get(tools,'GET','same-origin',toolsPin),tools)
+  assert.equal(get(tools,'GET','same-origin',integrity),undefined)
   const reader=scope+'pdf-reader.json'
   assert.equal(await get(reader,'GET','same-origin',integrity),reader)
   assert.equal(get(reader,'GET','same-origin','old-digest'),undefined)

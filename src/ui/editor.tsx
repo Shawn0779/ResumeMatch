@@ -5,6 +5,7 @@ import {Icon} from './shared.tsx'
 export type EditorProps = {
   undo: boolean
   redo: boolean
+  checkpoint?: string
   revision: number
   onDraft: (text: string, type: string, end: number) => void
 }
@@ -22,12 +23,14 @@ export function EditControls({undo,redo}: Pick<EditorProps,'undo'|'redo'>) {
 
 // Keep the native selection and composition while typing. Only explicit
 // history steps replace the textarea value, even when a scan rerenders it.
-export function useEditor(text: string, onDraft: EditorProps['onDraft'], revision: number) {
+export function useEditor(text: string, onDraft: EditorProps['onDraft'], revision: number, checkpoint?: string) {
   const field = useRef<HTMLTextAreaElement>(null)
   const [count, setCount] = useState(() => wordLabel(text))
+  const [modified, setModified] = useState(checkpoint !== undefined && text !== checkpoint)
   const [edited, setEdited] = useState(false)
   useLayoutEffect(() => {
     const el = field.current!
+    setModified(checkpoint !== undefined && text !== checkpoint)
     if (el.value === text) return
     const scroll = el.scrollTop
     const before = el.value
@@ -38,7 +41,7 @@ export function useEditor(text: string, onDraft: EditorProps['onDraft'], revisio
     el.scrollTop = scroll
     setCount(wordLabel(text))
     setEdited(false)
-  }, [revision])
+  }, [revision, checkpoint])
 
   useLayoutEffect(() => {
     const el = field.current!
@@ -70,8 +73,16 @@ export function useEditor(text: string, onDraft: EditorProps['onDraft'], revisio
       const {value,selectionEnd} = event.currentTarget
       setEdited(true)
       setCount(wordLabel(value))
+      setModified(checkpoint !== undefined && value !== checkpoint)
       onDraft(value,(event.nativeEvent as InputEvent).inputType,selectionEnd)
     }
   }
-  return {input, count, edited, field}
+  return {input, count, modified, edited, field}
+}
+
+export function DraftStatus() {
+  return <div className="row draftReminder">
+    <small role="status">Unsaved edits</small>
+    <button type="button" className="link" data-act="revertDraft">Revert draft</button>
+  </div>
 }

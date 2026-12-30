@@ -62,6 +62,11 @@ def home():
     return page.replace("</head>", '<meta name="resumematch-local" content="python"></head>', 1)
 
 
+@app.get("/career-tools.json")
+def career_tools():
+    return FileResponse(ROOT / "career-tools.json", media_type="application/json")
+
+
 @app.get("/pdf-reader.json")
 def pdf_reader():
     return FileResponse(ROOT / "pdf-reader.json", media_type="application/json")
