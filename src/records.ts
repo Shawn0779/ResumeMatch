@@ -79,6 +79,12 @@ function bindRecords(): void {
   }
   pageView.jobs({
     ...shared, jobs: s.jobs, stages, board: !!s.board, onMove: changeStage, filter: s.filter, recent: s.recent ?? '', search: s.search,
+    onExport: (rows, versions) => {
+      try {
+        Documents.downloadJobs(rows, versions, today())
+        notify(rows.length + (rows.length === 1 ? ' job' : ' jobs') + ' exported without notes or resume text.')
+      } catch { notify('Could not download the spreadsheet. Try a smaller selection.') }
+    },
     onSearch: value => { s.search = value }, onSave: saveLink(false)
   })
 }
@@ -247,7 +253,8 @@ function entry(id: string, fromReport = false): void {
       score: s.ver.find(e => e.id === ver)?.score ?? item.score
     }
     if (storeData('jobs', [data, ...s.jobs.filter(j => j.id !== data.id)])) {
-      s.filter = 'All'; s.search = ''; go(s.page === 'dashboard' ? 'dashboard' : 'jobs')
+      if (id && s.page === 'jobs') { dialog.close(); bindRecords() }
+      else { s.filter = 'All'; s.search = ''; go(s.page === 'dashboard' ? 'dashboard' : 'jobs') }
       notify(storedNotice(id ? 'Job updated.' : 'Job added.'))
     }
   }

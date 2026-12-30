@@ -180,7 +180,7 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
     case 'dashboardStage': s.filter = v; s.search = ''; s.board = false; go('jobs'); return
     case 'board': s.board = true; s.search = ''; s.filter = 'All'; go('jobs'); return
     case 'jobView': s.board = v === 'board'; s.filter = 'All'; bindRecords(); return
-    case 'filter': s.filter = v; go('jobs', false); return
+    case 'filter': s.filter = v; bindRecords(); return
     case 'calendar': Documents.downloadCalendar(v ? s.jobs.filter(job=>job.id===v) : s.jobs,notify); return
     case 'allJobs': s.filter = 'All'; s.search = ''; go('jobs', s.page !== 'jobs'); return
     case 'rememberScan': withCurrentScore(toggleRemember); return

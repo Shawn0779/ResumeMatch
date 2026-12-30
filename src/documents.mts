@@ -3,8 +3,9 @@ import type {Appearance} from './resume-style.mts'
 import {resumeLimitMB, resumeCharacterLimit, minTextCharacters} from './resume-text.mts'
 import {pdfText, type PdfModules} from './pdf.mts'
 import {applicationZip, docx, unzipWord, wordText} from './word.mts'
+import {jobsCsv} from './tracker.mts'
 import {calendar} from './calendar.mts'
-import type {Workspace} from './workspace-data.mts'
+import type {Job, Version, Workspace} from './workspace-data.mts'
 
 const chunkSize = 64 * 1024
 const wordMime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -89,6 +90,10 @@ export function downloadCalendar(jobs: Workspace['jobs'], notify:(message:string
   if (!text) return notify('Set a valid follow-up date on an open job first.')
   saveFile(text,'ResumeMatch-follow-ups.ics','text/calendar;charset=utf-8')
   notify('Import the .ics file into Apple Calendar or Google Calendar.')
+}
+
+export function downloadJobs(jobs: Job[], versions: ReadonlyMap<string, Version>, date: string) {
+  saveFile(jobsCsv(jobs, versions), 'ResumeMatch-jobs-' + date + '.csv', 'text/csv;charset=utf-8')
 }
 
 export function downloadBackup({ver, jobs}: Workspace, date: string) {

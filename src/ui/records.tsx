@@ -1,5 +1,6 @@
 import type {Job, Version} from '../workspace-data.mts'
 import {VersionInfo} from './versions.tsx'
+import {matchingJobs, orderedJobs, orders, type JobOrder} from '../tracker.mts'
 import {followUpDay} from '../pipeline.mts'
 import {useMemo, useRef, useState, type ReactNode} from 'react'
 import {postingURL, simpleHost} from '../job-links.mts'
@@ -56,6 +57,7 @@ type JobListProps = {
   versions: Version[]
   formatDate: DateLabel
   onSearch: (value: string) => void
+  onExport: (rows: Job[], versions: Map<string, Version>) => void
 }
 
 function JobCard({job, recent, stages, version, formatDate}: {
@@ -157,32 +159,43 @@ function Board({jobs, stages, byId, onMove, formatDate}: BoardProps) {
   </>
 }
 
-export function JobList({jobs, stages, filter, recent, search, versions, onSearch, formatDate, board, onMove}: JobListProps) {
+export function JobList({jobs, stages, filter, recent, search, versions, onSearch, onExport, formatDate, board, onMove}: JobListProps) {
   const [query, setQuery] = useState(search)
   const needle = query.trim().toLowerCase()
-  const visible = jobs.filter(job => (filter === 'All' || job.stage === filter)
-    && (!needle || [job.title, job.company, job.source, job.url].join(' ').toLowerCase().includes(needle)))
+  const [order, setOrder] = useState<JobOrder>('Recent')
   const byId = useMemo(() => new Map(versions.map(v => [v.id, v])), [versions])
+  const matches = useMemo(() => matchingJobs(jobs, byId, needle), [jobs, byId, needle])
+  const visible = useMemo(() => orderedJobs(filter === 'All' ? matches : matches.filter(job => job.stage === filter), order),
+    [matches, filter, order])
   return <>
     <div className="jobView row">
       <div className="toggleGroup" role="group" aria-label="Job tracker view">
         <button type="button" data-act="jobView" data-value="list" aria-pressed={!board}><Icon name="list"/>List</button>
         <button type="button" data-act="jobView" data-value="board" aria-pressed={board}><Icon name="panels-top-left"/>Board</button>
       </div>
-      {!!jobs.length && <Search id="find" label="Search jobs" hint="Role, company or link" value={query}
-        update={value => {setQuery(value); onSearch(value)}}/>}
+      {!!jobs.length && <>
+        <Search id="find" label="Search jobs" hint="Job, note, resume" value={query}
+          update={value => {setQuery(value); onSearch(value)}}/>
+        <select aria-label="Sort jobs by" value={order} onChange={event => setOrder(event.target.value as JobOrder)}>
+          {orders.map(name => <option key={name}>{name}</option>)}
+        </select>
+        <button type="button" className="btn" disabled={!visible.length} title="All matching jobs, without notes or resume text"
+          aria-label={'Export CSV · ' + visible.length + (visible.length === 1 ? ' job' : ' jobs')} onClick={() => onExport(visible, byId)}>
+          <Icon name="download"/><span>Export CSV</span>
+        </button>
+      </>}
     </div>
     {!board && !!jobs.length && <div className="counts" role="group" aria-label="Filter jobs by stage">
       {['All', ...stages].map(stage => <button type="button" key={stage} data-act="filter" data-value={stage}
         aria-pressed={filter === stage} className={filter === stage ? 'selected' : ''}>
-        <span>{stage}</span><b>{stage === 'All' ? jobs.length : jobs.filter(job => job.stage === stage).length}</b>
+        <span>{stage}</span><b>{stage === 'All' ? matches.length : matches.filter(job => job.stage === stage).length}</b>
       </button>)}
     </div>}
     <div id="entries" aria-live="polite">
       {board && (visible.length > 0 || !needle) ? <Board stages={stages} jobs={visible} onMove={onMove} byId={byId} formatDate={formatDate}/>
         : !jobs.length ? <Empty icon="briefcase-business" title="No jobs saved yet"
           description="Paste a job link above or choose Add manually to start your list."/>
-        : visible.length ? <RecordPage items={visible} key={filter + needle}>{job => <JobCard key={job.id} job={job} recent={job.id === recent}
+        : visible.length ? <RecordPage items={visible} key={order + filter + needle}>{job => <JobCard key={job.id} job={job} recent={job.id === recent}
         stages={stages} version={job.ver ? byId.get(job.ver) : undefined} formatDate={formatDate}/>}</RecordPage>
         : <Empty icon="search" title="No matching jobs" description="Try another search term or stage.">
             <Action action="allJobs" variant="btn" icon="rotate-ccw">Clear filters</Action>

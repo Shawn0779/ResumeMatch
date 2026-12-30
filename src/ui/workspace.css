@@ -35,10 +35,17 @@
 .toggleGroup{display:flex;align-items:stretch;gap:3px;background:var(--inset);border-radius:12px;padding:4px;border:1px solid var(--border)}
 .toggleGroup button{flex:1;padding:8px 14px;min-height:38px;white-space:nowrap;color:var(--secondary);border-radius:8px}
 .toggleGroup button[aria-pressed=true]{color:var(--blue);background:var(--surface);box-shadow:0 1px 4px #101e4220}
-.tracker .jobView{margin-bottom:16px}
-.jobView .search{margin:0;flex:0 1 350px}
-.jobView input{margin:0}
-.tracker .counts{margin-bottom:18px}
+.tracker.compact{padding-top:20px}
+.tracker.compact .pageTop,.tracker.compact #linkForm{margin-bottom:14px;gap:10px}
+.compact .linkDrop{padding:5px 8px 5px 14px;display:flex}
+.compact .linkDrop .quickpaste{width:44px;height:44px}
+.compact .linkDrop .primary{width:auto}
+.tracker .jobView{margin-bottom:14px;gap:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
+.jobView .search{margin:0;min-width:0}
+.jobView :is(input,select){margin:0}
+.jobView select,.jobView>.btn{min-height:44px}
+.jobView select{border-radius:24px;font-size:.93rem}
+.jobView>.btn{white-space:nowrap}
 .boardGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:10px;margin-top:12px}
 .lane{border-radius:15px;border:1px solid var(--border);padding:10px;background:var(--inset);min-width:0}
 .lane.over{background:var(--hover);border:1px dashed var(--focus)}
@@ -64,12 +71,21 @@
  .boardCard .stage,.boardCard .row button,.stageChart button{min-height:44px}
  .overview dl{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
  .overview dl>div:nth-child(odd){padding:0;border:0}
- .jobView .search{flex:1 1 270px}
+ .tracker .jobView{grid-template-columns:minmax(0,1fr) auto}
+ .jobView .search{grid-row:2}
+ .jobView .toggleGroup button{min-height:44px}
 }
 @media(max-width:560px){
  .boardGrid{grid-template-columns:minmax(0,1fr)}
  .laneBlank{padding:14px 4px}
- .jobView .toggleGroup{width:100%}
+ .tracker.compact .pageTop .tools{width:100%}
+ .tracker.compact .pageTop button{min-height:44px;flex:1;padding-inline:4px}
+ .compact .linkDrop .primary svg,.tracker.compact .pageTop svg{display:none}
+ .tracker .counts{gap:6px}
+ .tracker .counts button{padding:4px 2px;font-size:.86rem;column-gap:4px}
+ .jobView .toggleGroup button{padding-inline:6px}
+ .jobView .toggleGroup svg,.jobView>.btn svg{display:none}
+ .jobView select{padding-left:10px}
  .dash .pageTop .tools{width:100%}
  .dash .tools button{padding:10px;flex:1 1 auto;min-height:44px}
  .dash .panel .row{gap:6px 12px}
@@ -77,6 +93,13 @@
  .dashRow .iconbox{display:none}
  .overview dt{font-size:.875rem;gap:5px}
  .dash .panel h2{font-size:1.09rem}
+}
+@media(max-width:410px){
+ .tracker .jobView{gap:8px}
+ .jobView .search{grid-column:1/-1;margin-right:52px}
+ .jobView>.btn{grid-area:2/2;justify-self:end;width:44px;padding:0}
+ .jobView>.btn svg{display:block}
+ .jobView>.btn span{display:none}
 }
 @media(max-width:360px){
  .overview dt svg,.dash .tools svg{display:none}

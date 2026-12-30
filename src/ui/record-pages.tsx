@@ -5,7 +5,7 @@ import {Action, Icon} from './shared.tsx'
 
 function Header({title, description, children}: {title: string; description: string; children?: ReactNode}) {
   return <div className="pageTop row">
-    <div><h1>{title}</h1><p>{description}</p></div>
+    <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
     <div className="tools">{children}</div>
   </div>
 }
@@ -26,7 +26,7 @@ export function History({location, hasScan, ...props}: ComponentProps<typeof Ver
 export type SaveLink = (text: string, label: string, onError: (message: string) => void) => void
 
 // The tracker accepts drops anywhere on the page. The Studio dialog limits them to its form.
-function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNode}) {
+function PostingEntry({onSave, children, compact}: {onSave: SaveLink; children?: ReactNode; compact?: boolean}) {
   const field = useRef<HTMLInputElement>(null)
   const revision = useRef(0)
   const [filled, setFilled] = useState(false)
@@ -82,7 +82,7 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
     <div className={'linkDrop' + (over ? ' over' : '')}>
       <Icon name="link" size={21}/>
       <input ref={field} id="posting" name="posting" inputMode="url" type="text" aria-label="Job posting link"
-        aria-describedby="linkHelp linkError" placeholder="Paste or drop a job link" maxLength={8192}
+        aria-describedby="linkHelp linkError" placeholder={compact ? 'Paste link to save' : 'Paste or drop a job link'} maxLength={8192}
         spellCheck={false} autoCapitalize="off" enterKeyHint="go" aria-invalid={!!error}
         onInput={event => {
           revision.current++
@@ -98,15 +98,15 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
         }}/>
       <button type="button" title="Paste and save" aria-label="Paste and save job link"
         className="quickpaste" hidden={filled} onClick={paste}><Icon name="clipboard-paste" size={19}/></button>
-      <button type="submit" className="primary"><Icon name="plus"/>Save job</button>
+      {(!compact || filled) && <button type="submit" className="primary"><Icon name="plus"/>Save job</button>}
     </div>
-    <small id="linkHelp" className="meta">{manual ? 'Paste with your keyboard or the device’s Paste command.'
+    <small id="linkHelp" className={compact && !manual ? undefined : 'meta'} hidden={compact && !manual}>{manual ? 'Paste with your keyboard or the device’s Paste command.'
       : 'Paste or drop to save instantly. ' + (children ? 'You can edit the details later.' : 'Your match score will be attached.')}</small>
     <p className={error ? 'error on' : 'error'} id="linkError" role="alert">{error}</p>
   </form>
   if (!children) return form
-  return <div className="page tracker" {...drop}>
-    <Header title="Job tracker" description="Save a link or add the details yourself.">
+  return <div className={compact ? 'page tracker compact' : 'page tracker'} {...drop}>
+    <Header title="Job tracker" description={compact ? '' : 'Save a link or add the details yourself.'}>
       <Action action="schedule" variant="btn" icon="calendar-clock">Follow-ups</Action>
       <Action action="manualJob" variant="btn" icon="plus">Add manually</Action>
     </Header>
@@ -116,7 +116,7 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
 }
 
 export function Tracker({onSave, ...props}: ComponentProps<typeof JobList> & {onSave: SaveLink}) {
-  return <PostingEntry onSave={onSave}><JobList {...props}/></PostingEntry>
+  return <PostingEntry onSave={onSave} compact={!!props.jobs.length}><JobList {...props}/></PostingEntry>
 }
 
 export function TrackDialog({title, company, score, onSave}: {

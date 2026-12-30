@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
+import * as schedule from './src/pipeline.mts'
 import * as React from 'react'
 import {mountFixture} from './scripts/react-fixture.mjs'
 import {flushSync} from 'react-dom'
@@ -90,7 +91,7 @@ test('offline tools load without a network, rank, preserve evidence, confirm rep
   const code=JSON.parse(readFileSync('career-tools.json','utf8'))
   assert.equal(code,source('standalone/ResumeMatch.html'))
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
-  const Career=createTools(React,claims)
+  const Career=createTools(React,claims,schedule)
   const {window}=new JSDOM('<html><body><div id="root"></div></body></html>',{pretendToBeVisual:true})
   const root=window.document.querySelector('#root')
   const ui=mountFixture(t,root)
@@ -175,7 +176,7 @@ test('web tools request only the pinned file and retry a failed download',async(
 test('follow-ups cover every active date, support undo and compose for the selected role',async t=>{
   const code=JSON.parse(readFileSync('career-tools.json','utf8'))
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
-  const Career=createTools(React,claims)
+  const Career=createTools(React,claims,schedule)
   const {window}=new JSDOM('<div id="root"></div>',{pretendToBeVisual:true})
   const root=window.document.querySelector('#root')
   const ui=mountFixture(t,root)

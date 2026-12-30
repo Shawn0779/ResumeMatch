@@ -1,3 +1,4 @@
+import {calendarDay, pipeline} from '../pipeline.mts'
 import {publicModule} from '../public-module.mts'
 import * as React from 'react'
 import type {CareerProps} from './career.tsx'
@@ -27,7 +28,7 @@ async function loadCareer() {
   if (typeof source !== 'string' || !source) throw Error('Invalid tools module.')
   const url = URL.createObjectURL(new Blob([source], {type:'text/javascript'}))
   try {
-    return (await import(url) as typeof import('./career.tsx')).createTools(React,scannerClaims)
+    return (await import(url) as typeof import('./career.tsx')).createTools(React,scannerClaims,{calendarDay,pipeline})
   } finally { URL.revokeObjectURL(url) }
 }
 let tools: ReturnType<typeof loadCareer> | undefined
