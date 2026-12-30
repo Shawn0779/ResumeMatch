@@ -22,24 +22,30 @@ export function VersionInfo({version: v, date}: {version: Version; date: string}
   </small>
 }
 
-export function SaveVersion({name, location, onSave}: {
-  name: string; location: string; onSave: (name: string) => void
+export function SaveVersion({name, location, rename, onSave}: {
+  rename?: boolean
+  name: string; location: string; onSave: (name: string) => string | void
 }) {
+  const [error, setError] = useState('')
   const field = useRef<HTMLInputElement>(null)
   return <>
-    <p>Save a snapshot of the resume text, job description and drafts {location}.</p>
+    {!rename && <p>Save a snapshot of the resume text, job description and drafts {location}.</p>}
     <form id="saveVer" onSubmit={event => {
       event.preventDefault()
       const name = field.current?.value.trim()
-      if (name) onSave(name)
+      if (name) {
+        const message = onSave(name)
+        if (message) setError(message)
+      }
     }}>
       <label>Version name
         <input ref={field} className="input" type="text" id="versionName" defaultValue={name} required
           pattern=".*\S.*" title="Enter a version name" maxLength={160} placeholder="Name your version"/>
       </label>
+      {error && <p role="alert" className="error on">{error}</p>}
       <div className="tools end">
         <Action action="close" variant="btn">Cancel</Action>
-        <button type="submit" className="primary">Save version</button>
+        <button type="submit" className="primary">{rename ? 'Save changes' : 'Save version'}</button>
       </div>
     </form>
   </>

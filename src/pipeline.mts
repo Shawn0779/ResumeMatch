@@ -24,6 +24,10 @@ export function calendarDay(day: string, offset = 0): string {
   return date.toISOString().slice(0,10)
 }
 
+export function followUpDay(job: Job): string {
+  return job.stage !== 'Closed' && job.next ? calendarDay(job.next) : ''
+}
+
 export function pipeline(jobs: Job[]) {
   let applications = 0, interviews = 0, offers = 0
   const counts = new Map(stages.map(stage => [stage, 0]))
@@ -34,7 +38,7 @@ export function pipeline(jobs: Job[]) {
     if (last === 'Offer') offers++
     if (last === 'Interview' || last === 'Offer') interviews++
     if (last === 'Applied' || last === 'Interview' || last === 'Offer') applications++
-    if (job.stage !== 'Closed' && job.next && calendarDay(job.next)) follow.push(job)
+    if (followUpDay(job)) follow.push(job)
   }
   follow.sort((a,b)=>a.next!.localeCompare(b.next!))
   const rate = applications ? Math.round(100 * interviews / applications) : null

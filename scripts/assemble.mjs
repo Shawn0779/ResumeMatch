@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {appCode} from './app-code.mjs'
 import {buildSync,transformSync} from 'esbuild'
 import {createHash} from 'node:crypto'
 import {account,metadata,robots,sitemap} from './public-site.mjs'
@@ -6,9 +7,6 @@ import {resources} from '../src/guides/content.mjs'
 import {render} from '../src/guides/render.mjs'
 
 const read=file=>readFileSync('src/'+file,'utf8')
-// These scripts share their top-level names. Only shorten local identifiers.
-const stripTs=file=>transformSync(read(file),{loader:'ts',target:'es2022',charset:'utf8',
- minifyIdentifiers:true,minifyWhitespace:true,minifySyntax:true}).code
 function bundle(entry,globalName){
  const {outputFiles}=buildSync({
   entryPoints:['src/'+entry], globalName, bundle:true, write:false, format:'iife',
@@ -37,17 +35,14 @@ const theme=buildSync({
  entryPoints:['src/appearance.mts'], bundle:true, write:false, format:'iife',
  platform:'browser', target:'es2022', minify:true
 }).outputFiles[0].text
-const app=['main.ts','appearance-ui.ts','motion.ts','report.ts',
- 'records.ts','account-ui.ts','backup-ui.ts','actions.ts','install.ts']
- .map(stripTs).join('\n')
 const source=`function buildEngine(){
 ${engine}
 return engine
 }
 const {answerFeedback,scan,jobMeta,lines,tailored,workLines,rewriteLine,recommendations,formatChecks,found,sections,titlecase,claims:scannerClaims}=buildEngine()
 ${browser}
-const {directions,excerptDirection,instruction}=BrowserApp
-${app}`
+const {directions,excerptDirection,instruction}=BrowserApp;
+${appCode()}`
 new Function(source)
 
 const {pdf,license:readerLicense,...vendor}=JSON.parse(read('vendor.json'))

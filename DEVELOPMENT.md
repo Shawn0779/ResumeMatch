@@ -126,7 +126,7 @@ The public entry fragments open the builder, a fresh scanner or a specific sampl
 | Job links | `src/job-links.mts` | Normalize posting links and identify existing jobs without fetching the posting |
 | Browser integration | `src/main.ts`, `src/report.ts`, `src/records.ts`, `src/actions.ts`, `src/account-ui.ts`, `src/motion.ts`, `src/appearance.mts`, `src/appearance-ui.ts`, `src/prompts.mts`, `src/server.mts` | Typed application state, scan lifecycle, commands, dialogs, storage, theming, motion and Worker backend |
 | Optional local analysis | `backend/app.py`, `backend/related.py` | FastAPI endpoint and phrase matching using the shared topics and additional synonyms |
-| Assembly | `src/browser.mts`, `scripts/assemble.mjs` | Bundle the browser modules and matching engine with esbuild, then embed them in the standalone and Worker editions |
+| Assembly | `src/browser.mts`, `scripts/app-code.mjs`, `scripts/assemble.mjs` | Bundle the browser modules and matching engine with esbuild, then embed them in the standalone and Worker editions |
 
 ## Build and test
 

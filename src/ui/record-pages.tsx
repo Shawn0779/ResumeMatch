@@ -13,7 +13,7 @@ function Header({title, description, children}: {title: string; description: str
 export function History({location, hasScan, ...props}: ComponentProps<typeof Versions> & {
   location: string; hasScan: boolean
 }) {
-  return <div className="page">
+  return <div className="page versionsPage">
     <Header title="Resume versions" description={'Saved resumes, job descriptions and drafts ' + location + '.'}>
       {props.versions.length + Number(hasScan) > 1 && <Action action="compareVersions" icon="scale" variant="btn">Compare versions</Action>}
       {hasScan ? <Action action="save" icon="plus" variant="primary">Save current scan</Action>

@@ -169,6 +169,7 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
       catch { ($('#draft') as HTMLTextAreaElement | null)?.select(); notify('Text selected. Use Copy on your device.') }
       break
     case 'save': withCurrentScore(saveVersion); return
+    case 'renameV': saveVersion(v); return
     case 'viewV': viewVersion(v); return
     case 'restore': restore(v); return
     case 'delJ': case 'delV': removeRow(a === 'delJ' ? 'jobs' : 'ver', v); return
