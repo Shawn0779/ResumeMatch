@@ -3,8 +3,7 @@ import type {ScanReport} from '../engine.mts'
 import type {tabSlider} from './tab-slider.mts'
 import {reviewViews, type ScoreProps} from './score-review.tsx'
 import {transferPairs} from '../bullet-review.mts'
-import {pipeline} from '../pipeline.mts'
-import {scheduleView, type ScheduleProps} from './schedule.tsx'
+import {scheduleView, type ScheduleProps, type ScheduleTools} from './schedule.tsx'
 import {wordLabel} from '../resume-text.mts'
 import {start, pairs, validate, rank, sharedGaps, limit, followUp, templates, totals,
   type Mode, type Entry, type Result, type Inputs, type LabCache, type Offer} from '../career.mts'
@@ -37,9 +36,9 @@ const fields: [keyof Offer,string][] = [['base','Annual base pay'],['bonus','Exp
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0})
 const choices = ['jobs','resumes'] as const
 
-export function createTools(React:typeof import('react'), claims:typeof import('../claims.mts')) {
+export function createTools(React:typeof import('react'), claims:typeof import('../claims.mts'), schedule:ScheduleTools) {
   const {useState,useRef,useEffect,useLayoutEffect} = React
-  const Schedule = scheduleView(React)
+  const Schedule = scheduleView(React,schedule)
   const {Modes,ScoreReview,SkillList} = reviewViews(React,claims)
 
   function Lab(props:ToolsProps) {
@@ -273,7 +272,7 @@ export function createTools(React:typeof import('react'), claims:typeof import('
   }
 
   function Follow({jobs,name,selected}:ToolsProps) {
-    const next = selected ? jobs.find(job=>job.id===selected && job.stage!=='Closed') : pipeline(jobs).follow[0]
+    const next = selected ? jobs.find(job=>job.id===selected && job.stage!=='Closed') : schedule.pipeline(jobs).follow[0]
     const active = jobs.filter(job=>job.stage!=='Closed')
     const first = next || (selected ? undefined : active[0])
     const [id,setId] = useState(first?.id ?? '')

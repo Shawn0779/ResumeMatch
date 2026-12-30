@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
+import * as schedule from './src/pipeline.mts'
 import * as React from 'react'
 import {mountFixture} from './scripts/react-fixture.mjs'
 import {flushSync} from 'react-dom'
@@ -103,7 +104,7 @@ test('cross-comparison highlights are based on reviewed hits and refer to origin
 test('the packaged score sheet supports keyboard-accessible controls, exact-line jumps and isolated corrections',async t=>{
   const source=JSON.parse(readFileSync('career-tools.json','utf8'))
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
-  const Career=createTools(React,claims)
+  const Career=createTools(React,claims,schedule)
   const {window}=new JSDOM('<html lang="en"><head><title>ResumeMatch</title></head><body><main><h1>Match Studio</h1><dialog open aria-labelledby="title"><h2 id="title">Score review</h2><div id="root"></div></dialog></main></body></html>',{runScripts:'outside-only',pretendToBeVisual:true})
   const root=window.document.getElementById('root')
   const ui=mountFixture(t,root)

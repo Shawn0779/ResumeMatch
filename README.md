@@ -51,6 +51,8 @@ The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile
 | **Versions → Rename** | Change a saved resume’s name without changing its contents or score. Expand the linked jobs to see where you used it. Deleting the version keeps those jobs and notes. |
 | **Versions and Job tracker** | Browse six entries at a time. Search covers every page and finds versions by linked job title or company. |
 | **Versions → Compare versions** | Compare two saves or a save and the current scan. See how edits change scores and skill coverage for the same job without restoring either version. |
+| **Job tracker → Sort jobs by** | Put the next follow-up, company name or highest score first. Search covers the job title, company, source, link, notes and linked resume name. Stage counts reflect your search. |
+| **Job tracker → Export CSV** | Download every matching job across all pages in the selected order. The spreadsheet includes titles, companies, stages, dates, scores, resume names and posting links. Notes, drafts and resume text stay out of the export. |
 | **Job tracker → Board** | Drag jobs between stages or use each card’s stage menu. Choose Add manually for roles without a public link. |
 | **Dashboard** | Check your interview rate, upcoming follow-ups and recent saved scans. Select a stage to see those jobs. |
 | **Interview prep → Practice** | Rehearse questions based on the job and your resume. Review feedback, practice follow-ups and add selected answers to your notes. |

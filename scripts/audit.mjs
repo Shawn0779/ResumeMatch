@@ -5,6 +5,7 @@ import {gzipSync} from 'node:zlib'
 import {JSDOM, VirtualConsole} from 'jsdom'
 import axe from 'axe-core'
 import * as claims from '../src/claims.mts'
+import * as schedule from '../src/pipeline.mts'
 import * as React from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 
@@ -154,6 +155,7 @@ try {
   await check('Add job','dialog[open] #entry')
   doc.querySelector('#jt').value='Product designer'
   doc.querySelector('#entry').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}))
+  await check('Job list with export','.jobView select')
   await click('[data-act="jobView"][data-value="board"]')
   await check('Job board','.lane .boardCard')
   await click('nav [data-value="history"]')
@@ -174,7 +176,7 @@ try {
   // and its rendered markup for the optional sheets.
   const source = JSON.parse(tools)
   const {createTools} = await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
-  const Career = createTools(React,claims)
+  const Career = createTools(React,claims,schedule)
   const sheet = doc.querySelector('dialog')
   for (const [mode,title] of [['lab','Match Lab'],['follow','Draft a follow-up'],['schedule','Follow-ups'],['offers','Compare offers']]) {
     const props = {mode,cache:{},versions:[],jobs:[],resume:'',job:'',name:''}

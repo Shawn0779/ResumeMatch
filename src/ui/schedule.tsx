@@ -1,4 +1,3 @@
-import {calendarDay,pipeline} from '../pipeline.mts'
 import type {Job} from '../workspace-data.mts'
 
 export type ScheduleProps = {
@@ -9,7 +8,9 @@ export type ScheduleProps = {
   change:(job:Job,next:string)=>Job[] | undefined
 }
 
-export function scheduleView(React:typeof import('react')) {
+export type ScheduleTools = Pick<typeof import('../pipeline.mts'), 'calendarDay' | 'pipeline'>
+
+export function scheduleView(React:typeof import('react'), {calendarDay,pipeline}:ScheduleTools) {
   return function Schedule({jobs:initial,today,formatDate,change}: ScheduleProps) {
     const [jobs,setJobs] = React.useState(initial)
     const [undo,setUndo] = React.useState<{job:Job; date:string}>()

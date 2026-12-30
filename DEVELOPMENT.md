@@ -78,6 +78,8 @@ Select the sun for Light, moon for Dark or display for System. The default is Sy
 
 Drop a job link on the Job tracker tab or paste one inside the tracker. A valid link saves automatically. Typing a URL and pressing Enter also works. Stage and date default to Saved and today. Edit is optional. Repeated links preserve notes and stage. Role and employer suggestions come from the URL or dropped title. The tracker never fetches a posting page. Opaque links remain usable with a source label or job ID.
 
+The tracker searches all records before applying the selected stage and ordering. List pagination limits rendering to six cards. The board groups the ordered results by stage, while CSV uses the full ordered selection across pages. Keep the export columns explicit. The download includes posting URLs and version names, and excludes notes, resume contents and account fields.
+
 ## Static hosting
 
 GitHub Pages and Cloudflare Pages share the same `index.html` build. The production account package adds the Google Search Console verification tag from `scripts/public-site.mjs`. Keep the tag in place after verification. A new hostname needs its own ownership check. Change the source under `src/` or `scripts/`, run `npm run verify` and commit regenerated changes to `index.html`, `pdf-reader.json`, `career-tools.json`, `sw.js`, `robots.txt` and `sitemap.xml`. Keep the sample at 71/100 with 8 of 12 skills, or update the README and illustrations if scoring changes intentionally.
@@ -123,7 +125,7 @@ The public entry fragments open the builder, a fresh scanner or a specific sampl
 | Draft comparison | `src/comparison.mts`, `src/resume-text.mts`, `src/ui/comparison.tsx` | Compare matching skills and changed lines, including repeated bullets, without altering either version |
 | Document handling | `src/documents.mts`, `src/word.mts`, `src/pdf.mts` | Read PDF, DOCX and TXT files locally, export Word documents and save JSON backups |
 | Accounts and saved data | `src/workspace-data.mts`, `src/device-accounts.mts`, `src/firebase-accounts.mts` | Validate saved workspaces, open encrypted device profiles and sync verified accounts |
-| Job links | `src/job-links.mts` | Normalize posting links and identify existing jobs without fetching the posting |
+| Job tracker | `src/job-links.mts`, `src/tracker.mts`, `src/pipeline.mts` | Identify postings locally, manage stages and reminders, search, sort and export filtered jobs |
 | Browser integration | `src/main.ts`, `src/report.ts`, `src/records.ts`, `src/actions.ts`, `src/account-ui.ts`, `src/motion.ts`, `src/appearance.mts`, `src/appearance-ui.ts`, `src/prompts.mts`, `src/server.mts` | Typed application state, scan lifecycle, commands, dialogs, storage, theming, motion and Worker backend |
 | Optional local analysis | `backend/app.py`, `backend/related.py` | FastAPI endpoint and phrase matching using the shared topics and additional synonyms |
 | Assembly | `src/browser.mts`, `scripts/app-code.mjs`, `scripts/assemble.mjs` | Bundle the browser modules and matching engine with esbuild, then embed them in the standalone and Worker editions |
