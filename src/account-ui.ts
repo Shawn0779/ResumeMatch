@@ -400,10 +400,10 @@ function securityPanel(): void {
   const storage = device ? 'Your name, jobs and versions are encrypted here. Clearing site data removes them.'
     : cloud ? 'Your name, jobs, versions and drafts sync with Firebase. Guest data stays separate.'
     : 'Your name, jobs and versions stay in this browser without encryption or sync.'
-  const access = device && u.expires ? btn('forgetDevice', 'Turn off automatic unlock', 'lock-keyhole', 'soft')
-    : password ? btn('resetSigned', 'Reset password', 'mail', 'soft')
-    : !u && !platform ? btn('signIn', 'Sign in or create account', 'user-round', 'soft') : ''
-  const title = device ? 'Device profile' : cloud ? 'Online account' : platform ? 'ChatGPT account' : 'Guest access'
+  const access = device && u.expires ? '<button class="link" data-act="forgetDevice" aria-label="Turn off automatic unlock">Turn off</button>'
+    : password ? btn('resetSigned', 'Reset password', null, 'link')
+    : !u && !platform ? btn('signIn', 'Sign in', null, 'link') : ''
+  const title = device ? (u.expires ? 'Automatic unlock' : 'Device profile') : cloud ? 'Online account' : platform ? 'ChatGPT account' : 'Guest access'
   const card = (i: string, heading: string, text: string, actions = '') =>
     '<section class="securityBlock"><h3>' + box(i) + heading + '</h3><p>' + h(text) + '</p>' + actions + '</section>'
   const backup = '<input type="file" id="backupFile" accept=".json,application/json" hidden>' +
@@ -412,9 +412,9 @@ function securityPanel(): void {
   modal('Security &amp; data', '<div class="securityGrid">' +
     card('shield-check', title, session, access + '<p role="status" id="securityStatus"></p>') +
     card('hard-drive', 'Saved data', storage) +
-    card('scan-line', 'Resume privacy', 'Scans and practice run on this device. Original files never sync.', btn('privacy', 'Read privacy details', null, 'link')) +
-    card('download', 'Back up and restore', 'The JSON file holds jobs, drafts and versions. Keep it private.', backup) +
-    '</div><div class="row securityNav">' + btn('profile', 'Settings', 'chevron-left', 'link') + btn('wipe', 'Clear workspace', 'trash-2', 'link red') + '</div>')
+    card('scan-line', 'Resume privacy', 'Scans and practice run here. Original files never sync.', btn('privacy', 'Details', null, 'link')) +
+    card('download', 'Backups', 'The JSON file holds jobs, drafts and versions. Keep it private.', backup) +
+    '</div><div class="tools end securityNav">' + btn('wipe', 'Clear workspace', 'trash-2', 'link red') + btn('close', 'Done', null, 'primary') + '</div>', false, 'security')
   const picker = $<HTMLInputElement>('#backupFile')!
   picker.onchange = async () => {
     const file = picker.files?.[0]

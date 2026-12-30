@@ -14,7 +14,7 @@ function about(key: 'privacy' | 'help' | 'learn' | 'profile' | 'licenses'): void
     licenses: ['Software credits', '<div class="pre">' + (key==='licenses' ? h(JSON.parse($('#credits')!.textContent!)) : '') + '</div>']
   }
   const [title, body] = content[key]
-  modal(title, body)
+  modal(title, body, false, key === 'profile' || key === 'help' ? key : undefined)
 }
 
 async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {

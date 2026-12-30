@@ -9,18 +9,18 @@
 .identityLine .iconbox{height:45px;width:45px;border-radius:50%}
 /* Fit account screens to the visible viewport without clipping zoomed text or alerts. */
 @media screen{
- html:has(#dialog[open] :is(.authForm,.securityGrid)){scrollbar-gutter:auto}
- #dialog[open]:has(.authForm,.securityGrid){
+ html:has(#dialog[open] #accountForm){scrollbar-gutter:auto}
+ #dialog[open]:has(#accountForm){
   --auth-gap:clamp(4px,5dvh - 28px,20px);
   inset:0 0 auto auto!important;height:100vh;height:100dvh;max-height:none;border-radius:0;
   padding-block:env(safe-area-inset-top) max(6px,env(safe-area-inset-bottom));
   display:flex;flex-direction:column;justify-content:safe center;overflow:auto
  }
- #dialog:has(.authForm,.securityGrid)>*{flex:none}
+ #dialog:has(#accountForm)>*{flex:none}
 }
 @media(max-height:700px){
- #dialog:has(.authForm)>.grab{display:none}
- #dialog:has(.authForm)>.row{top:0;margin-bottom:0}
+ #dialog:has(#accountForm)>.grab{display:none}
+ #dialog:has(#accountForm)>.row{top:0;margin-bottom:0}
  .authForm .authLine:has(#forgot){margin-top:0}
  .authForm .authLine:has(#forgot)+.secretField input{margin-top:0}
 }
@@ -88,51 +88,65 @@ dialog .authForm>*{margin-top:0}
 .accountSummary,.securityBlock{border-radius:16px;background:var(--inset);padding:16px;overflow-wrap:anywhere}
 .accountSummary .iconbox{color:var(--blue);background:var(--surface)}
 .summaryFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.9rem;font-weight:550;border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
-/* Security is a full-screen destination. Backup review and confirmations stay in sheets. */
+/* Use the same anchored sheet, handle and dimmed backdrop as Appearance. */
+dialog .sheetBack{color:var(--blue)}
+dialog:has(.sheetBack)>.row .round{width:44px;height:44px}
 #dialog:has(.securityGrid){
- width:100%;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
- scroll-padding-top:8px
+ max-height:calc(100dvh - max(32px,env(safe-area-inset-bottom) + 16px));
+ padding-bottom:18px;border-radius:28px
 }
-#dialog:has(.securityGrid)>.grab,#securityStatus:empty{display:none}
-#dialog:has(.securityGrid)>:is(.row,.securityGrid){width:min(100%,960px);margin:0 auto}
-#dialog:has(.securityGrid)>.grab+.row{padding-inline:0;background:none;backdrop-filter:none;position:static}
-.securityGrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2dvh,20px)}
-.securityGrid .securityBlock{display:flex;flex-direction:column;align-items:start;min-width:0;padding:clamp(16px,3dvh,32px)}
-.securityGrid h3{margin:0;display:flex;align-items:center;gap:10px}
-.securityGrid p{margin:10px 0 auto;padding-bottom:14px;line-height:1.4}
-.securityGrid button,.securityNav button{min-height:44px;max-width:100%}
-#dialog:has(.securityGrid) .round{width:44px;height:44px}
-.backupActions{display:flex;gap:8px;width:100%}
+.securityGrid{display:grid;gap:8px}
+.securityGrid .securityBlock{
+ display:grid;align-items:center;grid-template-columns:1fr auto;column-gap:6px;
+ padding:6px 14px 12px;min-width:0
+}
+.securityGrid h3{margin:0;display:flex;align-items:center;gap:8px;font-size:1rem;min-height:36px}
+.securityGrid .iconbox{width:auto;height:auto;background:none;box-shadow:none}
+.securityGrid p{grid-column:1/-1;margin-top:0;font-size:.92rem;line-height:1.38}
+#securityStatus:empty{display:none}
+.securityGrid .link{grid-area:1/2;min-width:44px}
+.securityGrid button,.securityNav button{min-height:44px}
+.backupActions{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
 .backupActions button{flex:1;padding:6px;min-width:0}
-@media(min-width:840px) and (min-height:620px){
- #dialog:has(.securityGrid) #dlgTitle{font-size:2rem;letter-spacing:-.035em}
- #dialog:has(.securityGrid)>.row{padding-block:18px}
+@media(max-width:680px){
+ html:has(#dialog[open] .securityGrid){scrollbar-gutter:auto}
+ #dialog:has(.securityGrid){
+  width:min(472px,100% - 16px);right:0;margin-inline:auto;bottom:max(8px,env(safe-area-inset-bottom));
+  max-height:calc(100dvh - 16px - env(safe-area-inset-bottom));padding-inline:14px
+ }
 }
-@media(max-width:719px),(max-height:619px){
- .securityGrid{gap:clamp(6px,3dvh - 14px,14px)}
- .securityGrid .securityBlock{padding:clamp(8px,4dvh - 19px,18px) 12px}
- .securityGrid h3{font-size:1rem;gap:7px}
- .securityGrid .iconbox{width:auto;height:auto;background:none}
- .securityGrid p{margin-top:3px;font-size:.9rem;padding-bottom:4px}
- .backupActions .i{display:none}
-}
-@media(max-width:519px){
- .securityGrid{grid-template-columns:1fr}
-}
-@media(max-width:359px),(min-width:520px) and (max-width:839px){
+@media(max-width:419px),(min-width:520px) and (max-height:595px){
  .backupActions span span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
-@media(max-height:619px){
- .securityGrid .securityBlock{padding:5px 10px}
- .securityGrid p{margin-top:2px;line-height:1.28;padding-bottom:2px}
- .securityGrid .soft{padding:5px 8px}
- #dialog:has(.securityGrid)>.grab+.row{padding-block:2px}
+@media(max-width:419px){
+ dialog:has(.sheetBack)>.row{gap:6px}
+ dialog:has(.sheetBack) #dlgTitle{font-size:1.16rem;letter-spacing:-.035em}
 }
-@media(max-height:359px){
- .securityGrid .securityBlock{padding-block:4px}
- .securityGrid h3{line-height:1.2}
- .securityGrid p{margin-top:0;line-height:1.2;padding-bottom:0}
- .securityGrid .iconbox svg{height:18px}
+@media(max-height:699px){
+ #dialog:has(.securityGrid){padding-bottom:10px}
+ #dialog:has(.securityGrid)>.grab{height:26px}
+ #dialog:has(.securityGrid)>.grab+.row{top:26px;margin-bottom:0}
+ .securityGrid{gap:5px}
+ .securityGrid .securityBlock{padding:0 10px 6px}
+ .securityGrid h3{min-height:30px}
+ .securityGrid p{font-size:.9rem;line-height:1.25}
+ .backupActions,dialog .securityNav{margin-top:7px}
+}
+@media(min-width:520px) and (max-height:595px){
+ #dialog:has(.securityGrid){width:min(720px,100% - 24px);padding-inline:14px}
+ .securityGrid{grid-template-columns:1fr 1fr}
+}
+@media(min-width:520px) and (max-height:415px){
+ .backupActions{grid-area:1/2;margin-top:0;gap:4px}
+ .backupActions .btn{flex:auto;padding:4px 8px}
+ .backupActions svg,.securityGrid .iconbox{display:none}
+ .securityGrid p{font-size:.875rem}
+ #dialog:has(.securityGrid){padding-bottom:6px}
+}
+@media(min-width:520px) and (max-height:359px){
+ #dialog:has(.securityGrid)>.grab{position:absolute;inset:0 32%;height:24px;z-index:2;background:none;backdrop-filter:none}
+ #dialog:has(.securityGrid)>.grab+.row{top:0}
+ .securityGrid .securityBlock{padding:0 8px 4px}
 }
 .authForm .passHelp:not(:empty),.authForm #capsNotice,.authForm #rememberHint{font-size:.86rem;margin-top:7px;line-height:1.45}
 .authForm .passHelp.met{color:var(--good)}
