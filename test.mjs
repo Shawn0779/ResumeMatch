@@ -644,7 +644,15 @@ test('settings are free for guests and security controls respect the active sign
  assert.doesNotMatch(ui.dialog.innerHTML,/Clear workspace|premium|plans|upgrade|Pro preview/i)
  await ui.action('security')
  assert.match(ui.dialog.innerHTML,/Guest access/)
+ const panel=JSDOM.fragment(ui.dialog.innerHTML)
+ assert.deepEqual([...panel.querySelectorAll('.securityGrid h3')].map(h=>h.textContent),
+  ['Guest access','Saved data','Resume privacy','Back up and restore'])
+ assert.deepEqual([...panel.querySelectorAll('.backupActions button')].map(b=>b.dataset.act),['backup','restoreBackup'])
+ assert.ok(panel.querySelector('.securityNav [data-act="wipe"]'))
  assert.doesNotMatch(ui.dialog.innerHTML,/Turn off automatic unlock|Reset password/)
+ await ui.action('profile')
+ assert.doesNotMatch(ui.dialog.innerHTML,/securityGrid/)
+ assert.match(ui.dialog.innerHTML,/Security &amp; data/)
  const user={id:'private',kind:'device',expires:Date.now()+600000,initial:{jobs:[],ver:[]},logout:async()=>{}}
  ui.startWorkspace(user)
  let forgotten=''
