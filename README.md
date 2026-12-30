@@ -48,6 +48,8 @@ The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile
 | **Match Studio → Before you apply** | Check the latest draft for contact details, placeholders and company names. Jump to the text that needs an edit. |
 | **Before you apply or Versions → Download ZIP** | Download two Word files together, your resume and cover letter. The checklist uses your latest work. In a saved version, choose the saved draft or original resume when both exist. |
 | **Resume review → Live changes** | Edit alongside the original and see score changes, revised lines and skills gained or lost. |
+| **Versions → Rename** | Change a saved resume’s name without changing its contents or score. Expand the linked jobs to see where you used it. Deleting the version keeps those jobs and notes. |
+| **Versions and Job tracker** | Browse six entries at a time. Search covers every page and finds versions by linked job title or company. |
 | **Versions → Compare versions** | Compare two saves or a save and the current scan. See how edits change scores and skill coverage for the same job without restoring either version. |
 | **Job tracker → Board** | Drag jobs between stages or use each card’s stage menu. Choose Add manually for roles without a public link. |
 | **Dashboard** | Check your interview rate, upcoming follow-ups and recent saved scans. Select a stage to see those jobs. |

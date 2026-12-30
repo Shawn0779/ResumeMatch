@@ -1,3 +1,4 @@
+import {appCode} from './scripts/app-code.mjs'
 import {test} from 'node:test'
 import {JSDOM} from 'jsdom'
 import {resolveObjectURL} from 'node:buffer'
@@ -12,8 +13,11 @@ const read=f=>readFileSync(f,'utf8')
 const html=read('standalone/ResumeMatch.html')
 const dom = new JSDOM(html)
 const src=dom.window.document.querySelector('script:not([id])').textContent
-const [r,j]=['demoResume','demoJob'].map(k=>src.split(new RegExp('(?:const |,)'+k+'\\s*=\\s*`'))[1].split('`')[0])
+const [r,j]=['demoResume','demoJob'].map(k=>read('src/main.ts').split(new RegExp('(?:const |,)'+k+'\\s*=\\s*`'))[1].split('`')[0])
 const report=scan(r,j)
+const productionCode=appCode().replace(/<\/script/gi,'<\\/script')
+assert.ok(src.includes(productionCode))
+let fixtureCode
 function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  const location=localPython?{protocol:'http:',hostname:'127.0.0.1'}:{protocol:'file:'}
  let callback,time=0;const next=dt=>{time+=dt;const f=callback;callback=null;f?.(time)}
@@ -48,7 +52,7 @@ function runInFixture(reduce=true,localPython=false,clipboard=undefined){
  const window={document,location,scrollTo(){},addEventListener(name,handler){events['window-'+name]=handler}}
  const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)}
  const inject=';globalThis.__rmtest={s,main,dialog,changeFollowUp,go,sample,accountState,startWorkspace,showAccount,profilePanel,leaveWorkspace,refreshWorkspace,logoutAccount,queueWorkspace,previewBackup,saveRestoredRecords,validFirebaseConfig,appearanceDialog,savePosting,chooseTab,action,draft,entry,readData,storeData,restore,sheet,closeSheet,settle,parseFile:file=>Documents.parseFile(file),about,polishText,draftSections,prepared};'
- const code=src.replace(/\}\)\(\);\s*$/,()=>inject+'})();')
+ const code=fixtureCode??=src.replace(productionCode,()=>appCode(inject))
  Function('DOMParser','navigator','document','window','location','matchMedia','innerWidth','localStorage','setTimeout','clearTimeout','requestAnimationFrame','performance',code)(dom.window.DOMParser,{clipboard},document,window,location,()=>({matches:reduce,addEventListener(){}}),1100,storage,()=>{},()=>{},f=>{callback=f;return 1},{now:()=>time})
  const result=globalThis.__rmtest;result.downloads=downloads;result.storage=data;result.nodes=nodes;result.events=events;result.frame=next;delete globalThis.__rmtest
  return result
@@ -497,6 +501,10 @@ test('Remember this scan is opt-in, flushes draft edits on sign-out, and reopens
  assert.equal(data.ver.length,1)
  const savedId=data.ver[0].id
  assert.equal(data.ver[0].remember,true)
+ ui.go('history')
+ await ui.action('renameV',savedId)
+ submitVersion(ui,'Working copy')
+ ui.go('studio')
  await ui.action('tool','rewrite')
  fillField(ui,'#draft','My remembered revision')
  await ui.logoutAccount()
@@ -505,6 +513,7 @@ test('Remember this scan is opt-in, flushes draft edits on sign-out, and reopens
  login()
  assert.equal(ui.s.page,'studio');assert.equal(ui.s.tool,'rewrite')
  assert.equal(ui.s.rememberId,savedId)
+ assert.equal(ui.s.ver[0].name,'Working copy')
  assert.equal(ui.s.drafts.rewrite.text,'My remembered revision')
  ui.sample();await ui.action('tool','rewrite')
  assert.equal(ui.s.rememberId,'')
@@ -1386,6 +1395,97 @@ test('job search and stages work together without altering saved records',async(
  assert.deepEqual(ui.s.jobs,jobs)
 })
 
+test('renaming a saved version preserves its snapshot, and deleting it keeps jobs and notes',async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ await ui.action('save')
+ submitVersion(ui,'Original')
+ const original=structuredClone(ui.s.ver[0])
+ await ui.action('trackNoLink')
+ const job={...ui.s.jobs[0],notes:'Private note'}
+ assert.equal(job.ver,original.id)
+ const other={...job,id:'other',ver:'another',title:'Other application'}
+ ui.storeData('jobs',[job,other])
+ ui.go('history')
+ const links=ui.main.querySelector('.saved details')
+ assert.equal(links.querySelector('summary').textContent,'1 linked job')
+ assert.ok(links.textContent.includes(job.title))
+ assert.doesNotMatch(links.textContent,/Private note|Other application/)
+ await ui.action('renameV',original.id)
+ const input=ui.nodes.get('#dialogBody').querySelector('#versionName')
+ assert.equal(input.value,'Original')
+ submitVersion(ui,'   ')
+ assert.ok(ui.dialog.open)
+ submitVersion(ui,'  Design <team>  ')
+ assert.equal(ui.dialog.open,false)
+ assert.equal(ui.main.querySelector('.saved h3').textContent,'Design <team>')
+ ui.readData()
+ assert.deepEqual(ui.s.ver,[{...original,name:'Design <team>'}])
+ assert.deepEqual(ui.s.jobs,[job,other])
+ await ui.action('delV',original.id)
+ ui.nodes.get('#dialog [data-act="yes"]').onclick()
+ ui.readData()
+ assert.equal(ui.s.ver.length,0)
+ assert.ok(!ui.s.pref)
+ assert.deepEqual(ui.s.jobs,[{...job,ver:''},other])
+})
+
+test('a stale version window does not replace edits saved in another window',async()=>{
+ const ui=runInFixture()
+ ui.sample()
+ await ui.action('save')
+ submitVersion(ui,'First')
+ const version=ui.s.ver[0]
+ ui.go('history')
+ await ui.action('renameV',version.id)
+ const slot='rm3:'+ui.s.owner+':ver'
+ const newer=JSON.stringify([{...version,name:'From another window'}])
+ ui.storage.set(slot,newer)
+ submitVersion(ui,'Stale edit')
+ const body=ui.nodes.get('#dialogBody')
+ await rendered(body,()=>body.querySelector('[role=alert]')?.textContent.includes('Another window'))
+ assert.equal(ui.storage.get(slot),newer)
+ assert.equal(ui.s.ver[0].name,'First')
+ assert.ok(ui.dialog.open)
+})
+
+test('large lists limit mounted cards, search all pages, and leave the full board available',async()=>{
+ const ui=runInFixture()
+ ui.s.ver=Array.from({length:100},(_,i)=>({id:'v'+i,name:'Resume '+i,r,j,drafts:{},details:{},date:'2026-06-01'}))
+ ui.s.jobs=ui.s.ver.map(({id,date},i)=>({id:'j'+i,title:'Role '+i,company:'Team '+i,stage:i%2?'Saved':'Applied',date,ver:id}))
+ for(const [page,card,selector,label] of [['history','.saved','#findVersion','Resume'],['jobs','.record','#find','Role']]){
+  ui.go(page)
+  const count=()=>ui.main.querySelectorAll(card).length
+  const heading=()=>ui.main.querySelector(card+' h3')?.textContent
+  const button=which=>ui.main.querySelector('.recordPages button:'+which+'-child')
+  assert.equal(count(),6)
+  assert.equal(button('first').disabled,true)
+  button('last').click()
+  await rendered(ui.main,()=>heading()===label+' 6')
+  assert.match(ui.main.textContent,/7–12 of 100/)
+  button('first').click()
+  await rendered(ui.main,()=>heading()===label+' 0')
+  button('last').click()
+  await rendered(ui.main,()=>heading()===label+' 6')
+  const field=ui.main.querySelector(selector)
+  searchInFixture(field,'Team 9')
+  await rendered(ui.main,()=>heading()===label+' 9')
+  assert.match(ui.main.textContent,/1–6 of 11/)
+  button('last').click()
+  await rendered(ui.main,()=>count()===5)
+  assert.equal(button('last').disabled,true)
+  searchInFixture(field,'Role 99')
+  await rendered(ui.main,()=>count()===1 && heading()===label+' 99')
+  assert.equal(ui.main.querySelector('.recordPages'),null)
+  searchInFixture(field,'')
+  await rendered(ui.main,()=>count()===6 && heading()===label+' 0')
+ }
+ await ui.action('filter','Applied')
+ assert.match(ui.main.textContent,/1–6 of 50/)
+ await ui.action('jobView','board')
+ assert.equal(ui.main.querySelectorAll('.boardCard').length,100)
+})
+
 test('saved versions search by label, company and role and a new snapshot appears immediately',async()=>{
  const ui=runInFixture()
  ui.sample()
@@ -2052,6 +2152,10 @@ test('closing a follow-up preserves the application and a stale undo cannot over
  ui.readData()
  assert.deepEqual(ui.s.jobs,[done,closed])
  ui.go('jobs')
+ assert.doesNotMatch(ui.main.querySelector('[data-record="b"]').textContent,/Follow up/)
+ ui.s.board=true
+ ui.go('jobs')
+ assert.doesNotMatch(ui.main.querySelector('[data-record="b"]').textContent,/Follow up/)
  ui.storage.set=()=>{throw Error('quota')}
  assert.equal(ui.changeFollowUp(ui.s.jobs[0],job.next),undefined)
  assert.equal(ui.s.jobs[0].next,'')

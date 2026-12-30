@@ -6,13 +6,22 @@ const today = () => {
 const fmt = (d: string) =>
   new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})
 
-function saveVersion(): void {
+function saveVersion(id?: string): void {
+  const version = s.ver.find(row => row.id === id)
+  if (id && !version) return
   const title = [s.details.title, s.details.company].filter(Boolean).join(' · ') || s.file || 'Resume'
   const suffix = ' · v' + (s.ver.length + 1)
-  modal('Save a version', slot => pageView.saveVersion(slot, {
-    name: title.slice(0, 160 - suffix.length) + suffix,
+  modal(version ? 'Rename version' : 'Save a version', slot => pageView.saveVersion(slot, {
+    name: version?.name ?? title.slice(0, 160 - suffix.length) + suffix,
+    rename: !!version,
     location: accountLocation(),
-    onSave: storeVersion
+    onSave: version ? name => {
+      const error = changeVersion(version, name)
+      if (error) return error
+      dialog.close()
+      bindRecords()
+      notify(storedNotice('Version renamed.'))
+    } : storeVersion
   }));
   ($('#versionName') as HTMLInputElement | null)?.select()
 }
@@ -65,7 +74,7 @@ function bindRecords(): void {
     return
   }
   if (s.page === 'history') {
-    pageView.versions({...shared, location: accountLocation(), hasScan: !!s.report})
+    pageView.versions({...shared, jobs: s.jobs, location: accountLocation(), hasScan: !!s.report})
     return
   }
   pageView.jobs({
@@ -244,19 +253,38 @@ function entry(id: string, fromReport = false): void {
   }
 }
 
+// Keep the job history, including the score at the time of application.
+function changeVersion(version: SavedVersion, name?: string): string | undefined {
+  if (!s.ver.includes(version)) return accountError(Error('conflict'))
+  const ver = name ? s.ver.map(row => row === version ? {...row, name} : row)
+    : s.ver.filter(row => row !== version)
+  const jobs = name ? s.jobs : s.jobs.map(job => job.ver === version.id ? {...job, ver: ''} : job)
+  if (!accountState.user) {
+    try { Backups.saveGuestRestore(localStorage, s.owner, s, {ver, jobs}) }
+    catch (e) { return accountError(e) }
+  }
+  Object.assign(s, {ver, jobs})
+  if (!name) {
+    if (s.pref === version.id) s.pref = ''
+    if (s.rememberId === version.id) s.rememberId = ''
+  }
+  if (accountState.user) queueWorkspace()
+}
+
 function removeRow(key: 'jobs' | 'ver', id: string): void {
-  const version = key === 'ver'
+  const version = key === 'ver' && s.ver.find(row => row.id === id)
+  if (key === 'ver' && !version) return
   confirmBox(
     version ? 'Delete saved version?' : 'Delete this job?',
-    'This removes the saved ' + (version ? 'version and its drafts' : 'job and notes') + ' saved ' + accountLocation() + '.',
+    version ? 'This removes the version and its drafts ' + accountLocation() + '. Linked jobs and notes will stay in the tracker.'
+      : 'This removes the job and notes saved ' + accountLocation() + '.',
     () => {
-      const ok = key === 'ver'
-        ? storeData('ver', s.ver.filter(v => v.id !== id))
-        : storeData('jobs', s.jobs.filter(v => v.id !== id))
-      if (ok) {
-        go(s.page, false)
-        notify(storedNotice('Deleted.'))
-      }
+      if (version) {
+        const error = changeVersion(version)
+        if (error) { notify(error); return }
+      } else if (!storeData('jobs', s.jobs.filter(v => v.id !== id))) return
+      bindRecords()
+      notify(storedNotice('Deleted.'))
     },
     'Delete'
   )

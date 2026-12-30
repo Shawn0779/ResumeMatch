@@ -201,9 +201,10 @@ function toggleRemember(): void {
   go(s.page, false)
 }
 function saveDraftChanges(): void {
-  if (!rememberedScan() || !s.report) return
+  const current = rememberedScan()
+  if (!current || !s.report) return
   const account = accountState.user!
-  s.ver = [snapshotScan(s.rememberId), ...s.ver.filter(v => v.id !== s.rememberId)]
+  s.ver = [{...snapshotScan(s.rememberId), name: current.name}, ...s.ver.filter(v => v.id !== s.rememberId)]
   clearTimeout(account.timer)
   account.scheduled = true
   account.timer = setTimeout(() => { if (account === accountState.user) queueWorkspace() }, 650)
