@@ -1,9 +1,10 @@
 import {useState} from 'react'
 import {applicationChecks, type Application, type Check} from '../readiness.mts'
+import {ApplicationDownload, type DownloadPair} from './application-download.tsx'
 import {Action, Icon} from './shared.tsx'
 
-type Props = Application & {onEdit:(item:Check)=>void; onCompany:(name:string)=>void}
-export function Readiness({onEdit,onCompany,...inputs}: Props) {
+type Props = Application & {onDownload: DownloadPair; onEdit:(item:Check)=>void; onCompany:(name:string)=>void}
+export function Readiness({onEdit,onCompany,onDownload,...inputs}: Props) {
   const [company,setCompany] = useState(inputs.company)
   const [editing,setEditing] = useState(false)
   const items = applicationChecks({...inputs,company})
@@ -36,6 +37,7 @@ export function Readiness({onEdit,onCompany,...inputs}: Props) {
       </form>}
     </li>)}</ul>
     <small>These checks run on your device. Review names, dates and claims yourself before sending.</small>
+    <ApplicationDownload resume={inputs.resume} letter={inputs.letter} onDownload={onDownload}/>
     <div className="tools end"><Action action="close" variant="primary">Done</Action></div>
   </div>
 }

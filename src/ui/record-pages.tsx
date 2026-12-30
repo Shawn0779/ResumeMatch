@@ -107,6 +107,7 @@ function PostingEntry({onSave, children}: {onSave: SaveLink; children?: ReactNod
   if (!children) return form
   return <div className="page tracker" {...drop}>
     <Header title="Job tracker" description="Save a link or add the details yourself.">
+      <Action action="schedule" variant="btn" icon="calendar-clock">Follow-ups</Action>
       <Action action="manualJob" variant="btn" icon="plus">Add manually</Action>
     </Header>
     {form}

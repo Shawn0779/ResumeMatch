@@ -455,16 +455,19 @@ function showAccount(mode: 'login' | 'create' | 'reset' = 'login', prefill = '',
   const create = mode === 'create'
   const reset = mode === 'reset'
   const title = reset ? 'Reset your password' : create ? (local ? 'Create a device profile' : 'Create your account') : (local ? 'Sign in on this device' : 'Welcome back')
-  const caption = reset ? 'Enter your account email to get a password reset link.' : local ? 'Your jobs, saved resumes and drafts stay encrypted in this browser.' : 'Access your saved resumes, drafts and jobs across devices.'
+  const caption = reset ? 'Enter your email for a reset link. Use the latest one.'
+    : local ? (create ? 'Your profile is encrypted here. If you lose your password or clear browser data, you can’t recover it.' : 'Encrypted in this browser. Device passwords can’t be reset.')
+    : create ? 'We’ll email a verification link.'
+    : 'Sync jobs and resumes. Guest data stays separate.'
   const actionLabel = reset ? 'Send reset link' : create ? (local ? 'Create device profile' : 'Create account') : 'Sign in'
   const switchMode = reset ? 'Back to sign in' : create ? 'Sign in' : local ? 'Create device profile' : 'Create account'
   const alternate = local ? accountState.cloud ? 'Use an online account' : '' : reset ? '' : 'Use a device profile'
-  const note = reset ? 'Only use the latest reset email. You can close this window after requesting a link.' : local ? (create ? 'If you lose the password or clear browser data, this profile cannot be recovered.' : 'Use the password you created in this browser. Device profiles have no password reset.') : create ? 'We’ll send a verification link to your email.' : 'Your profile name, saved jobs and versions sync across devices. Guest data stays separate.'
   const googleInfo = local && !accountState.cloud ? (accountState.problem || 'Google sign-in and sync need the connected website.') : ''
   const markup = `<form id="accountForm" class="authForm" method="dialog" autocomplete="on">
  <p class="authCaption">${caption}</p>
  ${reset || local ? '' : `<button class="googleBtn" id="googleBtn" type="button">${googleMark}Sign in with Google</button>
  <div class="authDivider"><span>or use email</span></div>`}
+ <div class="authFields">
  <label for="authEmail">Email address</label>
  <input id="authEmail" name="email" class="input" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com" autocapitalize="none" spellcheck="false" value="${h(prefill)}">
  ${reset ? '' : `<div class="authLine"><label for="authPass">Password</label>${!create && !local ? '<button type="button" class="link" id="forgot">Forgot password?</button>' : ''}</div>
@@ -473,12 +476,12 @@ function showAccount(mode: 'login' | 'create' | 'reset' = 'login', prefill = '',
  <small class="passHelp" id="passwordHint" aria-live="polite"></small>
  <small id="capsNotice" role="status" hidden>Caps Lock is on</small>
  <label class="stayIn"><input id="rememberAccount" type="checkbox">${local ? 'Remember me here for 30 days' : 'Stay signed in on this device'}</label>
- <small id="rememberHint" hidden>Only use this on a private device. Anyone with browser access could open your saved work.</small>`}
+ <small id="rememberHint" hidden>Use only on a private device.</small>`}
  <div class="authMessage" role="status" id="authMessage">${h(message)}</div>
  <button type="button" class="link" id="resendMail" hidden>Resend verification email</button>
  <button class="primary authSubmit" id="submitAuth" type="submit">${actionLabel}</button>
- <div class="authSwitch">${reset ? '' : create ? 'Already have one?' : 'New to ResumeMatch?'} <button class="link" id="switchAuth" type="button">${switchMode}</button></div>
- <div class="authNote">${icon(local ? 'hard-drive' : 'lock-keyhole', 16)}<small>${note}</small></div>
+ </div>
+ <div class="authSwitch">${reset ? '' : create ? 'Already have one?' : 'New here?'} <button class="link" id="switchAuth" type="button">${switchMode}</button></div>
  ${googleInfo ? '<small id="googleHint">' + h(googleInfo) + '</small>' : ''}
  <div class="authBottom">${alternate ? '<button class="link" id="useOtherMode" type="button">' + alternate + '</button>' : ''}${btn('close', 'Continue as guest', null, 'link')}</div>
  </form>`
@@ -499,7 +502,7 @@ function showAccount(mode: 'login' | 'create' | 'reset' = 'login', prefill = '',
     pass.setAttribute('aria-describedby', 'passwordHint capsNotice')
     const advice = () => {
       const left = 12 - pass.value.length
-      hint.textContent = !create ? '' : !pass.value ? 'Use a unique passphrase of at least 12 characters.' : left > 0 ? left + ' more character' + (left === 1 ? '' : 's') + ' needed.' : 'Minimum length met.'
+      hint.textContent = !create ? '' : !pass.value ? 'Use 12 or more characters.' : left > 0 ? left + ' more character' + (left === 1 ? '' : 's') + ' needed.' : 'Minimum length met.'
       hint.classList.toggle('met', create && left <= 0)
     }
     pass.oninput = advice; advice()

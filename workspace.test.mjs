@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-import {pipeline,moveJob} from './src/pipeline.mts'
+import {pipeline,moveJob,calendarDay} from './src/pipeline.mts'
 import {readBackup} from './src/backup.mts'
 import {composeResume,layouts} from './src/builder.mts'
 import {interviewPrompts,followUp} from './src/interview.mts'
@@ -28,7 +28,7 @@ test('closed applications preserve interview history in backups and can be corre
 })
 test('follow-ups sort by date without moving saved records or including closed ones',()=>{
   const earlier={...job,id:'b',next:'2026-03-02'}
-  const jobs=[job,earlier,{...job,stage:'Closed'},{...job,next:'invalid'}]
+  const jobs=[job,earlier,{...job,stage:'Closed'},{...job,next:'invalid'},{...job,next:'2026-02-29'}]
   assert.deepEqual(pipeline(jobs).follow,[earlier,job])
   assert.equal(jobs[0],job)
 })
@@ -98,4 +98,13 @@ test('offline shell caches only public files and ignores account and unrelated r
   assert.equal(get(scope,'GET','cors'),undefined)
   assert.equal(get('https://example.com/'),undefined)
   assert.equal(get('https://other.example/ResumeMatch/'),undefined)
+})
+
+test('follow-up dates keep local day boundaries and reject invalid dates',()=>{
+  assert.equal(calendarDay('2026-02-29'),'')
+  assert.equal(calendarDay('2028-02-29',1),'2028-03-01')
+  assert.equal(calendarDay('2026-12-31',1),'2027-01-01')
+  assert.equal(calendarDay('2026-03-08',1),'2026-03-09')
+  assert.equal(calendarDay('2026-11-01',1),'2026-11-02')
+  assert.equal(calendarDay('2026-12-31T00:00:00'),'')
 })

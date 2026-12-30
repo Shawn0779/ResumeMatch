@@ -107,14 +107,14 @@ function crc32(bytes: Uint8Array) {
   return ~crc
 }
 
-function storeZip(parts: [name: string, xml: string][]) {
+function storeZip(parts: [name: string, content: string | Uint8Array][]) {
   const u16 = (n: number) => [n & 255, (n >>> 8) & 255]
   const u32 = (n: number) => [...u16(n), ...u16(n >>> 16)]
   const chunks: Uint8Array[] = []
   const directory: number[] = []
   let offset = 0
-  for (const [filename, xml] of parts) {
-    const bytes = encoder.encode(xml)
+  for (const [filename, content] of parts) {
+    const bytes = typeof content === 'string' ? encoder.encode(content) : content
     const name = encoder.encode(filename)
     const fields = [
       ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(33), ...u32(crc32(bytes)),
@@ -174,4 +174,9 @@ export function docx(text: string, style?: Appearance) {
     paragraphs.join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>' +
     '<w:pgMar w:top="1100" w:right="1260" w:bottom="1100" w:left="1260"/></w:sectPr></w:body></w:document>'
   return storeZip([['[Content_Types].xml', contentTypes], ['_rels/.rels', relationships], [documentName, document]])
+}
+
+// Fixed file names and two text arguments keep private workspace data out.
+export function applicationZip(resume: string, letter: string, style?: Appearance) {
+  return storeZip([['Resume.docx', docx(resume,style)], ['Cover Letter.docx', docx(letter)]])
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {JSDOM} from 'jsdom'
 import * as React from 'react'
-import {createRoot} from 'react-dom/client'
+import {mountFixture} from './scripts/react-fixture.mjs'
 import {flushSync} from 'react-dom'
 import axe from 'axe-core'
 import {scan,claims} from './src/engine.mts'
@@ -105,15 +105,8 @@ test('the packaged score sheet supports keyboard-accessible controls, exact-line
   const {createTools}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
   const Career=createTools(React,claims)
   const {window}=new JSDOM('<html lang="en"><head><title>ResumeMatch</title></head><body><main><h1>Match Studio</h1><dialog open aria-labelledby="title"><h2 id="title">Score review</h2><div id="root"></div></dialog></main></body></html>',{runScripts:'outside-only',pretendToBeVisual:true})
-  globalThis.window=window
   const root=window.document.getElementById('root')
-  const ui=createRoot(root)
-  t.after(async()=>{
-    ui.unmount()
-    await new Promise(setImmediate)
-    window.close()
-    delete globalThis.window
-  })
+  const ui=mountFixture(t,root)
   const jumps=[]
   const report=scan(cv,posting)
   const props={mode:'score',kind:'match',resume:cv,job:posting,report,locate:i=>jumps.push(i),slider:()=>({sync(){},dispose(){}})}

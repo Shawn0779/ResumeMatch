@@ -4,18 +4,20 @@ import type {tabSlider} from './tab-slider.mts'
 import {reviewViews, type ScoreProps} from './score-review.tsx'
 import {transferPairs} from '../bullet-review.mts'
 import {pipeline} from '../pipeline.mts'
+import {scheduleView, type ScheduleProps} from './schedule.tsx'
 import {wordLabel} from '../resume-text.mts'
 import {start, pairs, validate, rank, sharedGaps, limit, followUp, templates, totals,
   type Mode, type Entry, type Result, type Inputs, type LabCache, type Offer} from '../career.mts'
 
 declare const CAREER_CSS:string
-export type CareerProps = ToolsProps | ScoreProps
+export type CareerProps = ToolsProps | ScoreProps | ScheduleProps
 type ToolsProps = {
   mode:'lab'|'follow'|'offers'
   cache:LabCache
   versions:Version[]
   jobs:Job[]
   name:string
+  selected?:string
   resume:string
   job:string
   sample:boolean
@@ -37,6 +39,7 @@ const choices = ['jobs','resumes'] as const
 
 export function createTools(React:typeof import('react'), claims:typeof import('../claims.mts')) {
   const {useState,useRef,useEffect,useLayoutEffect} = React
+  const Schedule = scheduleView(React)
   const {Modes,ScoreReview,SkillList} = reviewViews(React,claims)
 
   function Lab(props:ToolsProps) {
@@ -269,10 +272,10 @@ export function createTools(React:typeof import('react'), claims:typeof import('
     return <div className="labText" tabIndex={0}>{parts.map((part,i)=>i%2 ? <mark key={i}>{part}</mark> : part)}</div>
   }
 
-  function Follow({jobs,name}:ToolsProps) {
-    const next = pipeline(jobs).follow[0]
+  function Follow({jobs,name,selected}:ToolsProps) {
+    const next = selected ? jobs.find(job=>job.id===selected && job.stage!=='Closed') : pipeline(jobs).follow[0]
     const active = jobs.filter(job=>job.stage!=='Closed')
-    const first = next || active[0]
+    const first = next || (selected ? undefined : active[0])
     const [id,setId] = useState(first?.id ?? '')
     const [kind,setKind] = useState(first?.stage==='Interview' ? 1 : first?.stage==='Offer' ? 2 : 0)
     const [draft,setDraft] = useState<string>()
@@ -305,7 +308,7 @@ export function createTools(React:typeof import('react'), claims:typeof import('
       {pending && <div className="tools"><p>Replace your edits?</p>
         <button className="btn" onClick={()=>setPending(undefined)}>Keep editing</button>
         <button className="soft" onClick={()=>choose(pending.id,pending.kind)}>Replace draft</button></div>}
-      <label>Message<textarea ref={box} className="input" rows={10} value={text} onChange={event=>{setDraft(event.target.value);say('')}}/></label>
+      <label>Message<textarea ref={box} className="input" rows={8} value={text} onChange={event=>{setDraft(event.target.value);say('')}}/></label>
       <div className="labFoot"><span role="status">{message}</span>
         <button className="primary" disabled={!text.trim()} onClick={async()=>{
           try {await navigator.clipboard.writeText(text);say('Message copied.')}
@@ -349,7 +352,7 @@ export function createTools(React:typeof import('react'), claims:typeof import('
   return function Career(props:CareerProps) {
     return <div className="career">
       <style>{CAREER_CSS}</style>
-      {props.mode==='score' ? <ScoreReview {...props}/> : props.mode==='lab' ? <Lab {...props}/> : props.mode==='follow' ? <Follow {...props}/> : <Offers {...props}/>}
+      {props.mode==='schedule' ? <Schedule {...props}/> : props.mode==='score' ? <ScoreReview {...props}/> : props.mode==='lab' ? <Lab {...props}/> : props.mode==='follow' ? <Follow {...props}/> : <Offers {...props}/>}
     </div>
   }
 }

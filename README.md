@@ -39,12 +39,14 @@ The [LinkedIn profile editor](https://resumematch-app.pages.dev/linkedin-profile
 | Where to go | What you can do |
 | --- | --- |
 | **Match report → Evidence map** | Select a count to filter requirements by priority and strength of evidence. Check when the same line supports several requirements. |
+| **Job tracker → Follow-ups** | Review every open reminder in date order. Select a job to change the date, mark it done or draft a message. Undo the last date change while the panel is open. |
 | **Dashboard → Export all follow-ups** | Download an .ics file for open jobs, or export one dated job from Job tracker. Import it into Apple Calendar or Google Calendar. This is a one-time export. Changes do not sync. |
 | **Dashboard → Draft follow-up** | Start with a tracked role or unlisted application. Edit an application update, interview thank-you or offer question, then copy it. The app never sends messages. |
 | **Dashboard → Compare offers** | Compare first-year and recurring cash, benefit costs and paid days off for two offers in USD. |
 | **Match Studio → Build a resume** | Choose Professional, Skills first, Projects, Executive or Student. Preview the layout, download a Word file or send it to the scanner. |
 | **Resume review → Format** | Set the font, size, spacing and accent color for Word and print. Uploaded resumes keep their section order. |
 | **Match Studio → Before you apply** | Check the latest draft for contact details, placeholders and company names. Jump to the text that needs an edit. |
+| **Before you apply or Versions → Download ZIP** | Download two Word files together, your resume and cover letter. The checklist uses your latest work. In a saved version, choose the saved draft or original resume when both exist. |
 | **Resume review → Live changes** | Edit alongside the original and see score changes, revised lines and skills gained or lost. |
 | **Versions → Compare versions** | Compare two saves or a save and the current scan. See how edits change scores and skill coverage for the same job without restoring either version. |
 | **Job tracker → Board** | Drag jobs between stages or use each card’s stage menu. Choose Add manually for roles without a public link. |

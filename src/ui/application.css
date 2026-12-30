@@ -103,10 +103,10 @@ dialog:has(.builder){scroll-padding-bottom:165px}
 
 /* Application checklist */
 .readySummary,.readiness li{display:flex;align-items:center;gap:12px}
-.readySummary{color:var(--blue);background:var(--tint);border-radius:16px;padding:14px}
+.readySummary{color:var(--blue);background:var(--tint);border-radius:16px;padding:10px}
 .readiness small{display:block;margin-top:2px;overflow-wrap:anywhere}
-.readiness ul{margin:10px 0 16px;padding:0}
-.readiness li{padding:12px 0;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.readiness ul{margin:6px 0 10px;padding:0}
+.readiness li{padding:7px 0;flex-wrap:wrap;border-bottom:1px solid var(--border)}
 .readiness li>div{flex:1;min-width:min(145px,70%);overflow-wrap:anywhere}
 .readiness li>svg{align-self:flex-start;margin-top:3px}
 .readiness .passed>svg{color:var(--good)}

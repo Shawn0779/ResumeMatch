@@ -67,6 +67,13 @@ async function qa(){
  await page.locator('#appearance input[value=system]').check()
  assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
  await click('signIn')
+ for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[1280,720]]){
+  await page.setViewportSize({width,height})
+  const fits=await page.locator('dialog[open]').evaluate(d=>d.offsetHeight===innerHeight &&
+   d.scrollHeight<=d.clientHeight+1 && d.scrollWidth<=d.clientWidth+1)
+  assert.ok(fits,`Sign in should fit the full ${width} × ${height} window`)
+ }
+ await page.setViewportSize({width:1440,height:930})
  await checkCloseRing()
  await page.locator('#switchAuth').click()
  const testEmail='profile@example.org',password='a synthetic test password'

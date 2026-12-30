@@ -23,12 +23,17 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
     case 'home': go('scan'); return
     case 'close': closeSheet(); return
     case 'analyze': scanInputs(); return
+    case 'schedule':
+      modal('Follow-ups', slot => pageView.career(slot, {
+        mode:'schedule', jobs:s.jobs, today, formatDate:fmt, change:changeFollowUp
+      }), true)
+      return
     case 'lab': case 'follow': case 'offers': {
       const initial = inputs()
       const draft = !s.editing && s.drafts.rewrite?.text
       const cache = s.lab ??= {}
       modal({lab:'Match Lab',follow:'Draft a follow-up',offers:'Compare offers'}[a], slot => pageView.career(slot, {
-        mode:a, cache, versions:s.ver, jobs:s.jobs, name:currentName(),
+        mode:a, cache, versions:s.ver, jobs:s.jobs, name:currentName(), selected:v,
         resume:draft && validResume(draft) ? draft : initial.r, job:initial.j,
         sample:!s.editing && s.sample, demoResume, demoJob,
         replacing:!!(s.report || initial.r || initial.j),

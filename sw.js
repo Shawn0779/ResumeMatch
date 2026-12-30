@@ -1,10 +1,10 @@
 // Only pre-cache public files. Never write responses from a user's requests.
 const home = new URL('./', self.registration.scope)
 const prefix = 'resumematch-public:' + home.pathname + ':'
-const name = prefix + '71f02be396b1c4ae'
+const name = prefix + '5b27d03593c7bdf6'
 const modules = new Map([
   [new URL('./pdf-reader.json', home).href, 'sha256-Y4zbDfShFSW4oJXQmKFeR12UiBR2aWBFCts7D3ObLME='],
-  [new URL('./career-tools.json', home).href, 'sha256-f5enPwbajxYVWypqe/BOV39wzu5QdmQl9pEWDgZcltg=']
+  [new URL('./career-tools.json', home).href, 'sha256-nv++Q06IynlSqSvFB1bbo7aqbbZr4FxlkkgdTOYXZyg=']
 ])
 const assets = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png']
   .map(file => new URL(file, home).href)

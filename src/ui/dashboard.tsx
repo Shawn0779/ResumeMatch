@@ -60,7 +60,7 @@ export function Dashboard({jobs, versions, formatDate, name, today, current}: Pr
         {!jobs.length && <p>Save your first posting in Job tracker to start tracking applications.</p>}
       </section>
       <section className="panel">
-        <div className="row"><h2>Follow-ups</h2><Action action="allJobs">All jobs</Action></div>
+        <div className="row"><h2>Follow-ups</h2>{follow.length>0 && <Action action="schedule">Manage all ({follow.length})</Action>}</div>
         {follow.length ? follow.slice(0,5).map(job =>
           <button className="dashRow" type="button" key={job.id} data-act="editJob" data-value={job.id}>
             <span><b>{job.title}</b><small>{[job.company || job.source,job.stage].filter(Boolean).join(' · ')}</small></span>

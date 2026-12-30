@@ -4,6 +4,9 @@ function applyAppearance(style: typeof resumeAppearance): boolean {
   resumeAppearance = style
   return WorkspaceUI.saveAppearance(style)
 }
+function downloadApplication(resume: string, letter: string): void {
+  Documents.downloadApplication(resume, letter, resumeAppearance)
+}
 function downloadDoc(text: string, name: string): void {
   const resume = name === 'rewrite' || name.startsWith('resume')
   Documents.downloadDoc(text, name, notify, resume ? resumeAppearance : undefined)

@@ -2,7 +2,7 @@
 .career{font-size:.96rem;overflow-wrap:anywhere;line-height:1.46}
 .career fieldset{margin:0;padding:0;border:none}
 .career fieldset:disabled{opacity:.7}
-.career h3{font-size:1.14rem;letter-spacing:-.025em;color:var(--ink)}
+.career h3{margin:0;font-size:1.14rem;letter-spacing:-.025em;color:var(--ink)}
 .career h3:focus{outline:none}
 .career .row,.career p,.career .tools,.career .labModes{margin:0}
 .career .row>p{flex:1 1 255px}
@@ -83,3 +83,21 @@
  .pointBar i{background:linear-gradient(115deg,var(--bar),var(--ringEnd))}
 }
 @media(forced-colors:active){.pointBar{border:1px solid CanvasText}.pointBar i{background:Highlight;forced-color-adjust:none}}
+
+.career .dueRow summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(min-content,35%) auto;align-items:center;gap:12px;min-height:62px}
+.career .dueRow time{text-align:right;font-size:.87rem;color:var(--blue);text-wrap:balance}
+.career .dueRow time.late{color:var(--bad)}
+.career .dueRow form{align-items:end;margin-top:12px}
+.career .dueRow form label{flex:1 1 155px;min-width:0}
+.career .dueRow button{flex:auto}
+.career .dateUpdate span:empty{display:none}
+.career .dateUpdate:not(:has(button)):has(span:empty){margin-top:-14px}
+.career .dateUpdate span{flex:1}
+.career .dateUpdate:focus{outline-offset:2px}
+@media(max-width:500px){
+ .career .dueRow summary{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+ .career .dueRow time{grid-row:2;text-align:left}
+ .career .dueRow summary:after{grid-area:1/2/3/3}
+ .career .dueRow input{font-size:1rem}
+ .career .dueRow .tools{gap:8px}
+}

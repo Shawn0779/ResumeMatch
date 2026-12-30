@@ -96,6 +96,11 @@ try {
   assert.equal(doc.querySelector('.skipLink').hash, '#root')
   assert.ok(doc.querySelector('#workspaceStyle')?.content.querySelector('style'))
   await check('Scanner','#job')
+  await click('#signIn')
+  await check('Sign in','dialog[open] #accountForm')
+  await click('#switchAuth')
+  await check('Create profile','dialog[open] #authPass[autocomplete="new-password"]')
+  await click('dialog [data-act="close"]')
   await click('[data-act="builder"]')
   await check('Resume builder','dialog[open] .builder')
   assert.equal(doc.querySelectorAll('.templateChoices button').length,5)
@@ -133,6 +138,10 @@ try {
   w.dispatchEvent(new w.Event('afterprint'))
   await click('.feedback .toggleGroup button:last-child')
   await check('Live changes','.liveComparison')
+  await click('[data-act="tool"][data-value="letter"]')
+  await click('[data-act="readiness"]')
+  await check('Application download','dialog[open] .applicationDownload')
+  await click('dialog [data-act="close"]')
   await click('[data-act="tool"][data-value="interview"]')
   await click('[data-act="practice"]')
   await check('Mock interview','dialog[open] #answer')
@@ -164,9 +173,12 @@ try {
   const {createTools} = await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
   const Career = createTools(React,claims)
   const sheet = doc.querySelector('dialog')
-  for (const [mode,title] of [['lab','Match Lab'],['follow','Draft a follow-up'],['offers','Compare offers']]) {
+  for (const [mode,title] of [['lab','Match Lab'],['follow','Draft a follow-up'],['schedule','Follow-ups'],['offers','Compare offers']]) {
     const props = {mode,cache:{},versions:[],jobs:[],resume:'',job:'',name:''}
+    if(mode==='schedule') Object.assign(props,{today:()=>'2026-12-29',formatDate:d=>d,
+      jobs:[{id:'1',stage:'Applied',title:'Analyst',company:'Sample',next:'2026-12-30'}]})
     sheet.innerHTML = '<h2 id="dlgTitle">'+title+'</h2>'+renderToStaticMarkup(React.createElement(Career,props))
+    if(mode==='schedule') sheet.querySelector('details').open=true
     await check(title,'dialog[open] .career')
   }
   assert.deepEqual(issues, [])

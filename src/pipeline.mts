@@ -14,6 +14,16 @@ export function moveJob(job: Job, stage: string): Job {
   return {...next, stage}
 }
 
+// A follow-up is a calendar day in the user's locale. UTC arithmetic prevents
+// a change in local daylight saving time from moving it to a different day.
+export function calendarDay(day: string, offset = 0): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return ''
+  const date = new Date(day+'T00:00:00Z')
+  if (!Number.isFinite(+date) || !date.toISOString().startsWith(day)) return ''
+  date.setUTCDate(date.getUTCDate()+offset)
+  return date.toISOString().slice(0,10)
+}
+
 export function pipeline(jobs: Job[]) {
   let applications = 0, interviews = 0, offers = 0
   const counts = new Map(stages.map(stage => [stage, 0]))
@@ -24,7 +34,7 @@ export function pipeline(jobs: Job[]) {
     if (last === 'Offer') offers++
     if (last === 'Interview' || last === 'Offer') interviews++
     if (last === 'Applied' || last === 'Interview' || last === 'Offer') applications++
-    if (job.stage !== 'Closed' && job.next && /^\d{4}-\d{2}-\d{2}$/.test(job.next) && Number.isFinite(Date.parse(job.next))) follow.push(job)
+    if (job.stage !== 'Closed' && job.next && calendarDay(job.next)) follow.push(job)
   }
   follow.sort((a,b)=>a.next!.localeCompare(b.next!))
   const rate = applications ? Math.round(100 * interviews / applications) : null

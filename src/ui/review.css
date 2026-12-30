@@ -124,3 +124,14 @@
  .reviewPage .overall h2{font-size:1.05rem}
  .reviewPage .overall p{margin-block:2px}
 }
+
+.applicationDownload{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0;padding:14px;border-radius:18px;background:var(--inset);box-shadow:var(--inner-rim)}
+.applicationDownload>div{flex:1 1 190px}
+.applicationDownload small{display:block}
+.applicationDownload label{min-width:0}
+.applicationDownload .input{margin-top:4px}
+.applicationDownload :is(button,select){min-height:44px}
+@media(max-width:520px){
+ .applicationDownload>*{width:100%}
+ .applicationDownload select{font-size:1rem}
+}
