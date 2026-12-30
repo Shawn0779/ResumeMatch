@@ -66,21 +66,35 @@ async function qa(){
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
  await page.locator('#appearance input[value=system]').check()
  assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
- const checkAccountFit=async(label,fullWidth=false)=>{
+ const checkAccountFit=async(label,floating=false)=>{
   const viewport=page.viewportSize()
   try{
    for(const [width,height] of [[320,568],[375,667],[390,844],[568,320],[844,390],[768,1024],[1280,720]]){
     await page.setViewportSize({width,height})
-    const fits=await page.locator('dialog[open]').evaluate((d,fullWidth)=>
-     d.offsetHeight===innerHeight && (!fullWidth || d.offsetWidth===innerWidth) &&
-     d.scrollHeight<=d.clientHeight+1 && d.scrollWidth<=d.clientWidth+1,fullWidth)
+    const fits=await page.locator('dialog[open]').evaluate((d,floating)=>{
+     const size=floating
+      ? d.offsetWidth<innerWidth && d.offsetHeight<innerHeight && d.querySelector('.grab').offsetHeight>=24
+      : d.offsetHeight===innerHeight
+     return size && d.scrollHeight<=d.clientHeight+1 && d.scrollWidth<=d.clientWidth+1
+    },floating)
     assert.ok(fits,`${label} should fit the ${width} × ${height} window`)
    }
   } finally {await page.setViewportSize(viewport)}
  }
  await click('profile');await click('security')
  await checkAccountFit('Guest security',true)
- await page.locator('dialog [data-act="profile"]').click()
+ const back=()=>page.getByRole('button',{name:'Back to settings',exact:true}).click()
+ await page.locator('dialog [data-act="privacy"]').click()
+ await page.getByRole('button',{name:'Back to Security & data'}).click()
+ await back()
+ for(const item of ['appearance','help','editName']){
+  await page.locator('dialog [data-act="'+item+'"]').click()
+  if(item==='help'){
+   await page.getByRole('button',{name:'Credits',exact:true}).click()
+   await page.getByRole('button',{name:'Back to Help'}).click()
+  }
+  await back()
+ }
  await page.locator('dialog [data-act="signIn"]').click()
  await checkAccountFit('Sign in')
  await checkCloseRing()

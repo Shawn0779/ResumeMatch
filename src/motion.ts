@@ -148,7 +148,7 @@ function openSheet(switching = false): void {
   const origin = trigger?.isConnected ? trigger.getBoundingClientRect() : null
   anchorX = origin ? origin.left + origin.width / 2 : innerWidth / 2
   if (!switching) dialog.showModal()
-  else ($('#dialog [data-act="close"]') as HTMLElement | null)?.focus({preventScroll: true})
+  else ($('#dialog > .row .round') as HTMLElement | null)?.focus({preventScroll: true})
   dialog.scrollTop = 0
   positionSheet()
   D = dialog.offsetHeight + 28

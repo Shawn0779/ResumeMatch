@@ -90,8 +90,8 @@ async function previewBackup(file: File, picker: HTMLInputElement): Promise<void
     }
     apply.disabled = true
     apply.textContent = 'Restoring…'
-    const cancel = $<HTMLButtonElement>('#dialog [data-act="security"]')
-    if (cancel) cancel.disabled = true
+    const exits = document.querySelectorAll<HTMLButtonElement>('#dialog [data-act="security"]')
+    for (const button of exits) button.disabled = true
     try {
       if (!await saveRestoredRecords(user, plan) || user !== accountState.user || owner !== s.owner) return
       if (here() && apply === $('#applyRestore')) dialog.close()
@@ -104,7 +104,7 @@ async function previewBackup(file: File, picker: HTMLInputElement): Promise<void
         message.textContent = detail
         apply.disabled = false
         apply.textContent = 'Try again'
-        if (cancel) cancel.disabled = false
+        for (const button of exits) button.disabled = false
       } else notify(detail)
     }
   }

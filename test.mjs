@@ -636,6 +636,40 @@ test('draft review flags new claims and undo stays scoped to the active tool',as
  await ui.action('tool','rewrite');await ui.action('undoDraft');assert.equal(ui.draft().text,before)
 })
 
+test('Back follows the settings menus without leaking into a new dialog',async()=>{
+ const ui=runInFixture()
+ await new Promise(setImmediate)
+ const panel=()=>JSDOM.fragment(ui.dialog.innerHTML)
+ const back=async (destination,label)=>{
+  const arrow=panel().querySelector('.sheetBack')
+  assert.equal(arrow?.getAttribute('aria-label'),'Back to '+label)
+  assert.equal(arrow.dataset.act,destination)
+  await ui.action(arrow.dataset.act)
+  assert.ok(ui.dialog.open)
+ }
+ await ui.action('profile')
+ for(const item of ['editName','signIn','help','security']){
+  assert.equal(panel().querySelector('.sheetBack'),null)
+  await ui.action(item)
+  if(item==='security'){
+   for(const child of ['privacy','signIn','wipe']){
+    await ui.action(child)
+    await back('security','Security & data')
+    assert.ok(panel().querySelector('#backupFile'))
+   }
+  }
+  await back('profile','settings')
+  assert.ok(panel().querySelector('.accountSummary'))
+ }
+ await ui.action('security')
+ const done=panel().querySelector('.securityNav [data-act="close"]')
+ assert.equal(done.textContent,'Done')
+ await ui.action(done.dataset.act)
+ assert.equal(ui.dialog.open,false)
+ await ui.action('signIn')
+ assert.equal(panel().querySelector('.sheetBack'),null)
+})
+
 test('settings are free for guests and security controls respect the active sign-in method',async()=>{
  const ui=runInFixture()
  await new Promise(resolve=>setImmediate(resolve))
@@ -646,7 +680,7 @@ test('settings are free for guests and security controls respect the active sign
  assert.match(ui.dialog.innerHTML,/Guest access/)
  const panel=JSDOM.fragment(ui.dialog.innerHTML)
  assert.deepEqual([...panel.querySelectorAll('.securityGrid h3')].map(h=>h.textContent),
-  ['Guest access','Saved data','Resume privacy','Back up and restore'])
+  ['Guest access','Saved data','Resume privacy','Backups'])
  assert.deepEqual([...panel.querySelectorAll('.backupActions button')].map(b=>b.dataset.act),['backup','restoreBackup'])
  assert.ok(panel.querySelector('.securityNav [data-act="wipe"]'))
  assert.doesNotMatch(ui.dialog.innerHTML,/Turn off automatic unlock|Reset password/)

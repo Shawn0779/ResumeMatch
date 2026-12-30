@@ -77,14 +77,23 @@ function notify(t: string): void {
   delay = setTimeout(() => e.classList.remove('show'), 3700)
 }
 dialog.addEventListener('close', () => { if (!dialog.open) pageView.closeDialog() })
-function modal(title: string, body: string | ((slot: HTMLElement) => void), wide = false): void {
+// Store only menu names. Back rebuilds the menu from current workspace data.
+const menuNames = {profile:'settings', security:'Security & data', help:'Help'}
+type SheetMenu = keyof typeof menuNames
+const menuTrail: SheetMenu[] = []
+function modal(title: string, body: string | ((slot: HTMLElement) => void), wide = false, menu?: SheetMenu): void {
   pageView.closeDialog()
   cancelScan()
   const switching = dialog.open
   if (switching) { activeGeneration?.(); sheet.stop(); drag = null }
   const render = typeof body === 'function' ? body : null
+  if (!switching || menu === 'profile') menuTrail.length = 0
+  if (menu && menuTrail.includes(menu)) menuTrail.length = menuTrail.indexOf(menu)
+  const parent = menuTrail.at(-1)
+  if (menu) menuTrail.push(menu)
+  const back = parent ? '<button type="button" class="round sheetBack" data-act="' + parent + '" aria-label="Back to ' + h(menuNames[parent]) + '">' + icon('chevron-left', 22) + '</button>' : ''
   dialog.className = wide ? 'wide' : ''
-  dialog.innerHTML = '<div class="row"><h2 id="dlgTitle">' + title + '</h2><button data-act="close" class="round" aria-label="Close dialog">' + icon('x', 21) + '</button></div>' + (render ? '<div id="dialogBody"></div>' : body)
+  dialog.innerHTML = '<div class="row">' + back + '<h2 id="dlgTitle">' + title + '</h2><button data-act="close" class="round" aria-label="Close dialog">' + icon('x', 21) + '</button></div>' + (render ? '<div id="dialogBody"></div>' : body)
   if (render) render($('#dialogBody')!)
   openSheet(switching)
 }
