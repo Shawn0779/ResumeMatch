@@ -66,14 +66,23 @@ async function qa(){
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
  await page.locator('#appearance input[value=system]').check()
  assert.equal(await page.locator('html').getAttribute('data-theme'),'light')
- await click('signIn')
- for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[1280,720]]){
-  await page.setViewportSize({width,height})
-  const fits=await page.locator('dialog[open]').evaluate(d=>d.offsetHeight===innerHeight &&
-   d.scrollHeight<=d.clientHeight+1 && d.scrollWidth<=d.clientWidth+1)
-  assert.ok(fits,`Sign in should fit the full ${width} × ${height} window`)
+ const checkAccountFit=async(label,fullWidth=false)=>{
+  const viewport=page.viewportSize()
+  try{
+   for(const [width,height] of [[320,568],[375,667],[390,844],[568,320],[844,390],[768,1024],[1280,720]]){
+    await page.setViewportSize({width,height})
+    const fits=await page.locator('dialog[open]').evaluate((d,fullWidth)=>
+     d.offsetHeight===innerHeight && (!fullWidth || d.offsetWidth===innerWidth) &&
+     d.scrollHeight<=d.clientHeight+1 && d.scrollWidth<=d.clientWidth+1,fullWidth)
+    assert.ok(fits,`${label} should fit the ${width} × ${height} window`)
+   }
+  } finally {await page.setViewportSize(viewport)}
  }
- await page.setViewportSize({width:1440,height:930})
+ await click('profile');await click('security')
+ await checkAccountFit('Guest security',true)
+ await page.locator('dialog [data-act="profile"]').click()
+ await page.locator('dialog [data-act="signIn"]').click()
+ await checkAccountFit('Sign in')
  await checkCloseRing()
  await page.locator('#switchAuth').click()
  const testEmail='profile@example.org',password='a synthetic test password'
@@ -133,6 +142,7 @@ async function qa(){
  await click('undoDraft')
  assert.equal(await page.locator('#draft').inputValue(),before)
  await click('profile');await click('security')
+ await checkAccountFit('Device security',true)
  await shot('security');await click('close')
  await tool('Cover letter');assert.match(await page.locator('#draft').inputValue(),/Northstar/)
  const got=page.waitForEvent('download');await click('download')

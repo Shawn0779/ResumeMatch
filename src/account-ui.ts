@@ -390,19 +390,31 @@ function securityPanel(): void {
   const cloud = u?.kind === 'cloud'
   const device = u?.kind === 'device'
   const platform = !standalone && s.access.signed
-  const row = (i: string, title: string, text: string) => '<div class="securityRow">' + icon(i, 20) + '<div><b>' + title + '</b><p>' + h(text) + '</p></div></div>'
   const providers = cloud ? u.providers || [] : []
-  const method = providers.includes('password') ? 'Email and password' + (providers.includes('google.com') ? ' and Google' : '') : providers.includes('google.com') ? 'Google' : 'Verified email'
-  const session = device ? (u.expires ? 'Automatic unlock is on until ' + new Date(u.expires).toLocaleDateString() + '. Anyone with access to this browser can reopen this profile.' : 'Automatic unlock is off. Keep your password safe. Device profiles have no password reset.') : cloud ? method + '. Sign out when you finish on a shared computer.' : platform ? 'Signed in through ChatGPT. This workspace saves records in this browser.' : 'Guest saves can be opened by anyone using this browser.'
-  const storage = device ? 'Your name, jobs and resume versions are encrypted in this browser. Clearing site data removes them.' : cloud ? 'Your name, jobs, versions and drafts sync with Firebase. Your guest records stay separate.' : platform ? 'Your saved work is stored in this browser and is not encrypted by ResumeMatch.' : 'Guest names, jobs and versions are stored here without encryption. They do not sync.'
-  const access = device && u.expires ? btn('forgetDevice', 'Turn off automatic unlock', 'lock-keyhole', 'soft') : providers.includes('password') ? btn('resetSigned', 'Reset password', 'mail', 'soft') : !u && !platform ? btn('signIn', 'Sign in or create account', 'user-round', 'soft') : ''
+  const password = providers.includes('password')
+  const google = providers.includes('google.com')
+  const method = password ? google ? 'Password and Google' : 'Email and password' : google ? 'Google' : 'Verified email'
+  const session = device ? (u.expires ? 'Anyone using this browser can open this profile until ' + new Date(u.expires).toLocaleDateString() + '.' : 'Automatic unlock is off. Device passwords can’t be reset.')
+    : cloud ? method + '. Sign out on shared devices.'
+    : platform ? 'Signed in through ChatGPT.' : 'Anyone using this browser can open your saved work.'
+  const storage = device ? 'Your name, jobs and versions are encrypted here. Clearing site data removes them.'
+    : cloud ? 'Your name, jobs, versions and drafts sync with Firebase. Guest data stays separate.'
+    : 'Your name, jobs and versions stay in this browser without encryption or sync.'
+  const access = device && u.expires ? btn('forgetDevice', 'Turn off automatic unlock', 'lock-keyhole', 'soft')
+    : password ? btn('resetSigned', 'Reset password', 'mail', 'soft')
+    : !u && !platform ? btn('signIn', 'Sign in or create account', 'user-round', 'soft') : ''
   const title = device ? 'Device profile' : cloud ? 'Online account' : platform ? 'ChatGPT account' : 'Guest access'
-  modal('Security &amp; data', '<div class="securityBlock">' + row('shield-check', title, session) + access + '<p role="status" id="securityStatus"></p></div>' +
-    '<div class="securityBlock">' + row('hard-drive', 'Saved data', storage) + row('scan-line', 'Resume privacy', 'Matching and practice feedback run on your device. Original files are never synced.') + btn('privacy', 'Read privacy details', null, 'link') + '</div>' +
-    '<div class="securityBlock">' + row('download', 'Back up and restore', 'Export your versions, drafts and jobs as readable JSON. Keep the file private. Review new records before restoring them.') +
-    '<input type="file" id="backupFile" accept=".json,application/json" hidden>' +
-    '<div class="tools backupActions">' + btn('backup', 'Export saved data', 'download') + btn('restoreBackup', 'Restore backup', 'upload') + '</div></div>' +
-    '<div class="tools">' + btn('profile', 'Back to workspace', 'chevron-left', 'link') + btn('wipe', 'Clear workspace', 'trash-2', 'link red') + '</div>')
+  const card = (i: string, heading: string, text: string, actions = '') =>
+    '<section class="securityBlock"><h3>' + box(i) + heading + '</h3><p>' + h(text) + '</p>' + actions + '</section>'
+  const backup = '<input type="file" id="backupFile" accept=".json,application/json" hidden>' +
+    '<div class="backupActions">' + btn('backup', '<span>Export<span> saved data</span></span>', 'download') +
+    btn('restoreBackup', '<span>Restore<span> backup</span></span>', 'upload') + '</div>'
+  modal('Security &amp; data', '<div class="securityGrid">' +
+    card('shield-check', title, session, access + '<p role="status" id="securityStatus"></p>') +
+    card('hard-drive', 'Saved data', storage) +
+    card('scan-line', 'Resume privacy', 'Scans and practice run on this device. Original files never sync.', btn('privacy', 'Read privacy details', null, 'link')) +
+    card('download', 'Back up and restore', 'The JSON file holds jobs, drafts and versions. Keep it private.', backup) +
+    '</div><div class="row securityNav">' + btn('profile', 'Settings', 'chevron-left', 'link') + btn('wipe', 'Clear workspace', 'trash-2', 'link red') + '</div>')
   const picker = $<HTMLInputElement>('#backupFile')!
   picker.onchange = async () => {
     const file = picker.files?.[0]
