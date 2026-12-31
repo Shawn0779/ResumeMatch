@@ -96,9 +96,10 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
   function sync(immediate=false) {
     const active = modes ? track.querySelector('input:checked')?.parentElement : track.querySelector<HTMLButtonElement>(current)
     if (!active || !active.offsetWidth) return
-    // Leave horizontal scrolling available at extreme text sizes.
+    // Wrapped grids and overflowing strips retain native tapping and scrolling.
     const last = track.querySelector<HTMLElement>(item+':last-of-type')
-    if (last && last.offsetLeft+last.offsetWidth>track.clientWidth+1) {
+    if (last && (last.offsetTop!==track.querySelector<HTMLElement>(item)?.offsetTop ||
+        last.offsetLeft+last.offsetWidth>track.clientWidth+1)) {
       lens.stop()
       delete track.dataset.slider
       return
@@ -190,7 +191,8 @@ export function tabSlider(track:HTMLElement, spring?:TabSpring) {
     if (destination && destination!==selected) {
       const control = modes ? destination.querySelector('input')! : destination
       control.click()
-      if (modes) control.focus({preventScroll:true})
+      // Don't steal focus back from a newly opened page or dialog.
+      if (modes || track.contains(track.ownerDocument.activeElement)) control.focus({preventScroll:true})
     }
   },options)
   track.addEventListener('pointercancel',event=>{if(event.pointerId===gesture?.id)cancel()},options)

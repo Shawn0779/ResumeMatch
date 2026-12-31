@@ -4,7 +4,7 @@ import {matchingJobs, orderedJobs, orders, type JobOrder} from '../tracker.mts'
 import {followUpDay} from '../pipeline.mts'
 import {useMemo, useRef, useState, type ReactNode} from 'react'
 import {postingURL, simpleHost} from '../job-links.mts'
-import {Action, Icon} from './shared.tsx'
+import {Action, Icon, useSegments} from './shared.tsx'
 
 type DateLabel = (date: string) => string
 
@@ -161,6 +161,7 @@ function Board({jobs, stages, byId, onMove, formatDate}: BoardProps) {
 
 export function JobList({jobs, stages, filter, recent, search, versions, onSearch, onExport, formatDate, board, onMove}: JobListProps) {
   const [query, setQuery] = useState(search)
+  const view = useSegments(board)
   const needle = query.trim().toLowerCase()
   const [order, setOrder] = useState<JobOrder>('Recent')
   const byId = useMemo(() => new Map(versions.map(v => [v.id, v])), [versions])
@@ -169,7 +170,7 @@ export function JobList({jobs, stages, filter, recent, search, versions, onSearc
     [matches, filter, order])
   return <>
     <div className="jobView row">
-      <div className="toggleGroup" role="group" aria-label="Job tracker view">
+      <div className="toggleGroup" role="group" ref={view} aria-label="Job tracker view">
         <button type="button" data-act="jobView" data-value="list" aria-pressed={!board}><Icon name="list"/>List</button>
         <button type="button" data-act="jobView" data-value="board" aria-pressed={board}><Icon name="panels-top-left"/>Board</button>
       </div>

@@ -16,7 +16,9 @@ function appearanceButton(): string {
 }
 function appearanceDialog(): void {
   const {theme, appearance} = document.documentElement.dataset
-  modal('Appearance', appearanceChoices('dialog-mode', true) +
+  const preview = dialog.open && dialog.querySelector('.accountSummary')
+    ? '<div class="themePreview" aria-hidden="true"><span>' + icon('sun', 42) + icon('moon', 42) + '</span></div>' : ''
+  modal('Appearance', preview + appearanceChoices('dialog-mode', true) +
     '<p aria-live="polite" data-theme-hint>' +
     (appearance === 'system'
       ? 'Following this device’s ' + theme + ' appearance.'

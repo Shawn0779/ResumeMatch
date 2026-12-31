@@ -20,24 +20,25 @@ dialog .error{color:var(--bad)}
 .mode{cursor:pointer;position:relative;display:block;user-select:none}
 .mode input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
 .mode span{width:34px;height:31px;border-radius:28px;color:var(--secondary);gap:7px}
-.mode:hover span,.smallMode:hover{background:var(--hover);color:var(--blue)}
+.mode:hover span{color:var(--blue)}
+.smallMode:hover{background:var(--hover);color:var(--blue)}
 .mode input:checked+span{background:var(--raised);color:var(--blue);box-shadow:0 1px 4px rgb(14 34 78 / .15),inset 0 0 0 1px var(--tintLine)}
 .mode input:checked+span svg{stroke-width:2.3}
 .mode input:focus-visible+span{outline:3px solid var(--focus);outline-offset:1px}
 .mode input:active+span{background:var(--hover)}
 .fullModes{width:100%;padding:4px;border-radius:15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.fullModes .mode span{width:auto;height:46px;font-size:.92rem;border-radius:11px}
+.fullModes .mode span{width:auto;height:46px;font-size:.92rem}
 #appearance .smallMode,.smallMode span{display:none}
 :root[data-appearance="dark"] [data-icon="dark"],:root[data-appearance="light"] [data-icon="light"],:root[data-appearance="system"] [data-icon="system"]{display:inline-flex}
 .smallMode{width:40px;height:40px;border-radius:100%;color:var(--secondary);border:1px solid var(--border);background:var(--inset)}
 .actions{gap:13px}
-@media(min-width:1061px) and (max-width:1190px){.bar{padding:0 2.8vw;gap:14px}.actions{gap:10px}}
+@media(min-width:1061px) and (max-width:1190px){.actions{gap:10px}}
 @media(max-width:1060px) and (min-width:796px), (max-width:560px){
  #appearance .modeGroup{display:none}#appearance .smallMode{display:inline-flex}
  .actions{gap:8px}
 }
-@media(min-width:796px) and (max-width:950px){nav button svg{display:none}.bar{gap:10px;padding:0 2.2vw}}
-@media(max-width:440px){.bar{padding-left:3%;padding-right:3%}.actions{gap:6px}.bar{column-gap:3px}.fullModes .mode span{gap:5px;font-size:.88rem}}
+@media(min-width:796px) and (max-width:950px){nav button svg{display:none}}
+@media(max-width:440px){.actions{gap:6px}.fullModes .mode span{gap:5px;font-size:.88rem}}
 @media(max-width:375px){.brand{font-size:1.07rem;gap:3px}.brand svg{width:28px}.actions{gap:4px}.profile,.smallMode{width:34px;height:34px}.fullModes .mode span{flex-direction:column;height:58px;gap:2px}}
 @media(pointer:coarse){.smallMode{min-height:44px;min-width:44px}.mode span{min-height:42px;min-width:42px}}
 /* Single link entry on the tracker and inside the match-report sheet. */

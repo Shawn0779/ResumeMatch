@@ -77,25 +77,33 @@ function notify(t: string): void {
   delay = setTimeout(() => e.classList.remove('show'), 3700)
 }
 dialog.addEventListener('close', () => { if (!dialog.open) pageView.closeDialog() })
-// Store only menu names. Back rebuilds the menu from current workspace data.
+// Rebuild menus from current workspace data. Keep only navigation state,
+// never old markup, input values or references to detached forms.
 const menuNames = {profile:'settings', security:'Security & data', help:'Help'}
 type SheetMenu = keyof typeof menuNames
-const menuTrail: SheetMenu[] = []
+const menuTrail: {menu: SheetMenu; from?: string; scroll?: number}[] = []
 function modal(title: string, body: string | ((slot: HTMLElement) => void), wide = false, menu?: SheetMenu): void {
   pageView.closeDialog()
   cancelScan()
   const switching = dialog.open
   if (switching) { activeGeneration?.(); sheet.stop(); drag = null }
   const render = typeof body === 'function' ? body : null
-  if (!switching || menu === 'profile') menuTrail.length = 0
-  if (menu && menuTrail.includes(menu)) menuTrail.length = menuTrail.indexOf(menu)
-  const parent = menuTrail.at(-1)
-  if (menu) menuTrail.push(menu)
+  if (!switching) menuTrail.length = 0
+  const previous = menu && menuTrail.find(entry => entry.menu === menu)
+  if (previous) menuTrail.length = menuTrail.indexOf(previous)
+  const parent = menuTrail.at(-1)?.menu
+  if (menu) menuTrail.push({menu})
   const back = parent ? '<button type="button" class="round sheetBack" data-act="' + parent + '" aria-label="Back to ' + h(menuNames[parent]) + '">' + icon('chevron-left', 22) + '</button>' : ''
-  dialog.className = wide ? 'wide' : ''
+  const settings = menuTrail[0]?.menu === 'profile'
+  dialog.className = wide ? 'wide' : settings ? 'settings' : ''
+  if (settings && previous) dialog.classList.add('returning')
   dialog.innerHTML = '<div class="row">' + back + '<h2 id="dlgTitle">' + title + '</h2><button data-act="close" class="round" aria-label="Close dialog">' + icon('x', 21) + '</button></div>' + (render ? '<div id="dialogBody"></div>' : body)
   if (render) render($('#dialogBody')!)
   openSheet(switching)
+  if (previous) {
+    dialog.scrollTop = previous.scroll || 0
+    if (previous.from) dialog.querySelector<HTMLElement>('[data-act="' + previous.from + '"]')?.focus({preventScroll:true})
+  }
 }
 function confirmBox(title: string, explain: string, action: () => void, label = 'Remove', style = 'danger'): void {
   modal(title, '<p>' + explain + '</p><div class="tools end">' + btn('close', 'Cancel') + btn('yes', label, null, style) + '</div>')

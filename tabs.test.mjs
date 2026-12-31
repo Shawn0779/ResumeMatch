@@ -226,6 +226,24 @@ test('keyboard focus wraps independently of selection and zoomed strips retain s
   assert.equal(track.dataset.slider,undefined)
 })
 
+test('wrapped controls keep native taps and resume sliding when they fit a single row',t=>{
+  const {buttons,slider,track,clicked,pointer,doc}=fixture(t,true)
+  Object.defineProperty(buttons.at(-1),'offsetTop',{value:44,configurable:true})
+  slider.sync(true)
+  assert.equal(track.dataset.slider,undefined)
+  pointer('down',40);pointer('move',150);pointer('up',150)
+  assert.deepEqual(clicked,[])
+  buttons[2].click()
+  assert.deepEqual(clicked,[2])
+  Object.defineProperty(buttons[2],'offsetTop',{value:0})
+  slider.sync(true)
+  assert.equal(track.dataset.slider,'')
+  buttons[0].focus()
+  pointer('down',40);pointer('move',150);pointer('up',150)
+  assert.deepEqual(clicked,[2,1])
+  assert.equal(doc.activeElement,buttons[1])
+})
+
 test('the lens refracts the rim inward on both axes and leaves the center neutral',()=>{
   const data=new Uint8ClampedArray(160*64*4)
   rimMap(data,160,64,32)

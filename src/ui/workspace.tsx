@@ -7,7 +7,7 @@ import {tabSlider, type TabSpring} from './tab-slider.mts'
 import {glassBar} from './glass.mts'
 import {createRoot} from 'react-dom/client'
 import {createPortal, flushSync} from 'react-dom'
-import {IconPaths, type Icons} from './shared.tsx'
+import {SpringContext, IconPaths, type Icons} from './shared.tsx'
 import {SaveVersion, VersionPreview, VersionComparison} from './versions.tsx'
 import {Comparison} from './comparison.tsx'
 import {Scan} from './scan.tsx'
@@ -71,11 +71,11 @@ export function mount(element: HTMLElement, nav: HTMLElement, icons: Icons, spri
   function show(view: ReactNode) {
     body = view
     // The existing motion and selection code measures the DOM immediately.
-    flushSync(() => root.render(<IconPaths.Provider value={icons}>
+    flushSync(() => root.render(<SpringContext.Provider value={spring}><IconPaths.Provider value={icons}>
       {navigation}
       <Fragment key={studio ? 'studio' : key}>{body}</Fragment>
       {dialog}
-    </IconPaths.Provider>))
+    </IconPaths.Provider></SpringContext.Provider>))
     for (const [track,slider] of sliders) {
       if (track!==nav && !element.contains(track)) {
         slider.dispose()

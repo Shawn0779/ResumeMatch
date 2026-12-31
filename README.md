@@ -22,7 +22,9 @@
 
 **Match Lab** ranks two to five job descriptions against one resume or several resumes against one job. Try the example, expand **Why this score?** and check the matched lines side by side. See which gaps recur across job postings or which skills another resume covers. Reviewing a skill changes the lab estimate only. Open a pair in Match Studio to edit the resume or save the job.
 
-Click a tab or slide across the bar and release to switch. This also works inside Match Studio and across report sections. With a keyboard, use the arrow keys to move between tabs and Enter or Space to open one.
+Click a tab or slide across the bar and release to switch. You can also slide between **List** and **Board** in Job tracker, **Suggestions** and **Live changes** in Resume review, and across single-row suggestion filters and report sections. With a keyboard, use the arrow keys to move between tabs and Enter or Space to open one.
+
+Open **Settings** from the account button. Select the job or version count to open that list. **Back** and **Escape** return one level and restore focus. **X** closes the entire window. When text needs more space, the contents scroll inside the window.
 
 On phones, the toolbar folds down to the four tabs as you scroll through a report. Scroll up to bring back the account and appearance controls.
 

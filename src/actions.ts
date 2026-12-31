@@ -8,9 +8,14 @@ async function post<T = Record<string, unknown>>(path: string, data: Record<stri
 function about(key: 'privacy' | 'help' | 'learn' | 'profile' | 'licenses'): void {
   const content: Record<typeof key, [string, string]> = {
     privacy: ['Your data', `<p>Scans run in your browser. You choose which resume versions to save. A version includes your resume text, job description, details and drafts. Tracking a job saves the link, notes and application stage.</p>${localPython ? '<p><b>Related experience.</b> Only when you choose Find related examples, the local Python service compares the job requirements and resume lines shown under Review excerpts. It receives those excerpts and their positions, processes them on this computer and discards them after the request.</p>' : ''}<p>Your optional display name is separate from the text on your resume. Match Lab comparisons, follow-up messages and offer amounts stay in this tab. Guest names and records stay unencrypted in this browser. A device profile encrypts its own records with your password. Selecting Remember me also stores an unlock key in this browser for up to 30 days. Sign out before sharing this device.</p><p>When you use an online account, Firebase handles authentication and stores your profile name, saved versions and jobs for sync across devices. Guest and device records stay separate. Remember this scan saves the comparison and later draft edits automatically until you turn it off. Unsaved scans and original files are never synced.</p><p>${s.access.cloud ? 'Optional cloud writing sends only the text you review and writing instructions to Cloudflare. ' : ''}An exported backup is a readable file. Keep it private.</p>`],
-    help: ['Using ResumeMatch', `<p>All tools are free forever. Scan, draft, track jobs and save versions as a guest. An online account lets you sync saved work across devices.</p><p><b>${studioName}.</b> Upload a text-based PDF, DOCX or TXT file up to ${resumeLimitMB} MB, or paste text. PDFs can have up to ${pdfPageLimit} pages. Scan your resume alone for an estimated ATS score and suggested edits, or add an optional job description (up to 22,000 characters) for a match report. Your resume can include up to 40,000 characters.</p>${$('#helpCopy')!.innerHTML}${localPython ? '<p><b>Related experience.</b> In Evidence, open Related experience and review the excerpts, then choose Find related examples. The local Python service looks for other lines about the same topic. These suggestions leave your score unchanged.</p>' : ''}<p><b>Track.</b> Drop a link on Job tracker from any screen, or paste it in the tracker. Entries save immediately. Use Edit to add notes, a follow-up date or a correction. In Board, drag a card or use the stage menu. Dashboard shows upcoming follow-ups and scans you chose to save.</p><p><b>Practice.</b> In Interview prep, choose Practice. Review an answer for a follow-up question or review the whole session. Answers stay in this scan unless you add them to the draft.</p><p><b>Appearance.</b> Use the sun, moon or display icon to choose Light, Dark or System. System follows the device, including automatic changes.</p><p><b>Prepare.</b> Save a version with its drafts, then attach it to a job. Under Versions, choose View to download the original or revised resume as a Word file. Guest saves stay in this browser. Sign in before saving to keep work in a profile. Turn on Remember this scan in your report to reopen it and keep draft edits automatically.</p><div class="tools">${btn('demo', 'Try sample scan', 'scan-line', 'primary') + btn('licenses', 'Credits', null, 'link')}</div>`],
+    help: ['Using ResumeMatch', `<p>All tools are free forever. Guest saves stay in this browser. Sign in to sync with an online account.</p>
+      <div class="helpTopics">
+      <details><summary>Scan a resume</summary><p>In ${studioName}, paste your text or upload a text-based PDF, DOCX or TXT file up to ${resumeLimitMB} MB. PDFs can have up to ${pdfPageLimit} pages. Scan up to 40,000 characters for an ATS estimate. Add a job description of up to 22,000 characters for a match report.</p></details>
+      ${$('#helpCopy')!.innerHTML}
+      ${localPython ? '<details><summary>Related experience</summary><p>Find related examples sends the reviewed excerpts and line positions to the local Python service. It finds similar topics without changing your score.</p></details>' : ''}
+      </div><div class="tools">${btn('demo', 'Try sample scan', 'scan-line', 'primary') + btn('licenses', 'Credits', null, 'link')}</div>`],
     learn: ['How scoring works', `${$('#scoreCopy')!.innerHTML}`],
-    profile: ['Your workspace', key === 'profile' ? profilePanel() : ''],
+    profile: ['Settings', key === 'profile' ? profilePanel() : ''],
     licenses: ['Software credits', '<div class="pre">' + (key==='licenses' ? h(JSON.parse($('#credits')!.textContent!)) : '') + '</div>']
   }
   const [title, body] = content[key]
@@ -209,6 +214,12 @@ async function action(a: string, v = '', b?: HTMLButtonElement): Promise<void> {
 document.addEventListener('click', e => {
   const b = (e.target as Element | null)?.closest('button[data-act]') as HTMLButtonElement | null
   if (!b || b.disabled) return
+  const menu = menuTrail.at(-1)
+  if (menu && dialog.open && b.closest('dialog') && !b.closest('.sheetBack') &&
+      dialog.querySelector('.accountSummary,.securityGrid,.helpTopics')) {
+    menu.from = b.dataset.act
+    menu.scroll = dialog.scrollTop
+  }
   action(b.dataset.act ?? '', b.dataset.value || '', b).catch(() => notify('Could not finish that action. Check your input and try again.'))
 })
 document.addEventListener('change', e => {

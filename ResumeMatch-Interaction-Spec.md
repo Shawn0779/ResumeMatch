@@ -28,7 +28,8 @@ These scores assess the implemented code against the brief. They are design judg
 4. On handle pointer-down, capture the primary pointer and stop the running spring without resetting its position. Ignore secondary pointers and non-primary buttons. Only the handle sets `touch-action: none`.
 5. While travel is under 10 px, hold the presentation value. If horizontal movement wins, resume the previous destination. Once vertical wins, set the sheet to the stored starting coordinate plus the pointer’s vertical displacement. This preserves the grab offset.
 6. Release with a projected position below halfway to dismiss. Otherwise return to open. Fade the background scrim in proportion to the remaining distance so the outcome is visible before release.
-7. Restore focus through native dialog close. Escape, the close control, and a tap on the scrim share the same exit path.
+7. Back and Escape rebuild the previous menu, restore its scroll position and focus the control that opened the child. At the top level Escape closes the window. The close control and a tap on the scrim dismiss the entire stack.
+8. Use a single viewport-height window with safe-area insets throughout Settings. Keep the title and navigation above the scrolling content. Opening Appearance from the toolbar retains the compact sheet. Sign-in keeps its full-height layout.
 
 ### Interrupt, reverse and handle edges
 
@@ -45,7 +46,8 @@ These scores assess the implemented code against the brief. They are design judg
 | Sliding selection and report underline | Independent left and right edges | 0.275 s leading, up to 0.325 s trailing | 0.82 | Follow the pointer directly while dragging. Settle on release and switch content once. |
 | Sheet at rest | Vertical translation, scale, opacity | 0.30 s | 1.0 | Start from its current value. No overshoot is requested for a tap. |
 | Released sheet | Same transform | 0.30 s | 0.8 only with momentum | Allow bounce only when speed exceeds 300 px/s and points toward the chosen target. |
-| Backdrop | Fixed scrim | Instant | None | Use 31% opacity in light mode and 57% in dark mode. Keep full-screen blur off the animation path. |
+| Settings detail | Opacity and 14 px horizontal travel | 0.22 s | Ease out | Reverse direction on Back. Skip the transition with reduced motion. |
+| Backdrop | Opacity | Follows sheet | None | Fade from 31% in light mode or 57% in dark mode to zero at dismissal. |
 
 **Velocity and snap.** Work in CSS pixels and seconds. Filter pointer speed with `α = 1 − exp(−Δt / 0.028)`. On a sign change, use the new sample directly. Clamp release speed to ±2,400 px/s. If the finger pauses, multiply velocity by `exp(−max(0, idleSeconds − 0.024) / 0.040)`. The exponential decay model `v(t) = v₀ exp(−t / 0.19)` projects a resting point of `y + 0.19v₀`. Select D only if this exceeds D/2. Pass the same signed release velocity to the spring. With D = 500 px, releasing at 120 px with +900 px/s projects to 291 px and closes. At 320 px with −500 px/s it projects to 225 px and opens.
 
@@ -119,7 +121,7 @@ A link dropped on the Job tracker tab or pasted in the tracker saves immediately
 
 ## Sliding between tabs
 
-Drag along the top navigation, Match Studio tools or report sections. After 6 CSS pixels of horizontal travel the selection tracks the pointer and adapts to each button’s width. Release to use the same action as a click. The current screen, drafts and selected state remain intact during preview. Escape, interrupted capture or dragging away cancels the gesture.
+Drag along the top navigation, Match Studio tools, report sections, tracker view selector or review controls. A wrapped filter grid keeps its native buttons. After 6 CSS pixels of horizontal travel the selection tracks the pointer and adapts to each button’s width. Release to use the same action as a click. The current screen, drafts and selected state remain intact during preview. Escape, interrupted capture or dragging away cancels the gesture.
 
 Press the active tab near either edge. The lens lifts at that point and gradually centers under the pointer as it travels. Release selects the button under the pointer, even when the lens is still offset. On a click or release, the leading edge moves first and the trailing edge catches up.
 

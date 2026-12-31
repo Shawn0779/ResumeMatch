@@ -365,7 +365,7 @@ function profilePanel(): string {
   const u = accountState.user
   const platform = !standalone && s.access.signed
   const address = u?.email || s.access.email
-  const description = u?.kind === 'cloud' ? 'Account sync · Google Firebase' : u ? 'Encrypted · This browser only' : platform ? 'Signed in · This browser only' : 'Guest · This browser only'
+  const description = u?.kind === 'cloud' ? 'Account sync · Google Firebase' : u ? 'Encrypted · This browser only' : platform ? 'Signed in · This browser only' : 'This browser only'
   const guest = u ? guestSaves() : blankWorkspace()
   const copies = guest.jobs.length + guest.ver.length
   const copyButton = copies ? btn('importGuest', 'Copy guest saves (' + copies + ')', 'copy') : ''
@@ -379,11 +379,13 @@ function profilePanel(): string {
   const detail = u?.error ? 'Review changes' : u?.dirty || u?.scheduled ? 'Saving changes…' : u?.kind === 'cloud' ? 'Synced' : u ? 'Encrypted' : platform ? 'Local saves' : 'Guest saves'
   return '<div class="accountSummary"><div class="identityLine">' + avatar + '<div class="identityText"><strong dir="auto">' + heading + '</strong>' +
     (name && address ? '<small dir="ltr">' + h(address) + '</small>' : '') + '<small>' + description + '</small></div>' + edit + '</div>' +
-    '<div class="summaryFooter">' + count(s.ver.length, 'version') + ' · ' + count(s.jobs.length, 'job') + '<small>' + h(detail) + '</small></div></div>' +
+    '<div class="summaryFooter">' + btn('nav', count(s.ver.length, 'version'), null, 'link', 'history') +
+    btn('allJobs', count(s.jobs.length, 'job'), null, 'link') + '<small>' + h(detail) + '</small></div></div>' +
     warning + '<div class="privacyList">' + (!u && !platform ? sessionActions : '') + copyButton +
-    btn('security', 'Security &amp; data', 'shield-check') +
+    btn('security', '<span>Security &amp; data<small>Access, privacy and backups</small></span>', 'shield-check') +
     (u && !u.error ? btn('reloadSaved', 'Refresh saved data', 'refresh-cw') : '') +
-    btn('appearance', 'Appearance', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun') + btn('help', 'Help', 'circle-question-mark') +
+    btn('appearance', '<span>Appearance<small>Light, Dark or System</small></span>', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun') +
+    btn('help', '<span>Help<small>Using ResumeMatch</small></span>', 'circle-question-mark') +
     (u || platform ? sessionActions : '') + '</div>'
 }
 function securityPanel(): void {

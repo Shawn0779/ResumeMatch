@@ -1,5 +1,22 @@
-import {createContext, useContext, type CSSProperties, type ReactNode} from 'react'
+import {createContext, useContext, useLayoutEffect, useRef, type CSSProperties, type ReactNode} from 'react'
+import {tabSlider, type TabSpring} from './tab-slider.mts'
 import type {scoreMatch} from '../scoring.mts'
+
+// These controls can switch without a workspace render. Keep a single
+// controller alive across React updates, and dispose it when the strip leaves.
+export const SpringContext = createContext<TabSpring | undefined>(undefined)
+export function useSegments(choice: string | boolean) {
+  const spring = useContext(SpringContext)
+  const element = useRef<HTMLDivElement>(null)
+  const controller = useRef<ReturnType<typeof tabSlider>>(undefined)
+  useLayoutEffect(() => {
+    const slider = tabSlider(element.current!, spring)
+    controller.current = slider
+    return () => slider.dispose()
+  },[spring])
+  useLayoutEffect(() => controller.current?.sync(), [choice])
+  return element
+}
 
 export type Icons = Record<string, string>
 export const IconPaths = createContext<Icons>({})

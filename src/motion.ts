@@ -15,6 +15,9 @@ interface Spring {
   move(to: number, response?: number, z?: number, end?: (() => void) | null): void
 }
 const animations = new Set<Spring>()
+// A slider's two springs share a renderer. Advance both sides before
+// painting, so the glass filter and the selection move together once.
+const draws = new Map<Spring['draw'], Spring>()
 let raf = 0
 function tick(t: number): void {
   raf = 0
@@ -35,10 +38,14 @@ function tick(t: number): void {
       obj.x = obj.to
       obj.v = 0
       animations.delete(obj)
-      obj.draw(obj.x)
-      obj.end?.()
-    } else obj.draw(obj.x)
+    }
+    draws.set(obj.draw, obj)
   }
+  for (const obj of draws.values()) {
+    obj.draw(obj.x)
+    if (!animations.has(obj)) obj.end?.()
+  }
+  draws.clear()
   if (animations.size && !raf) raf = requestAnimationFrame(tick)
 }
 function spring(x: number, draw: (value: number) => void, eps = .1): Spring {
@@ -68,7 +75,7 @@ function releasePress(): void {
 document.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !e.isPrimary) return
   const node = (e.target as Element | null)?.closest?.('button,.drop,summary') as (HTMLElement & {disabled?: boolean}) | null
-  if (!node || node.disabled) return
+  if (!node || node.disabled || node.closest('[data-slider]')) return
   releasePress()
   if (!dialog.open) trigger = node
   if (!presses.has(node)) presses.set(node, spring(1, v => { node.style.scale = String(v) }, .0004))
@@ -108,6 +115,7 @@ const sheet = spring(0, y => {
   const scale = 1 - .027 * p
   dialog.style.transform = 'translate3d(0,' + y + 'px,0) scale(' + scale + ')'
   dialog.style.opacity = String(1 - .42 * p * p)
+  dialog.style.setProperty('--scrim', String(1 - p))
 })
 function settle(to: number, velocity = sheet.v): void {
   if (to > 0 && accountState.attempt) accountState.attempt.canceled = true
@@ -148,7 +156,7 @@ function openSheet(switching = false): void {
   const origin = trigger?.isConnected ? trigger.getBoundingClientRect() : null
   anchorX = origin ? origin.left + origin.width / 2 : innerWidth / 2
   if (!switching) dialog.showModal()
-  else ($('#dialog > .row .round') as HTMLElement | null)?.focus({preventScroll: true})
+  else dialog.querySelector<HTMLElement>('.round')?.focus({preventScroll: true})
   dialog.scrollTop = 0
   positionSheet()
   D = dialog.offsetHeight + 28
@@ -195,7 +203,23 @@ function openSheet(switching = false): void {
   grab.onpointerup = e => release(e)
   grab.onpointercancel = grab.onlostpointercapture = e => release(e, true)
 }
-dialog.addEventListener('cancel', e => { e.preventDefault(); closeSheet() })
+// Native cancel may become non-cancelable after a second Escape. Handle
+// the key itself while inside a menu, including on a rapid return.
+dialog.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return
+  if (dialog.querySelector('[data-grip],[data-dragging]')) { e.preventDefault(); return }
+  const back = dialog.querySelector<HTMLButtonElement>('.sheetBack')
+  if (back) {
+    e.preventDefault()
+    if (!e.repeat) back.click()
+  }
+})
+dialog.addEventListener('cancel', e => {
+  e.preventDefault()
+  const back = dialog.querySelector<HTMLButtonElement>('.sheetBack')
+  if (back) back.click()
+  else closeSheet()
+})
 dialog.addEventListener('click', e => {
   if (e.target !== dialog) return
   const r = dialog.getBoundingClientRect()
