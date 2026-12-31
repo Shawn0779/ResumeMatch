@@ -312,6 +312,13 @@ async function refreshWorkspace(force = false): Promise<void> {
   }
   const {jobs, ver} = s
   const unchanged = () => account === accountState.user && jobs === s.jobs && ver === s.ver
+  const result = (message: string) => {
+    const status = $('#dialog[open] .privacyList [data-act="reloadSaved"] small')
+    if (status) {
+      status.classList.add('refreshResult')
+      status.textContent = message
+    } else notify(message)
+  }
   account.refreshing = true
   try {
     if (account.refreshName) await account.refreshName()
@@ -327,10 +334,13 @@ async function refreshWorkspace(force = false): Promise<void> {
       else s.rememberId = ''
     }
     account.dirty = false; account.error = null; showSaveState()
-    go(s.page, false)
-    if (dialog.open && $('#dialog .accountSummary')) about('profile')
-    notify('Latest saved data loaded.')
-  } catch (e) { if (account === accountState.user) notify(accountError(e)) }
+    // Refresh the counts without navigating away from the open Settings window.
+    if (dialog.open && $('#dialog.settings')) {
+      renderPage(s.page, false)
+      if ($('#dialog .accountSummary')) about('profile')
+    } else go(s.page, false)
+    result('Latest saved data loaded.')
+  } catch (e) { if (account === accountState.user) result(accountError(e)) }
   finally { account.refreshing = false }
 }
 function guestSaves(): SavedWorkspace {
@@ -368,25 +378,34 @@ function profilePanel(): string {
   const description = u?.kind === 'cloud' ? 'Account sync · Google Firebase' : u ? 'Encrypted · This browser only' : platform ? 'Signed in · This browser only' : 'This browser only'
   const guest = u ? guestSaves() : blankWorkspace()
   const copies = guest.jobs.length + guest.ver.length
-  const copyButton = copies ? btn('importGuest', 'Copy guest saves (' + copies + ')', 'copy') : ''
+  // All rows share the same layout. Only destinations get a disclosure indicator.
+  const row = (action: string, symbol: string, title: string, subtitle: string, opens = false) => {
+    const hint = action === 'reloadSaved' ? '<small role="status">' : '<small>'
+    const label = '<span>' + h(title) + hint + h(subtitle) + '</small></span>'
+    if (action === 'signOut' && platform && !u) {
+      return '<a class="btn" target="_top" href="/signout-with-chatgpt?return_to=/">' + icon(symbol) + label + '</a>'
+    }
+    return btn(action, label, symbol, opens ? 'btn disclosure' : 'btn')
+  }
+  const copyButton = copies ? row('importGuest', 'copy', 'Copy guest saves (' + copies + ')', 'Keep the originals in guest mode') : ''
   const name = currentName()
   const heading = h(name || address || (platform ? 'My account' : 'Guest workspace'))
   const avatar = name ? '<span class="iconbox monogram" aria-hidden="true">' + h(monogram(name)) + '</span>' : box(u ? 'shield-check' : 'user-round')
   const edit = btn('editName', name ? 'Edit' : 'Add name', 'pencil-line', 'link editName')
   const warning = u?.error ? `<div class="saveProblem" role="alert">${h(u.error)}<div class="tools">${btn('retrySave', 'Retry save', 'refresh-cw', 'soft') + btn('reloadSaved', 'Reload saved copy', null, 'link')}</div></div>` : ''
-  const sessionActions = u ? btn('signOut', 'Sign out', null, 'btn') : platform ? '<a class="btn" target="_top" href="/signout-with-chatgpt?return_to=/">Sign out</a>' : btn('signIn', 'Sign in or create account', 'user-round', 'primary')
+  const signedIn = u || platform
   const count = (n: number, word: string) => n + ' ' + word + (n === 1 ? '' : 's')
   const detail = u?.error ? 'Review changes' : u?.dirty || u?.scheduled ? 'Saving changes…' : u?.kind === 'cloud' ? 'Synced' : u ? 'Encrypted' : platform ? 'Local saves' : 'Guest saves'
   return '<div class="accountSummary"><div class="identityLine">' + avatar + '<div class="identityText"><strong dir="auto">' + heading + '</strong>' +
     (name && address ? '<small dir="ltr">' + h(address) + '</small>' : '') + '<small>' + description + '</small></div>' + edit + '</div>' +
     '<div class="summaryFooter">' + btn('nav', count(s.ver.length, 'version'), null, 'link', 'history') +
     btn('allJobs', count(s.jobs.length, 'job'), null, 'link') + '<small>' + h(detail) + '</small></div></div>' +
-    warning + '<div class="privacyList">' + (!u && !platform ? sessionActions : '') + copyButton +
-    btn('security', '<span>Security &amp; data<small>Access, privacy and backups</small></span>', 'shield-check') +
-    (u && !u.error ? btn('reloadSaved', 'Refresh saved data', 'refresh-cw') : '') +
-    btn('appearance', '<span>Appearance<small>Light, Dark or System</small></span>', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun') +
-    btn('help', '<span>Help<small>Using ResumeMatch</small></span>', 'circle-question-mark') +
-    (u || platform ? sessionActions : '') + '</div>'
+    warning + '<div class="privacyList">' + (signedIn ? '' : btn('signIn', 'Sign in or create account', 'user-round', 'primary')) + copyButton +
+    row('security', 'shield-check', 'Security & data', 'Access, privacy and backups', true) +
+    (u && !u.error ? row('reloadSaved', 'refresh-cw', 'Refresh saved data', u.kind === 'cloud' ? 'Load the latest jobs and versions' : 'Reload from this device') : '') +
+    row('appearance', document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun', 'Appearance', 'Light, Dark or System', true) +
+    row('help', 'circle-question-mark', 'Help', 'Using ResumeMatch', true) +
+    (signedIn ? row('signOut', 'user-round', 'Sign out', u ? 'Return to the guest workspace' : 'End this browser session') : '') + '</div>'
 }
 function securityPanel(): void {
   const u = accountState.user

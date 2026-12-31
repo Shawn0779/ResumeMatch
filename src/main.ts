@@ -147,11 +147,14 @@ function clearScan(keepWorker = false): void {
 function inputs(): EditingInputs { return s.editing || s }
 function fieldChange(): void { cancelScan(); s.token++ }
 function go(page: AppPage, top = true): void {
+  if (dialog.open) { activeGeneration?.(); sheet.stop(); drag = null; dialog.close() }
+  renderPage(page, top)
+}
+function renderPage(page: AppPage, top: boolean): void {
   cancelScan()
   reportProps = reviewReport = reviewPhase = null
   if (page === 'studio' || page === 'scan') page = s.report && !s.editing ? 'studio' : 'scan'
   s.page = page
-  if (dialog.open) { activeGeneration?.(); sheet.stop(); drag = null; dialog.close() }
   paintAccount()
   main.className = page === 'scan' ? 'home' : ''
   document.title = WorkspaceUI.pageTitle(page, s.tool)
