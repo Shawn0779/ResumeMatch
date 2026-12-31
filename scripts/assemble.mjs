@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {appCode} from './app-code.mjs'
+import {minify_sync} from 'terser'
 import {buildSync,transformSync} from 'esbuild'
 import {createHash} from 'node:crypto'
 import {account,metadata,robots,sitemap} from './public-site.mjs'
@@ -10,14 +11,18 @@ const read=file=>readFileSync('src/'+file,'utf8')
 function bundle(entry,globalName){
  const {outputFiles}=buildSync({
   entryPoints:['src/'+entry], globalName, bundle:true, write:false, format:'iife',
-  platform:'browser', target:'es2022', charset:'utf8', minify:true,
+  platform:'browser', target:'es2022', charset:'utf8',
+  minifySyntax:true, minifyWhitespace:true, minifyIdentifiers:entry!=='browser.mts',
   ...(entry==='browser.mts' && {
    inject:['./scripts/jsx.mjs'], jsxFactory:'jsxElement', jsxFragment:'jsxFragment',
    tsconfigRaw:{compilerOptions:{jsx:'react'}}
   }),
   define:{'process.env.NODE_ENV':'"production"'}
  })
- return outputFiles[0].text
+ // On the large React bundle, reuse short local names across scopes for
+ // better gzip compression. Keep property names and the public API intact.
+ const code = outputFiles[0].text
+ return entry==='browser.mts' ? minify_sync(code,{ecma:2022,compress:false}).code : code
 }
 
 // Keep the engine in a single serializable function for both inline and worker scans.
