@@ -146,6 +146,8 @@ After installing the Node packages and activating the Python environment, run `n
 
 ## Release checks
 
+The browser bundle uses esbuild for syntax and Terser for local name shortening. Terser is a build dependency only. Keep headroom in the compressed size checks because gzip output can differ across build machines.
+
 Run `npm run verify` before committing. The [GitHub Actions workflow](./.github/workflows/verify.yml) checks pushes to main, Phase 1 through Phase 5 branches, pull requests and manual runs. It rebuilds the app in a clean checkout and fails if any generated public file is stale. A separate job exercises two sessions using the Firebase emulators. The checks have read access and require no production credentials. The Pages deployment runs independently of verification. Use a pull request to see checks before merging.
 
 - `npm run audit` runs axe-core in a simulated DOM across the scanner, sign-in and profile creation, resume builder, match report, application checklist and ZIP download, resume format, required filter, skill evidence, resume editor, live changes, mock interview, dashboard, tracker, job form, board, versions, version comparison, security dialog, Match Lab, follow-up schedule, message editor and offer comparison. The script checks selected text and background colors separately in both themes. It caps markup through startup at 560 KiB and the gzipped public page at 197 KiB. Together the page and optional tools must fit within 210 KiB compressed. The standalone gzip limit is 750 KiB. Keyboard, screen reader and physical device tests still matter.

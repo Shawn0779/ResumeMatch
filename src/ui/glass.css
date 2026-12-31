@@ -39,7 +39,8 @@
 .bar nav button{min-height:46px;border-radius:30px;color:var(--ink);font-weight:560}
 .bar nav button[aria-current]{color:var(--handle)}
 .bar :is(.modeGroup,.profile,.smallMode){color:var(--ink)}
-.bar :is(.profile,.smallMode):hover,.bar nav button:not([aria-current]):hover{background:var(--well)}
+.bar :is(.profile,.smallMode):hover{background:var(--well)}
+.bar nav[data-slider] button:not([aria-current]):hover,.studioTools[data-slider] button:hover{background:none;color:var(--blue)}
 #shell>#root{margin-top:calc(-1 * var(--bar-height));padding-top:var(--bar-height)}
 #root.home .art{height:clamp(520px,80vh,860px)}
 #root.home .art:before{
@@ -50,7 +51,7 @@
 html{scroll-padding-top:calc(var(--bar-height) + 12px)}
 
 /* A single moving selection under the labels. Wider titles expand the lens. */
-:is(#nav,.studioTools,.tabs,.modeGroup){position:relative}
+#nav,.studioTools,.tabs,.modeGroup,.toggleGroup,.issueFilters{position:relative}
 [data-slider]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;isolation:isolate}
 [data-slider] button{position:relative;z-index:1;-webkit-touch-callout:none}
 [data-slider]:before{
@@ -60,7 +61,10 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   border-radius:30px;background:linear-gradient(155deg,var(--glint),transparent 54%),var(--selected);
   box-shadow:inset 0 1px 1px var(--glass-top),inset 0 0 0 1px var(--glass-edge),0 2px 6px #12284e13
 }
-.bar nav[data-slider] button[aria-current],.studioTools[data-slider] button[aria-pressed=true]{background:none;box-shadow:none}
+.bar nav[data-slider] button[aria-current],[data-slider] button[aria-pressed=true]{background:none;box-shadow:none}
+:is(.toggleGroup,.issueFilters)[data-slider]:before{top:4px;bottom:4px}
+.issueFilters[data-slider],.issueFilters[data-slider] button{border-radius:30px}
+[data-slider] button:focus-visible{outline-offset:-4px}
 .studioTools[data-slider]:before{top:6px;bottom:6px}
 .modeGroup[data-slider]:before{top:3px;bottom:3px}
 .fullModes[data-slider]:before{top:4px;bottom:4px}
@@ -113,14 +117,18 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
     box-shadow:var(--glass-rim);
     border-color:var(--glass-edge)
   }
-  .card,.panel:not(.record,.saved),.linkDrop,.sample,.flinks,.btn,.primary,.soft,.danger,.round,.bar :is(.smallMode,.profile),
-  .modeGroup,.toggleGroup,.issueFilters,.tabs,.googleBtn,dialog[open],#toast.show,#saveState,dialog .builderFooter,
-  .counts button,.evidenceFilters button,.templateChoices button,button.chip,.memorySwitch span,select,.drop,.field,
-  .grab,dialog>.grab+.row,[data-slider]:before,.toggleGroup button[aria-pressed=true],.issueFilters button[aria-pressed=true]{
+  /* Share one lens under a segmented control. Filtering the individual
+     labels as well would obscure the moving capsule. */
+  :where(button:not([data-slider] *),a,summary,select,input:not(.mode input,.linkDrop input),textarea:not(.field textarea),[role=button]),
+  .card,.panel,.linkDrop,.sample,.flinks,.btn,.modeGroup,.toggleGroup,.issueFilters,.tabs,
+  dialog[open],#toast.show,dialog .builderFooter,.memorySwitch span,.field,[data-slider]:before{
     -webkit-backdrop-filter:blur(14px) saturate(155%);
     backdrop-filter:blur(3px) saturate(155%) var(--pill,)
   }
-  .bar :is(.profile,.smallMode),.round,.bar .modeGroup:before{backdrop-filter:blur(2px) saturate(160%) var(--orb,)}
+  .bar :is(.profile,.smallMode),.round,.bar .modeGroup:before,.socials a,#showSecret,.memorySwitch span{backdrop-filter:blur(2px) saturate(160%) var(--orb,)}
+  :where(.link,a,summary,.brand,.reviewJump){border-radius:16px}
+  :is(.link,a,summary,.brand,.reviewJump):active{background-color:var(--selected);box-shadow:var(--inner-rim)}
+  .dashRow,.stageChart button,.boardCard,.requirement summary,.privacyList button:has(small){backdrop-filter:blur(4px) saturate(155%) var(--strip,)}
   .card,.panel:not(.studioTools,.record,.saved){backdrop-filter:blur(3px) saturate(145%) var(--pane,)}
   .card:not(.invalid),.drop:not(:hover,.hover),.field:not(:focus-within){
     background-color:color-mix(in srgb,var(--field) 66%,transparent)
@@ -129,12 +137,12 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   select{background-color:var(--head);border-radius:18px}
   .card.invalid{border-color:var(--badLine)}
   .studioTools.panel,.tabs,.flinks,.linkDrop,.fullModes{backdrop-filter:blur(4px) saturate(155%) var(--strip,)}
-  .modeGroup[data-slider]:before,.bar nav[data-slider]:before,.studioTools[data-slider]:before{
+  [data-slider]:not(.tabs):before{
     box-shadow:inset 0 1.5px 1px var(--glass-top),inset 0 -2px 3px var(--glass-edge),0 3px 8px #10274a24
   }
   .bar .modeGroup,.studioTools.panel,.toggleGroup,.issueFilters,.modeGroup.fullModes{background-color:var(--well)}
   .studioTools[data-slider] button[aria-pressed=true],.tabs[data-slider] .active{color:var(--ink)}
-  .soft,.danger,.iconbox,.chip,.memorySwitch span,.evidenceFilters .link,.toggleGroup button[aria-pressed=true],.issueFilters button[aria-pressed=true]{
+  .soft,.danger,.iconbox,.chip,.memorySwitch span,.evidenceFilters .link,.toggleGroup:not([data-slider]) button[aria-pressed=true],.issueFilters:not([data-slider]) button[aria-pressed=true]{
     box-shadow:inset 0 1.5px 1px var(--glass-top),inset 0 -2px 3px var(--glass-edge),0 2px 4px var(--well)
   }
   button.primary,.analyze .primary,.bar #signIn{
@@ -189,11 +197,14 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   .boardCard,.practiceEntry,.memoryLine{border-radius:16px}
   dialog[open]{background:radial-gradient(ellipse at 92% 0,var(--hazeR),transparent 50%),linear-gradient(135deg,var(--head),var(--sheet) 65%,var(--head))}
   .grab,dialog>.grab+.row{background:color-mix(in srgb,var(--sheet) 90%,transparent)}
+  .settings .identityLine>.iconbox{background:linear-gradient(140deg,var(--tint),var(--selected));box-shadow:var(--glass-rim)}
+  .settings .privacyList .btn,.settings .securityBlock{box-shadow:var(--inner-rim)}
+  .settings .privacyList .btn{background-color:var(--well)}
   #toast.show{background:color-mix(in srgb,var(--toastBG) 90%,transparent);box-shadow:inset 0 1px 2px #ffffff69,var(--glass-shadow);border-radius:28px}
  }
 }
 /* The contact highlight follows the grip, even without SVG filters. */
-:is(#nav,.studioTools,.modeGroup,.tabs):is([data-grip],[data-dragging]):before{
+:is(#nav,[data-slider]):is([data-grip],[data-dragging]):before{
   scale:1.045 1.12;
   transition-duration:.16s;
   background:radial-gradient(ellipse 58% 82% at var(--touch-x,50%) 0%,var(--glint),transparent),
@@ -202,7 +213,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
 }
 /* The optical filter samples the track itself. Keep the raised body clear
    and let the final light pass draw the crisp rim above the refracted ink. */
-:is(#nav,.studioTools,.modeGroup,.tabs)[data-slider][data-refracting]:before{
+:is(#nav,[data-slider])[data-refracting]:before{
   transition:none;
   scale:calc(1 + .064 * var(--lift,0)) calc(1 + .15 * var(--lift,0));
   border-radius:999px;
@@ -214,8 +225,8 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   box-shadow:0 5px 13px -2px #11294d4d,inset 0 0 0 1px var(--glass-edge),inset 0 0 6px var(--glint)
 }
 [data-slider][data-dragging], [data-slider][data-dragging] button{cursor:grabbing}
-:is(#nav,.studioTools,.tabs)[data-dragging] button{background:none;color:var(--ink);box-shadow:none}
-:is(#nav,.studioTools,.tabs)[data-dragging] button[data-preview]{color:var(--handle)}
+:is(#nav,[data-slider])[data-dragging] button{background:none;color:var(--ink);box-shadow:none}
+:is(#nav,[data-slider])[data-dragging] button[data-preview]{color:var(--handle)}
 .bar nav button.linkOver{outline-offset:-2px}
 @media(min-width:796px) and (max-width:1150px){
  .bar{width:calc(100% - 28px);padding-inline:16px 10px;gap:8px}
@@ -230,6 +241,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
  .bar{height:114px;width:calc(100% - 24px);border-radius:30px;padding:8px;gap:6px 4px;grid-template-rows:44px 48px}
  .bar,.bar:before,.bar:after{transition:translate .28s cubic-bezier(.22,.85,.28,1),top .28s cubic-bezier(.22,.85,.28,1)}
  .bar .brand,.bar .actions{transition:opacity .16s}
+ .bar .actions button{min-width:44px;min-height:44px}
  .bar .brand{margin-left:7px}
  .bar .actions{margin-right:4px}
  .bar nav button,.bar nav[data-slider]:before{border-radius:22px}
@@ -244,7 +256,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
 @media(max-width:370px){
  .bar{width:calc(100% - 12px);padding-inline:5px}
  .bar .brand{margin-left:4px}
- .bar nav button{font-size:.71rem}
+ .bar nav button{font-size:.72rem}
 }
 @media(max-width:795px) and (min-height:591px){
  /* Move the second row up by the 44px row and its 6px gap. The sticky
@@ -264,13 +276,13 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
  html{scroll-padding-top:12px}
 }
 @media(prefers-reduced-motion:reduce){
- :is(#nav,.studioTools,.modeGroup,.tabs):is([data-grip],[data-dragging]):before{scale:none}
+ :is(#nav,[data-slider]):is([data-grip],[data-dragging]):before{scale:none}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
  .bar:before{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--control)}
  .bar:after{display:none}
  .bar :is(.modeGroup,.profile,.smallMode){background:var(--inset)}
- :is(#nav,.studioTools,.modeGroup,.tabs)[data-slider]:before{background:var(--tint);box-shadow:inset 0 0 0 1px var(--outline)}
+ :is(#nav,[data-slider])[data-slider]:before{background:var(--tint);box-shadow:inset 0 0 0 1px var(--outline)}
 }
 @media(forced-colors:active){
  [data-slider]:before{outline:2px solid Highlight;outline-offset:-3px}

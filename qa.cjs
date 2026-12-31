@@ -73,7 +73,7 @@ async function qa(){
     await page.setViewportSize({width,height})
     const fits=await page.locator('dialog[open]').evaluate((d,floating)=>{
      const size=floating
-      ? d.offsetWidth<innerWidth && d.offsetHeight<innerHeight && d.querySelector('.grab').offsetHeight>=24
+      ? d.offsetWidth<innerWidth && d.offsetHeight<innerHeight && d.offsetHeight>=innerHeight-30 && d.querySelector('.grab').offsetHeight>=24
       : d.offsetHeight===innerHeight
      return size && d.scrollHeight<=d.clientHeight+1 && d.scrollWidth<=d.clientWidth+1
     },floating)
@@ -81,14 +81,20 @@ async function qa(){
    }
   } finally {await page.setViewportSize(viewport)}
  }
- await click('profile');await click('security')
+ await click('profile')
+ await checkAccountFit('Guest settings',true)
+ await click('security')
  await checkAccountFit('Guest security',true)
  const back=()=>page.getByRole('button',{name:'Back to settings',exact:true}).click()
  await page.locator('dialog [data-act="privacy"]').click()
- await page.getByRole('button',{name:'Back to Security & data'}).click()
- await back()
+ await page.getByRole('button',{name:'Back to Security & data'}).waitFor()
+ await page.keyboard.press('Escape')
+ assert.equal(await page.locator('dialog :focus').getAttribute('data-act'),'privacy')
+ await page.keyboard.press('Escape')
+ assert.equal(await page.locator('dialog :focus').getAttribute('data-act'),'security')
  for(const item of ['appearance','help','editName']){
   await page.locator('dialog [data-act="'+item+'"]').click()
+  if(item==='appearance')await checkAccountFit('Settings appearance',true)
   if(item==='help'){
    await page.getByRole('button',{name:'Credits',exact:true}).click()
    await page.getByRole('button',{name:'Back to Help'}).click()

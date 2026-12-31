@@ -86,7 +86,7 @@ input,textarea{display:block;width:100%;font:inherit;font-weight:400;min-height:
   }
   header{padding-right:.55rem;backdrop-filter:blur(10px) saturate(175%) var(--lens,)}
   header>a:not(.brand),.row a:not(.primary),#example{border-radius:2rem;padding:0 1.1rem}
-  .primary,.row a:not(.primary),#example,header>a:not(.brand),input,textarea{
+  :where(a,button,summary,select,input,textarea){
    -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(4px) saturate(150%) var(--pill,)
   }
   .primary:enabled,a.primary{background:linear-gradient(125deg,#1844cded,#204ed9f7 56%,#3438c8ed);

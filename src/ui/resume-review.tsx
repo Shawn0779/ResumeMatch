@@ -1,7 +1,7 @@
-import {useRef, useState} from 'react'
+import {useState} from 'react'
 import {Comparison} from './comparison.tsx'
 import {useEditor, DraftStatus, EditControls, type EditorProps} from './editor.tsx'
-import {Action, ExportTools, Icon, PolishTools, ScoreCard} from './shared.tsx'
+import {Action, ExportTools, Icon, PolishTools, ScoreCard, useSegments} from './shared.tsx'
 import type {ScanReport, Suggestion} from '../engine.mts'
 
 type Filter = 'All' | Suggestion['kind']
@@ -19,10 +19,11 @@ type Props = EditorProps & {
 const filters: Filter[] = ['All', 'Add', 'Remove', 'Improve']
 
 function Suggestions({items, filter}: {items: Suggestion[]; filter: Filter}) {
+  const track = useSegments(filter)
   // Actions refer to the original report indices even when the list is filtered.
   const rows = items.map((item, index) => ({item, index})).filter(({item}) => filter === 'All' || item.kind === filter)
   return <>
-    <div className="issueFilters" role="group" aria-label="Filter suggestions">
+    <div className="issueFilters" ref={track} role="group" aria-label="Filter suggestions">
       {filters.map(key => <button type="button" key={key} data-act="reviewFilter" data-value={key}
         aria-pressed={filter === key}>{key} {items.filter(item => key === 'All' || item.kind === key).length}</button>)}
     </div>
@@ -48,8 +49,8 @@ function Suggestions({items, filter}: {items: Suggestion[]; filter: Filter}) {
 
 export function ResumeReview({report, before, originalText, original, text, phase, filter, undo, redo, revision, checkpoint, ai, onDraft}: Props) {
   const editor = useEditor(text, onDraft, revision, checkpoint)
-  const feedback = useRef<HTMLDivElement>(null)
   const [changes, setChanges] = useState(false)
+  const feedback = useSegments(changes)
   function jumpTo(target: HTMLElement | null) {
     target?.focus({preventScroll: true})
     target?.scrollIntoView({block: 'start'})
