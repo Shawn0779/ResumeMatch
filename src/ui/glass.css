@@ -128,7 +128,7 @@ html{scroll-padding-top:calc(var(--bar-height) + 12px)}
   .bar :is(.profile,.smallMode),.round,.bar .modeGroup:before,.socials a,#showSecret,.memorySwitch span{backdrop-filter:blur(2px) saturate(160%) var(--orb,)}
   :where(.link,a,summary,.brand,.reviewJump){border-radius:16px}
   :is(.link,a,summary,.brand,.reviewJump):active{background-color:var(--selected);box-shadow:var(--inner-rim)}
-  .dashRow,.stageChart button,.boardCard,.requirement summary,.privacyList button:has(small){backdrop-filter:blur(4px) saturate(155%) var(--strip,)}
+  .dashRow,.stageChart button,.boardCard,.requirement summary,.privacyList .btn{backdrop-filter:blur(4px) saturate(155%) var(--strip,)}
   .card,.panel:not(.studioTools,.record,.saved){backdrop-filter:blur(3px) saturate(145%) var(--pane,)}
   .card:not(.invalid),.drop:not(:hover,.hover),.field:not(:focus-within){
     background-color:color-mix(in srgb,var(--field) 66%,transparent)

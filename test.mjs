@@ -481,6 +481,8 @@ test('sign-in markup cannot inject account names and sync failures are recoverab
  await account.writing
  assert.equal(account.dirty,true)
  assert.match(ui.profilePanel(),/Retry save/)
+ assert.doesNotMatch(ui.profilePanel(),/Refresh saved data/)
+ assert.match(ui.profilePanel(),/Reload saved copy/)
  assert.match(ui.profilePanel(),/Another window saved changes/)
  account.save=async()=>{}
  await ui.queueWorkspace()
@@ -643,6 +645,36 @@ test('draft review flags new claims and undo stays scoped to the active tool',as
  assert.equal(ui.draft().text,edit.value)
  await ui.action('tool','letter');assert.doesNotMatch(ui.main.innerHTML,/Undo change/)
  await ui.action('tool','rewrite');await ui.action('undoDraft');assert.equal(ui.draft().text,before)
+})
+
+test('Signed-in settings share one row layout and refresh in place',async()=>{
+ for(const kind of ['cloud','device']){
+  const ui=runInFixture()
+  await new Promise(setImmediate)
+  ui.savePosting('https://example.org/jobs/guest')
+  const saved={...ui.s.jobs[0],id:'signed-in',url:'https://example.org/jobs/signed-in'}
+  let loads=0
+  ui.startWorkspace({kind,id:'example',email:'test@example.org',initial:{jobs:[],ver:[]},
+   async load(){loads++;return {jobs:[saved],ver:[]}}})
+  await ui.action('profile')
+  const list=JSDOM.fragment(ui.dialog.innerHTML).querySelector('.privacyList')
+  assert.deepEqual([...list.children].map(row=>row.dataset.act),
+   ['importGuest','security','reloadSaved','appearance','help','signOut'])
+  for(const row of list.children){
+   assert.ok(row.matches('button.btn'))
+   assert.ok(row.querySelector(':scope > svg[aria-hidden=true] path'))
+   assert.ok(row.querySelector(':scope > span > small')?.textContent)
+   assert.equal(row.classList.contains('disclosure'),['security','appearance','help'].includes(row.dataset.act))
+  }
+  const refresh=list.querySelector('[data-act=reloadSaved]')
+  assert.match(refresh.querySelector('small').textContent,kind==='cloud'?/jobs and versions/:/device/)
+  await ui.action(refresh.dataset.act)
+  assert.equal(loads,1)
+  assert.ok(ui.dialog.open)
+  const updated=JSDOM.fragment(ui.dialog.innerHTML)
+  assert.equal(updated.querySelector('.summaryFooter [data-act=allJobs]').textContent,'1 job')
+  assert.ok(updated.querySelector('[data-act=reloadSaved] small[role=status]'))
+ }
 })
 
 test('Back follows the settings menus without leaking into a new dialog',async()=>{

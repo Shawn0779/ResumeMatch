@@ -98,9 +98,9 @@ dialog .sheetBack,.privacyList .btn svg{color:var(--blue)}
 .summaryFooter small{margin-left:auto}
 .summaryFooter button{min-height:44px}
 .accountSummary{padding-bottom:3px}
-.privacyList button:has(small){text-align:start;gap:12px;border-radius:20px;font-size:1rem;padding:14px 16px}
+.privacyList .btn{justify-content:flex-start;text-align:start;text-decoration:none;gap:12px;min-height:44px;border-radius:20px;font-size:1rem;padding:14px 16px}
 .privacyList small{display:block;margin-top:2px}
-.privacyList button:has(small):after,.helpTopics summary:after{
+.privacyList .disclosure:after,.helpTopics summary:after{
  content:"";margin-left:auto;flex:none;width:7px;height:7px;border:solid var(--muted);border-width:0 1.7px 1.7px 0;rotate:-45deg
 }
 .helpTopics summary:after{rotate:45deg}
@@ -126,6 +126,7 @@ dialog .sheetBack,.privacyList .btn svg{color:var(--blue)}
 @media(prefers-reduced-motion:no-preference){
  .settings>:not(.grab,.row){animation:enterMenu .22s cubic-bezier(.2,.72,.24,1)}
  .settings.returning>:not(.grab,.row){animation-name:returnMenu}
+ .settings.returning:has(.refreshResult)>:not(.grab,.row){animation:none}
  @keyframes enterMenu{from{opacity:0;translate:14px 0}}
  @keyframes returnMenu{from{opacity:0;translate:-14px 0}}
 }
@@ -143,6 +144,28 @@ dialog .sheetBack,.privacyList .btn svg{color:var(--blue)}
  .settings .editName svg{display:none}
  .settings .summaryFooter{margin-top:2px}
  .settings .privacyList .primary{min-height:48px}
+}
+/* A signed-in menu has five rows, or six when guest saves can be copied. */
+@media(min-height:760px) and (max-height:889px){
+ .settings:has(.privacyList>:nth-child(5)) .identityLine{flex-direction:row;text-align:start;gap:12px}
+ .settings:has(.privacyList>:nth-child(5)) .identityText strong{text-align:start}
+ .settings:has(.privacyList>:nth-child(5)) .identityLine .iconbox{height:52px;margin:0}
+ .settings .privacyList:has(>:nth-child(5)){flex:1 0 auto;gap:9px}
+ .settings .privacyList:has(>:nth-child(5)) .btn{padding-block:9px}
+}
+@media(min-height:596px) and (max-height:759px){
+ .privacyList:has(>:nth-child(5)){margin-top:12px;gap:6px}
+ .privacyList:has(>:nth-child(5)) .btn{padding-block:clamp(5px,10dvh - 56px,10px)}
+}
+@media(max-height:779px),(min-height:890px) and (max-height:979px){
+ .settings .privacyList:has(>:nth-child(6)) small:not(.refreshResult){display:none}
+ .settings .privacyList:has(>:nth-child(6)){flex:1 0 auto}
+ .settings .privacyList:has(>:nth-child(6)) .btn{padding-block:6px}
+}
+@media(max-width:519px) and (max-height:659px){
+ .settings .privacyList:has(>:nth-child(5)){flex:1 0 auto;margin-top:8px;gap:5px}
+ .settings .privacyList:has(>:nth-child(5)) small:not(.refreshResult){display:none}
+ .settings .privacyList:has(>:nth-child(5)) .btn{padding-block:6px}
 }
 .securityGrid{display:grid;gap:8px}
 .securityGrid .securityBlock{
@@ -175,7 +198,7 @@ dialog .sheetBack,.privacyList .btn svg{color:var(--blue)}
  #dialog.settings[open]:not(:has(#accountForm)){padding-bottom:10px}
  .settings:not(:has(#accountForm))>.grab{height:26px}
  .settings:not(:has(#accountForm))>.grab+.row{top:26px;margin-bottom:0}
- .privacyList button:has(small){padding:9px 14px}
+ .privacyList .btn{padding:9px 14px}
  .settings .tools.end{padding-top:7px}
  .securityGrid{gap:5px}
  .securityGrid .securityBlock{padding:0 10px 6px}
@@ -186,8 +209,8 @@ dialog .sheetBack,.privacyList .btn svg{color:var(--blue)}
 @media(min-width:520px) and (max-height:595px){
  #dialog.settings[open]:not(:has(#accountForm)){width:min(720px,100% - 24px);padding-inline:14px}
  .privacyList{grid-template-columns:1fr 1fr}
- .privacyList small,.themePreview{display:none}
- .privacyList button:has(small){font-size:.9rem}
+ .privacyList small:not(.refreshResult),.themePreview{display:none}
+ .privacyList .btn{font-size:.9rem}
  .securityGrid{grid-template-columns:1fr 1fr}
 }
 @media(min-width:520px) and (max-height:415px){
@@ -199,8 +222,13 @@ dialog .sheetBack,.privacyList .btn svg{color:var(--blue)}
  .settings .accountSummary{padding:4px 10px}
  .summaryFooter{margin-top:0}
  .settings .privacyList{margin-top:6px;gap:4px}
- .privacyList button{padding-block:6px;min-height:44px}
+ .privacyList :is(.btn,.primary){padding-block:6px;min-height:44px}
  .settings .securityNav{padding-top:4px}
+}
+@media(max-height:590px){
+ .settings:has(.privacyList>:nth-child(5)) .identityText small:last-child{display:none}
+ .privacyList .btn:has(.refreshResult){padding-block:2px}
+ .privacyList .refreshResult{line-height:1.1}
 }
 @media(min-width:520px) and (max-height:359px){
  #dialog.settings[open]:not(:has(#accountForm))>.grab{
